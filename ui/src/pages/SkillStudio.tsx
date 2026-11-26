@@ -39,7 +39,6 @@ import type {
   CompanySkillTestRunTemplate,
   CompanySkillTestRunTemplateCreateRequest,
   CompanySkillTestRunTemplateUpdateRequest,
-  CompanySkillVersion,
   IssueDocument,
   IssueThreadInteraction,
   AskUserQuestionsInteraction,
@@ -57,6 +56,7 @@ import { useOptionalToastActions } from "../context/ToastContext";
 import { classifySkillDenial } from "@/lib/skill-policy-denial";
 import { agentsApi } from "@/api/agents";
 import { companySkillsApi } from "@/api/companySkills";
+import { ApiError } from "@/api/client";
 import { issuesApi } from "@/api/issues";
 import { queryKeys } from "@/lib/queryKeys";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -181,6 +181,7 @@ import {
   type RunTemplateSelection,
   type SavedInputDraftState,
 } from "@/lib/skill-studio";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 const PANE_STORAGE_KEY = "skillStudio.paneSizes";
 const RUN_TEMPLATE_STORAGE_KEY_PREFIX = "skillStudio.runTemplate";
@@ -200,7 +201,7 @@ function useMutationErrorToast() {
       // Under the open default there is no permission chrome. When an action is
       // actually denied — by an explicit company policy (State B) or a platform
       // safety invariant (State C) — show the actionable denial title/remediation
-      // instead of a generic "try again" error (§9.10, PAP-13865). Transient
+      // instead of a generic "try again" error (`doc/company-skill-policy.md`, PAP-13865). Transient
       // failures keep the plain error toast.
       const denial = classifySkillDenial(error);
       if (denial) {
@@ -1307,6 +1308,7 @@ function SkillPane({
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState<string>("");
   const [savedContent, setSavedContent] = useState<string>("");
+  const [versionConflict, setVersionConflict] = useState(false);
   const [createDialog, setCreateDialog] = useState<"file" | "folder" | null>(null);
   const [deleteFolderOpen, setDeleteFolderOpen] = useState(false);
   // Gate rich-editor onChange until the user actually interacts with the body.
@@ -1322,6 +1324,10 @@ function SkillPane({
     [paths],
   );
 
+  const [baseVersionId, setBaseVersionId] = useState<string | null | undefined>();
+  const draftFileRef = useRef<string | null>(null);
+  const currentDraftRef = useRef({ skillId, selectedFile, draft });
+  currentDraftRef.current = { skillId, selectedFile, draft };
   const fileQuery = useQuery({
     queryKey: queryKeys.companySkills.file(companyId, skillId, selectedFile),
     queryFn: () => companySkillsApi.file(companyId, skillId, selectedFile),
@@ -1330,6 +1336,10 @@ function SkillPane({
 
   useEffect(() => {
     if (fileQuery.data) {
+      if (draftFileRef.current === selectedFile && draft !== savedContent) return;
+      draftFileRef.current = selectedFile;
+      setBaseVersionId(fileQuery.data.versionId);
+      setVersionConflict(false);
       bodyInteractedRef.current = false;
       setDraft(fileQuery.data.content);
       setSavedContent(fileQuery.data.content);
@@ -1357,9 +1367,15 @@ function SkillPane({
   }, [dirty, selectedFile]);
 
   const saveMutation = useMutation({
-    mutationFn: () => companySkillsApi.updateFile(companyId, skillId, selectedFile, draft),
+    mutationFn: ({ path, content, versionId }: { path: string; content: string; versionId: string | null | undefined }) =>
+      companySkillsApi.updateFile(companyId, skillId, path, content, { expectedVersionId: versionId }),
     onSuccess: (updated) => {
-      setSavedContent(updated.content);
+      queryClient.setQueryData(queryKeys.companySkills.file(companyId, skillId, updated.path), updated);
+      if (draftFileRef.current === updated.path) {
+        setBaseVersionId(updated.versionId);
+        setSavedContent(updated.content);
+        setVersionConflict(false);
+      }
       queryClient.invalidateQueries({
         queryKey: queryKeys.companySkills.detail(companyId, skillId),
       });
@@ -1370,13 +1386,33 @@ function SkillPane({
         queryKey: queryKeys.companySkills.versions(companyId, skillId),
       });
     },
-    onError: onError(i18n.t("miscResidualRound3.couldntSaveFile")),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) setVersionConflict(true);
+      onError(i18n.t("miscResidualRound3.couldntSaveFile"))(error);
+    },
   });
+
+  async function loadLatestSavedFile() {
+    if (dirty && !window.confirm(i18n.t("upgrade1126C15.skillStudio.discardAndLoadLatestConfirm"))) return;
+    const result = await fileQuery.refetch();
+    if (result.error) { onError(i18n.t("upgrade1126C15.skillStudio.loadLatestFileFailed"))(result.error); return; }
+    if (!result.data) return;
+    // Discard confirmation covers only the draft that started this request.
+    const current = currentDraftRef.current;
+    if (current.skillId !== skillId || current.selectedFile !== selectedFile || current.draft !== draft) return;
+    draftFileRef.current = selectedFile;
+    setDraft(result.data.content);
+    setSavedContent(result.data.content);
+    setBaseVersionId(result.data.versionId);
+    setVersionConflict(false);
+  }
 
   const createMutation = useMutation({
     mutationFn: ({ path, content }: { path: string; content: string }) =>
-      companySkillsApi.updateFile(companyId, skillId, path, content),
+      companySkillsApi.updateFile(companyId, skillId, path, content, { expectedVersionId: baseVersionId ?? skill.currentVersionId }),
     onSuccess: (created) => {
+      setBaseVersionId(created.versionId);
+      queryClient.setQueryData(queryKeys.companySkills.file(companyId, skillId, created.path), created);
       setSelectedFile(created.path);
       setDraft(created.content);
       setSavedContent(created.content);
@@ -1396,8 +1432,10 @@ function SkillPane({
 
   const deleteMutation = useMutation({
     mutationFn: (input: { path: string; target: "file" | "folder" }) =>
-      companySkillsApi.deleteFile(companyId, skillId, input),
+      companySkillsApi.deleteFile(companyId, skillId, { ...input, expectedVersionId: baseVersionId ?? skill.currentVersionId }),
     onSuccess: (result) => {
+      setBaseVersionId(result.versionId);
+      queryClient.invalidateQueries({ queryKey: queryKeys.companySkills.file(companyId, skillId, selectedFile) });
       const deleted = new Set(result.deletedPaths);
       const remaining = paths.filter((path) => !deleted.has(path));
       setSelectedFile(remaining.find((path) => /skill\.md$/i.test(path)) ?? remaining[0] ?? "SKILL.md");
@@ -1475,6 +1513,14 @@ function SkillPane({
       }
     >
       <div className="flex min-h-0 flex-1 flex-col">
+        {versionConflict ? (
+          <div role="alert" className="flex items-center gap-2 border-b border-border bg-muted px-3 py-2 text-xs">
+            <span>{i18n.t("upgrade1126C15.skillStudio.versionConflict")}</span>
+            <Button size="sm" variant="outline" disabled={fileQuery.isFetching} onClick={() => void loadLatestSavedFile()}>
+              {i18n.t("upgrade1126C15.skillStudio.loadLatestSavedFile")}
+            </Button>
+          </div>
+        ) : null}
         {dirty && !readOnly ? (
           <div className="flex items-start gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
@@ -1534,7 +1580,7 @@ function SkillPane({
                 <Button
                   size="sm"
                   disabled={!dirty || saveMutation.isPending}
-                  onClick={() => saveMutation.mutate()}
+                  onClick={() => saveMutation.mutate({ path: selectedFile, content: draft, versionId: baseVersionId })}
                 >
                   {saveMutation.isPending ? i18n.t("skillStudio.saving") : i18n.t("skillStudio.save")}
                 </Button>
@@ -2374,6 +2420,7 @@ function RunsPane({
     queryFn: () => companySkillsApi.testRunTemplates(companyId),
     enabled: Boolean(companyId),
   });
+  const templatesQueryView = useQueryView(templatesQuery);
   const templates = templatesQuery.data ?? EMPTY_RUN_TEMPLATES;
 
   useEffect(() => {
@@ -2418,7 +2465,7 @@ function RunsPane({
   });
   const templateGateReason = templatesQuery.isLoading
     ? i18n.t("skillStudio.loadingRunTemplates")
-    : templatesQuery.isError
+    : (templatesQueryView.kind === "error")
       ? i18n.t("skillStudio.templatesCouldNotLoad")
       : null;
 
@@ -2560,7 +2607,7 @@ function RunsPane({
           onOpenChange={setAdvancedOpen}
           templates={templates}
           templatesLoading={templatesQuery.isLoading}
-          templatesError={templatesQuery.isError}
+          templatesError={(templatesQueryView.kind === "error")}
           selectedTemplateId={selectedTemplateId}
           selectedTemplate={selectedTemplate}
           selectedTemplateName={selectedTemplateName}
@@ -2833,7 +2880,7 @@ function RunTemplateAdvancedPanel({
               {selectedTemplate.description ? (
                 <p className="text-xs text-muted-foreground">{selectedTemplate.description}</p>
               ) : null}
-              <pre className="max-h-(--sz-240px) overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">
+              <pre className={cn("max-h-(--sz-240px) overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground", ANALYTICS_MASK_CLASS)}>
                 {selectedTemplate.body}
               </pre>
             </div>
@@ -3465,14 +3512,23 @@ function VersionHistorySheet({
   const [rightId, setRightId] = useState<string | null>(null);
 
   const restore = useMutation({
-    mutationFn: async (version: CompanySkillVersion) => {
-      // Restore = write each file from the chosen version back, then cut a new
-      // head version (immutability: never rewrites history).
-      for (const file of version.fileInventory) {
-        await companySkillsApi.updateFile(companyId, skillId, file.path, file.content, { encoding: file.encoding, executable: file.executable ?? false });
+    mutationFn: async (selection: { id: string }) => {
+      if (skill.sourceType === "local_path") {
+        const version = await companySkillsApi.version(companyId, skillId, selection.id);
+        let expectedVersionId = skill.currentVersionId;
+        for (const file of version.fileInventory) {
+          const saved = await companySkillsApi.updateFile(companyId, skillId, file.path, file.content, {
+            encoding: file.encoding, executable: file.executable ?? false, expectedVersionId,
+          });
+          expectedVersionId = saved.versionId ?? expectedVersionId;
+        }
+        return companySkillsApi.createVersion(companyId, skillId, {
+          label: `Restore of v${version.revisionNumber}`, expectedVersionId,
+        });
       }
       return companySkillsApi.createVersion(companyId, skillId, {
-        label: `Restore of v${version.revisionNumber}`,
+        sourceVersionId: selection.id, expectedVersionId: skill.currentVersionId,
+        label: "Restored saved version",
       });
     },
     onSuccess: () => {
@@ -3481,8 +3537,18 @@ function VersionHistorySheet({
     },
   });
 
-  const left = versions.find((v) => v.id === leftId) ?? null;
-  const right = versions.find((v) => v.id === rightId) ?? null;
+  const leftQuery = useQuery({
+    queryKey: [...queryKeys.companySkills.versions(companyId, skillId), leftId],
+    queryFn: () => companySkillsApi.version(companyId, skillId, leftId!),
+    enabled: open && Boolean(leftId && rightId),
+  });
+  const rightQuery = useQuery({
+    queryKey: [...queryKeys.companySkills.versions(companyId, skillId), rightId],
+    queryFn: () => companySkillsApi.version(companyId, skillId, rightId!),
+    enabled: open && Boolean(leftId && rightId),
+  });
+  const left = leftQuery.data ?? null;
+  const right = rightQuery.data ?? null;
   const diff = left && right ? buildLineDiff(
     left.fileInventory.map((f) => `# ${f.path}${f.executable ? ` ${i18n.t("upgrade2610Skills.diffExecutable")}` : ""}\n${f.encoding === "base64" ? i18n.t("upgrade2610Skills.diffBinaryAsset") : f.content}`).join("\n\n"),
     right.fileInventory.map((f) => `# ${f.path}${f.executable ? ` ${i18n.t("upgrade2610Skills.diffExecutable")}` : ""}\n${f.encoding === "base64" ? i18n.t("upgrade2610Skills.diffBinaryAsset") : f.content}`).join("\n\n"),
@@ -3534,12 +3600,20 @@ function VersionHistorySheet({
               ))}
             </div>
           )}
+          {(versionsQuery.error || leftQuery.error || rightQuery.error || restore.error) && (
+            <p role="alert" className="text-sm text-destructive">
+              {(versionsQuery.error ?? leftQuery.error ?? rightQuery.error ?? restore.error)?.message}
+            </p>
+          )}
+          {leftId && rightId && (leftQuery.isLoading || rightQuery.isLoading) && (
+            <p className="text-sm text-muted-foreground">{i18n.t("upgrade1126C15.skillStudio.loadingSelectedVersions")}</p>
+          )}
           {diff && (
             <div className="rounded-md border border-border">
               <div className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
                 {i18n.t("skillStudio.diffVersions", { left: left?.revisionNumber, right: right?.revisionNumber })}
               </div>
-              <pre className="max-h-64 overflow-auto p-2 text-xs">
+              <pre className={cn("max-h-64 overflow-auto p-2 text-xs", ANALYTICS_MASK_CLASS)}>
                 {diff.map((row, i) => (
                   <div
                     key={i}

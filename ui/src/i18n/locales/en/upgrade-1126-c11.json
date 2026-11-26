@@ -1,0 +1,57 @@
+{
+  "upgrade1126C11": {
+    "dashboard": {
+      "loadDashboard": "load the dashboard",
+      "activeBudgetIncidentOne": "{{count}} active budget incident",
+      "activeBudgetIncidentMany": "{{count}} active budget incidents"
+    },
+    "decisionQueue": {
+      "loadQueue": "load this queue"
+    },
+    "common": {
+      "selectOrganizationFirst": "Select an organization first."
+    },
+    "companySettings": {
+      "decisionsHint": "Each owner saves as soon as you choose it.",
+      "defaultDecisionOwner": "Default decision owner",
+      "defaultDecisionOwnerHint": "When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool.",
+      "defaultDecisionOwnerUnset": "Unassigned (no default owner)",
+      "defaultDecisionOwnerSaveFailed": "Couldn't save the default decision owner.",
+      "budgetOwner": "Budget owner",
+      "budgetOwnerHint": "A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator.",
+      "budgetOwnerUnset": "No budget owner (Company view only)",
+      "budgetOwnerSaveFailed": "Couldn't save the budget owner."
+    },
+    "companyImport": {
+      "chooseAvailableHarness": "Choose an available harness",
+      "runnerUnavailable": "Paperclip Runner is unavailable here. Choose another harness.",
+      "chooseAvailableCloudHarness": "Choose an available Cloud harness for each imported agent."
+    },
+    "companyEnvironments": {
+      "loadTemplateSetup": "load the template setup",
+      "driverHint": "Choose where agent tasks run. SSH connects to a machine you own.",
+      "network": "Network",
+      "networkHint": "Choose how Paperclip reaches this SSH server.",
+      "sshNetwork": "SSH network",
+      "directConnection": "Direct connection",
+      "loadTailscaleConnections": "load Tailscale connections",
+      "connectTailscaleNetwork": "Connect Tailscale Network",
+      "connectTailscaleNetworkSuffix": " to choose machines from your tailnet.",
+      "tailscaleHostHint": "Tailscale IP address or MagicDNS name of your machine.",
+      "advanced": "Advanced",
+      "useHostAuth": "Use authentication configured on the remote machine",
+      "useHostAuthHint": "Use the remote user's provider login instead of the agent's Paperclip AI account.",
+      "saveThenTestTailscale": "Save this environment, then test its connection from the list.",
+      "loadingEnvironments": "Loading environments",
+      "loadEnvironments": "load environments",
+      "loadEnvironment": "load the environment",
+      "sshViaTailscale": "ssh via Tailscale"
+    },
+    "companySkills": {
+      "loadFile": "load the file",
+      "loadingSelectedVersions": "Loading selected versions…",
+      "loadSkills": "load skills",
+      "skillCatalogControls": "Skill catalog controls"
+    }
+  }
+}

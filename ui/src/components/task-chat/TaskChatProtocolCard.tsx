@@ -1,6 +1,10 @@
 import { t as tNewUi } from "@/i18n";
 import { t } from "@/i18n";
 import { useContext, useEffect, useMemo, useState } from "react";
+import { TaskChatImageGrid } from "./TaskChatImageGrid";
+import { imageResourceSource } from "./image-resources";
+import { TaskChatStatusNotice } from "./TaskChatStatusNotice";
+import { isStatusNotice } from "./status-notice-presentation";
 import {
   AlertTriangle,
   Bot,
@@ -8,6 +12,7 @@ import {
   ChevronDown,
   ChevronRight,
   Circle,
+  CircleCheck,
   CircleHelp,
   Clock3,
   ExternalLink,
@@ -49,8 +54,12 @@ import type {
 import { QuestionForm, QuestionResponseSummary } from "./QuestionForm";
 import { TaskChatComposerTakeoverHeader, TaskChatRequestHistoryContext } from "./TaskChatComposerTakeoverContext";
 import { RichWorkProductCard } from "./RichWorkProductCard";
+import { planPreviewContent, TaskChatPlanPreviewCard } from "./TaskChatPlanPreviewCard";
+import { TaskChatDiffCounts, TaskChatDiffView } from "./TaskChatDiffView";
+import { parseUnifiedDiffLines } from "./diff-lines";
 import { useArtifactsV1Enabled } from "@/hooks/useArtifactsV1Enabled";
 import { ArtifactFileRow, ArtifactRow, fileRowSourceFromAttachment, fileRowSourceFromWorkProduct, subjectFromAttachment, subjectFromDocumentSummary, subjectFromWorkProduct, workProductStateBadge } from "@/components/artifacts/v1";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export interface TaskChatProtocolCardProps {
   item: TaskChatProtocolItem;
@@ -66,6 +75,7 @@ export interface TaskChatProtocolCardProps {
 
 const FAMILY_ICON = {
   plan: GitBranch,
+  plan_proposal: FileText,
   tool_execution: TerminalSquare,
   research: FileText,
   delegation: Bot,
@@ -78,6 +88,7 @@ const FAMILY_ICON = {
   safety: ShieldCheck,
   terminal: TerminalSquare,
   wait: Clock3,
+  verification: CircleCheck,
   provider_notice: AlertTriangle,
 } as const;
 
@@ -256,11 +267,39 @@ function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
   );
 }
 
+/**
+ * A harness's proposed plan. While it streams it is the live plan card; once
+ * complete, the synchronized Plan document and its approval card carry it, so
+ * the turn keeps only a one-line record.
+ */
+function PlanProposalCard({ item }: { item: TaskChatProviderActivityItem }) {
+  if (item.status === "running") {
+    return <TaskChatPlanPreviewCard source={{ kind: "live", activity: item }} testId="task-chat-plan-proposal" />;
+  }
+  const title = item.output ? planPreviewContent(item.output).title : tNewUi("newUi.kfa8ed0bdabdd");
+  // The saved Plan document normally carries the proposal, but a conflicting
+  // edit can keep it out. The proposal itself stays readable here.
+  return (
+    <details className="group" data-testid="task-chat-plan-proposal">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <FileText aria-hidden className="h-3.5 w-3.5 shrink-0" />
+        <span className="min-w-0 truncate">{tNewUi("upgrade1126C08.protocolCard.planProposal.proposedPlan")}<span className="text-foreground">{title}</span></span>
+      </summary>
+      {item.output ? (
+        <div className="mt-1 rounded-md border border-border bg-muted/25 px-4 py-3 text-sm" data-testid="task-chat-plan-proposal-body">
+          <MarkdownBody mediaMode="reference">{item.output}</MarkdownBody>
+        </div>
+      ) : null}
+    </details>
+  );
+}
+
 function ProviderActivityCard({
   item,
 }: {
   item: TaskChatProviderActivityItem;
 }) {
+  if (item.family === "plan_proposal") return <PlanProposalCard item={item} />;
   const Icon = FAMILY_ICON[item.family];
   const hasDetails =
     item.details.length > 0 ||
@@ -364,7 +403,7 @@ function ProviderActivityCard({
             </dl>
           ) : null}
           {item.output ? (
-            <pre className="mt-2 max-h-(--sz-64) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-2 font-mono text-xs text-foreground">
+            <pre className={cn("mt-2 max-h-(--sz-64) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-2 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
               {item.output}
             </pre>
           ) : null}
@@ -379,134 +418,143 @@ function ProviderActivityCard({
   );
 }
 
-function diffStats(file: TaskChatWorkspaceChangeItem["files"][number]) {
+function WorkspaceChangeFileRow({
+  file,
+  open,
+  onToggle,
+}: {
+  file: TaskChatWorkspaceChangeItem["files"][number];
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const parsed = useMemo(
+    () => (file.diff ? parseUnifiedDiffLines(file.diff) : null),
+    [file.diff],
+  );
+  const expandable = file.binary || Boolean(parsed?.lines.length) || file.diffTruncated === true;
   return (
-    <span className="shrink-0 font-mono text-xs text-muted-foreground">
-      {file.additions == null ? "" : `+${file.additions}`}
-      {file.additions != null && file.deletions != null ? " " : ""}
-      {file.deletions == null ? "" : `−${file.deletions}`}
-    </span>
+    <div className="flex min-w-0 flex-col" data-testid="task-chat-workspace-change-file">
+      <button
+        type="button"
+        aria-expanded={expandable ? open : undefined}
+        disabled={!expandable}
+        className={cn(
+          "group/file flex min-w-0 items-center gap-2 rounded-sm px-2 py-1 text-left text-xs",
+          expandable ? "hover:bg-muted/60" : "cursor-default",
+        )}
+        onClick={expandable ? onToggle : undefined}
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            "h-3 w-3 shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-90",
+            !expandable && "invisible",
+          )}
+        />
+        <span className="min-w-0 flex-1 truncate font-mono text-foreground">
+          {file.previousPath ? `${file.previousPath} → ${file.path}` : file.path}
+        </span>
+        {file.operation !== "modify" ? (
+          <span className="shrink-0 text-(length:--text-micro) capitalize text-muted-foreground">
+            {file.binary ? `${tNewUi("upgrade1126C08.protocolCard.workspaceChange.binary")} · ` : ""}
+            {OPERATION_LABEL[file.operation] ?? file.operation.replaceAll("_", " ")}
+          </span>
+        ) : file.binary ? (
+          <span className="shrink-0 text-(length:--text-micro) text-muted-foreground">{tNewUi("upgrade1126C08.protocolCard.workspaceChange.binary")}</span>
+        ) : null}
+        <TaskChatDiffCounts added={file.additions} removed={file.deletions} />
+      </button>
+      {open ? (
+        file.binary ? (
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tNewUi("newUi.k98cd1b4b3a11")}</p>
+        ) : parsed?.lines.length ? (
+          <TaskChatDiffView
+            className="ml-7 mt-1"
+            lines={parsed.lines}
+            truncated={parsed.truncated || file.diffTruncated === true}
+          />
+        ) : (
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tNewUi("upgrade1126C08.protocolCard.workspaceChange.patchTooLarge")}</p>
+        )
+      ) : null}
+    </div>
   );
 }
 
+const OPERATION_LABEL: Record<string, string> = {
+  get create() { return tNewUi("upgrade1126C08.protocolCard.workspaceChange.operation.create"); },
+  get delete() { return tNewUi("upgrade1126C08.protocolCard.workspaceChange.operation.delete"); },
+  get rename() { return tNewUi("upgrade1126C08.protocolCard.workspaceChange.operation.rename"); },
+  get mode_change() { return tNewUi("upgrade1126C08.protocolCard.workspaceChange.operation.modeChange"); },
+};
+
 function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  const [openPaths, setOpenPaths] = useState<ReadonlySet<string>>(() => new Set());
   const [expanded, setExpanded] = useState(false);
-  const selected =
-    item.files.find((file) => file.path === selectedPath) ?? null;
-  const visibleFiles = expanded ? item.files : item.files.slice(0, 3);
+  const visibleFiles = expanded ? item.files : item.files.slice(0, 5);
   const fileCount = item.totals.files || item.files.length;
-  const fileLabel = `${fileCount} ${fileCount === 1 ? "file" : "files"}`;
-  const stats = [
-    item.totals.additions == null ? null : `+${item.totals.additions}`,
-    item.totals.deletions == null ? null : `−${item.totals.deletions}`,
-  ].filter(Boolean).join(" ");
-  const summary = item.complete
-    ? `${fileLabel} changed${stats ? ` · ${stats}` : ""}`
-    : tNewUi("newUi.k57de540ad48e");
+  const fileLabel = fileCount === 1 ? tNewUi("upgrade1126C08.protocolCard.workspaceChange.fileOne") : tNewUi("upgrade1126C08.protocolCard.workspaceChange.fileMany", { count: fileCount });
+  const summary = item.complete ? tNewUi("upgrade1126C08.protocolCard.workspaceChange.changed", { files: fileLabel }) : tNewUi("upgrade1126C08.protocolCard.workspaceChange.soFar", { files: fileLabel });
+  const toggle = (path: string) =>
+    setOpenPaths((current) => {
+      const next = new Set(current);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
+  const omittedCount = fileCount - item.files.length;
   return (
-    <>
-      <CardShell
-        icon={GitBranch}
-        title={tNewUi("newUi.k1ac656d5ef1e")}
-        status={item.complete ? "completed" : "running"}
-        summary={summary}
-        testId="task-chat-workspace-change"
-      >
-        <div className="flex flex-col gap-1">
-          {visibleFiles.map((file) => (
-            <button
-              key={`${file.operation}:${file.path}`}
-              type="button"
-              className="flex min-w-0 items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted/60"
-              onClick={() => setSelectedPath(file.path)}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono">
-                  {file.previousPath
-                    ? `${file.previousPath} → ${file.path}`
-                    : file.path}
-                </span>
-                <span className="text-xs capitalize text-muted-foreground">
-                  {file.binary ? "binary · " : ""}
-                  {file.operation.replaceAll("_", " ")}
-                </span>
-              </span>
-              {diffStats(file)}
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {item.files.length > 3 ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setExpanded((value) => !value)}
-            >
-              {expanded
-                ? tNewUi("newUi.k17fe4047db0b")
-                : `Show ${item.files.length - 3} more files`}
-            </Button>
-          ) : null}
-          {item.files.length > 0 ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setSelectedPath(item.files[0].path)}
-            >
-              {tNewUi("newUi.k614682760952")}
-            </Button>
-          ) : null}
-        </div>
-      </CardShell>
-      <Dialog
-        open={selected !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedPath(null);
-        }}
-      >
-        <DialogContent className="w-full max-w-(--pct-90) overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="font-mono text-sm">
-              {selected?.path ?? tNewUi("newUi.ka4472b525ac9")}
-            </DialogTitle>
-          </DialogHeader>
-          {item.files.length > 1 ? (
-            <div
-              className="flex max-w-full gap-1 overflow-x-auto pb-1"
-              aria-label={tNewUi("newUi.k5d4041aa7af3")}
-            >
-              {item.files.map((file) => (
-                <Button
-                  key={file.path}
-                  type="button"
-                  size="sm"
-                  variant={file.path === selected?.path ? "secondary" : "ghost"}
-                  onClick={() => setSelectedPath(file.path)}
-                >
-                  {file.path}
-                </Button>
-              ))}
-            </div>
-          ) : null}
-          {selected?.binary ? (
-            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">
-              {tNewUi("newUi.k98cd1b4b3a11")}
-            </p>
-          ) : selected?.diff ? (
-            <pre className="max-h-(--sz-70vh) overflow-auto whitespace-pre rounded-sm bg-muted/50 p-3 font-mono text-xs">
-              {selected.diff}
-            </pre>
-          ) : (
-            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">
-              {tNewUi("newUi.k009e7b89c246")}
-            </p>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+    <CardShell
+      icon={GitBranch}
+      title={item.complete ? tNewUi("upgrade1126C08.protocolCard.workspaceChange.titleComplete") : tNewUi("upgrade1126C08.protocolCard.workspaceChange.titleRunning")}
+      status={item.complete ? null : "running"}
+      testId="task-chat-workspace-change"
+    >
+      <div className="flex min-w-0 items-center gap-2 px-2 pb-1 text-xs text-muted-foreground">
+        <span>{summary}</span>
+        <TaskChatDiffCounts added={item.totals.additions} removed={item.totals.deletions} />
+        {item.files.length > 1 ? (
+          <button
+            type="button"
+            className="ml-auto text-foreground underline-offset-2 hover:underline"
+            onClick={() =>
+              setOpenPaths((current) =>
+                current.size > 0 ? new Set() : new Set(item.files.map((file) => file.path)),
+              )
+            }
+          >
+            {openPaths.size > 0 ? tNewUi("upgrade2610Skills.sourceTree.collapseAll") : tNewUi("upgrade2610Skills.sourceTree.expandAll")}
+          </button>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {visibleFiles.map((file) => (
+          <WorkspaceChangeFileRow
+            key={`${file.operation}:${file.path}`}
+            file={file}
+            open={openPaths.has(file.path)}
+            onToggle={() => toggle(file.path)}
+          />
+        ))}
+      </div>
+      {item.files.length > 5 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="mt-1"
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? tNewUi("newUi.k17fe4047db0b") : tNewUi("upgrade1126C08.protocolCard.workspaceChange.showMoreFiles", { count: item.files.length - 5 })}
+        </Button>
+      ) : null}
+      {omittedCount > 0 ? (
+        <p className="mt-1 px-2 text-xs text-muted-foreground" data-testid="task-chat-workspace-change-omitted">
+          {omittedCount === 1 ? tNewUi("upgrade1126C08.protocolCard.workspaceChange.omittedOne") : tNewUi("upgrade1126C08.protocolCard.workspaceChange.omittedMany", { count: omittedCount })}
+        </p>
+      ) : null}
+    </CardShell>
   );
 }
 
@@ -577,7 +625,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
               src={item.preview}
             />
           ) : (
-            <pre className="max-h-(--sz-70vh) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-3 font-mono text-xs">
+            <pre className={cn("max-h-(--sz-70vh) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-3 font-mono text-xs", ANALYTICS_MASK_CLASS)}>
               {item.preview}
             </pre>
           )}
@@ -1044,6 +1092,9 @@ function ResourceCard({
   item: Extract<TaskChatProtocolItem, { surface: "resource" }>;
 }) {
   const { enabled: artifactsV1 } = useArtifactsV1Enabled();
+  if (imageResourceSource(item)) {
+    return <TaskChatImageGrid items={item.imageItems ?? [item]} />;
+  }
   if (artifactsV1) {
     // Artifacts V1 (doc/plans/2026-10-22-artifacts-mvp-v1.md): one full-width row named after the file. A
     // registered file keeps the shipped card's actions (gallery, text tab, open raw, download, CSV preview);
@@ -1107,7 +1158,9 @@ export function TaskChatProtocolCard({
 }: TaskChatProtocolCardProps) {
   switch (item.surface) {
     case "provider_activity":
-      return <ProviderActivityCard item={item} />;
+      return isStatusNotice(item)
+        ? <TaskChatStatusNotice item={item} resolved={item.resolved} />
+        : <ProviderActivityCard item={item} />;
     case "workspace_change":
       return <WorkspaceChangeCard item={item} />;
     case "workspace_file":

@@ -1,0 +1,120 @@
+{
+  "upgrade1126C10": {
+    "agentChat": {
+      "disabledBeforeLink": "Agent Chat is disabled for this instance. An administrator can enable it in",
+      "experimentalSettings": "Experimental settings",
+      "disabledAfterLink": ". Your workspace preference does not change Chat availability. Existing history remains available through task links.",
+      "welcomeCouldNotStart": "The welcome could not start.",
+      "retryWelcome": "Retry welcome"
+    },
+    "agentChats": {
+      "offBeforeLink": "Agent Chat is off for this instance. An administrator can enable it in",
+      "offAfterLink": ". Your workspace preference does not change Chat availability."
+    },
+    "actions": {
+      "approveThisRequest": "approve this request",
+      "rejectThisRequest": "reject this request",
+      "loadApprovals": "load approvals",
+      "loadArtifacts": "load artifacts",
+      "loadBoardClaimChallenge": "load the board claim challenge",
+      "checkSignIn": "check sign-in",
+      "loadCliAuthChallenge": "load the CLI auth challenge",
+      "requestRevision": "request a revision",
+      "resubmitThisRequest": "resubmit this request",
+      "loadOrganizationMembers": "load organization members",
+      "loadAgents": "load agents"
+    },
+    "artifacts": {
+      "noArtifacts": "No artifacts yet. Outputs attached to tasks will appear here."
+    },
+    "boardClaim": {
+      "claimDescription": "This will promote your user to instance admin and migrate organization ownership access from local trusted mode."
+    },
+    "companyAccess": {
+      "noMemberPermission": "You do not have permission to manage organization members.",
+      "organizationMembers": "Organization Members"
+    },
+    "agents": {
+      "chatWithName": "Chat with {{name}}",
+      "chatWithThisAgent": "chat with this agent",
+      "noFilterMatches": "No agents match the selected filters.",
+      "loadingEnvironment": "Loading environment"
+    },
+    "agentDetail": {
+      "failedToStopRun": "Failed to stop run",
+      "viewDescription": {
+        "runtime": "How {{name}} runs: harness, model and environment.",
+        "secrets": "Secrets this agent can reach. Values are never shown here.",
+        "permissions": "What {{name}} may do without asking, and where.",
+        "activity": "Everything {{name}} did and everything done to {{name}}.",
+        "runs": "Every execution of {{name}}, newest first.",
+        "costs": "What {{name}} spent, by model."
+      },
+      "saveBeforeChangeTitle": "Save or discard your unsaved changes before you change the title.",
+      "saveBeforeChangeName": "Save or discard your unsaved changes before you change the name.",
+      "couldNotSaveChange": "Could not save that change",
+      "avatarLabel": "{{name}} avatar",
+      "openHarnessSettings": "Open {{label}} harness settings",
+      "agentHistory": "Agent history",
+      "discardUnsavedTitle": "Discard unsaved changes?",
+      "discardUnsavedDescription": "You have unsaved changes to {{name}}’s {{section}}. If you continue, they’ll be lost.",
+      "unsavedSection": {
+        "harnessSettings": "harness settings",
+        "secretsAndVariables": "secrets and variables",
+        "configuration": "configuration",
+        "instructions": "instructions"
+      },
+      "overview": {
+        "eventsThisWeek": "Events this week",
+        "failedRecently": "{{value}} failed in the last 2 days",
+        "monthToDate": "Month to date",
+        "budgetUsed": "Budget used",
+        "noMonthlyBudget": "No monthly budget set",
+        "ofBudgetThisMonth": "of {{amount}} this month",
+        "profile": "Profile",
+        "createdByOn": "Created by {{name}} · {{date}}",
+        "createdOn": "Created {{date}}",
+        "directReports": "Direct reports:",
+        "skillsEnabled": "{{value}} enabled",
+        "exploreSkills": "Explore skills",
+        "seeAllTasks": "See all tasks",
+        "startWithSuggestion": "Start with a suggested task",
+        "suggestionResearch": "Research a topic and summarize the key findings",
+        "suggestionPlan": "Create a step-by-step plan for a project",
+        "suggestionReview": "Review a document and suggest improvements"
+      },
+      "files": {
+        "nameExists": "A file with this name already exists.",
+        "nameRules": "Use letters, numbers, hyphens or underscores.",
+        "markdownFileName": "Markdown file name",
+        "renamePath": "Rename {{path}}",
+        "managedByYou": "Managed by you",
+        "fileCopied": "File copied",
+        "stopEditingFile": "Stop editing {{file}}",
+        "editFile": "Edit {{file}}",
+        "fileRequired": "This file is required",
+        "deleteFile": "Delete {{file}}",
+        "editFileContents": "Edit {{file}} contents",
+        "emptyInstructionFile": "This instruction file is empty.",
+        "rootBadge": "ROOT",
+        "reloadBeforeRename": "Reload this file before renaming; your draft is retained.",
+        "couldNotSaveFile": "Could not save the file. Your unsaved edits are retained."
+      }
+    },
+    "approvalDetail": {
+      "approvalFallback": "Approval",
+      "commentFailed": "Comment failed",
+      "deleteFailed": "Delete failed",
+      "budgetStopBeforeLink": "Resolve this budget stop from the budget controls on",
+      "budgetStopAfterLink": "."
+    },
+    "cases": {
+      "selectCompany": "Select a company to view cases."
+    },
+    "cliAuth": {
+      "requestBody": "A CLI client is requesting full board access to the organizations you can access on this instance. Approve only if you started this request in your own terminal.",
+      "auditOrganization": "Organization for audit context",
+      "noOrganizationAccess": "You do not have access to the requested organization."
+    }
+  }
+}

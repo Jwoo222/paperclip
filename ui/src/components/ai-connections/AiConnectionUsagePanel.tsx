@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { AiConnectionUsage, AiConnectionUsageLimit, AiManagedConnectionSummary } from "@paperclipai/shared";
 import { supportsAiConnectionUsage } from "@paperclipai/shared";
 import { aiConnectionsApi } from "@/api/ai-connections";
+import { describeError } from "@/api/errors";
 import { Button } from "@/components/ui/button";
 import { QuotaBar } from "@/components/QuotaBar";
 import { formatDateTime, formatNumber } from "@/lib/utils";
@@ -89,7 +90,7 @@ export function AiConnectionUsagePanel({ account, observation, cachedOnly = fals
       </div>
       {cachedOnly && !usage && <p className="text-xs text-muted-foreground">{t("upgrade1029ConflictsB.aiConnections.usageNotObserved")}</p>}
       {!supported && <p className="text-xs text-muted-foreground">{t("upgrade2610Apps.usage.unsupportedMethod")}</p>}
-      {probe.error && <p role="alert" className="text-sm text-destructive">{probe.error.message}</p>}
+      {probe.error && <p role="alert" className="text-sm text-destructive">{describeError(probe.error).body}</p>}
       {usage && usage.status !== "ok" && <p role={usage.status === "unsupported" ? "status" : "alert"} className="text-sm text-muted-foreground">{usageError(usage)}</p>}
       {usage?.status === "ok" && (
         <div className="space-y-3" aria-live="polite">

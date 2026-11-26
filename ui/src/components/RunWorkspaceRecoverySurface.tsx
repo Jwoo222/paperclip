@@ -58,7 +58,7 @@ export function RunWorkspaceRecoverySurface({ run }: { run: HeartbeatRun }) {
   const issueId = readRunIssueId(run);
   const cause = run.execution?.cause ?? run.errorCode;
   if (issueId && (isNativeWorkspaceExportRepairCause(cause) || cause === "native_workspace_sync_out_unrecoverable"))
-    return <RunWorkspaceSourceInspection key={run.id} issueId={issueId} runId={run.id} />;
+    return <RunWorkspaceSourceInspection key={run.id} issueId={issueId} runId={run.id} companyId={run.companyId} />;
   return <WorkspaceValidationRecoverySurface run={run} />;
 }
 
@@ -82,7 +82,6 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     queryKey: queryKeys.access.currentBoardAccess,
     queryFn: () => accessApi.getCurrentBoardAccess(),
     enabled: Boolean(isWorkspaceValidationFailure && issueId),
-    retry: false,
   });
 
   const recoveryAction = issue?.activeRecoveryAction ?? null;

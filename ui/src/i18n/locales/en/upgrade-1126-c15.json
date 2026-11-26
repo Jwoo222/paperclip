@@ -1,0 +1,79 @@
+{
+  "upgrade1126C15": {
+    "aggregator": {
+      "loadAccountsAction": "load {{name}} accounts"
+    },
+    "appsReview": {
+      "title": "Reviews",
+      "selectOrganization": "Select an organization to review approvals.",
+      "nothingWaiting": "Nothing is waiting on you.",
+      "requestsWaitingOne": "{{count}} request from your plugins is waiting on you.",
+      "requestsWaitingMany": "{{count}} requests from your plugins are waiting on you."
+    },
+    "appsConnect": {
+      "loadComposioAccountsAction": "load your Composio accounts",
+      "loadConnectorAction": "load the connector",
+      "connectorUnavailable": "This connector is unavailable. Ask an instance admin to enable its plugin.",
+      "backToConnectors": "Back to Connectors"
+    },
+    "assistant": {
+      "loadConnectionStatusAction": "load your connection status",
+      "tileLoadFailed": "Couldn’t load your connection status. Open it to try again.",
+      "loadSetupAction": "load assistant setup",
+      "loadConnectionsAction": "load your connections"
+    },
+    "appDetail": {
+      "loadConnectionAction": "load the connection",
+      "disconnectedBody": "The connection was removed and agents can no longer use it.",
+      "disconnectFailed": "Couldn't disconnect"
+    },
+    "arcade": {
+      "descriptionPrefix": "See apps available through ",
+      "descriptionSuffix": ". Your gateway works without account sync."
+    },
+    "agentDetailNavigation": {
+      "harnessRuntime": "Harness / Runtime",
+      "secretsAndVariables": "Secrets & variables",
+      "permissionsTrust": "Permissions / Trust",
+      "agentHistory": "Agent history"
+    },
+    "agentSkills": {
+      "controlsAria": "Agent skills controls"
+    },
+    "skillSources": {
+      "loadSourcesAction": "load skill sources"
+    },
+    "skillStudio": {
+      "discardAndLoadLatestConfirm": "Discard unsaved edits and load the latest saved file?",
+      "loadLatestFileFailed": "Couldn't load latest file",
+      "versionConflict": "This skill changed since you opened it. Your unsaved edits are still here. Copy them before loading the latest file to reconcile the changes.",
+      "loadLatestSavedFile": "Load latest saved file",
+      "loadingSelectedVersions": "Loading selected versions…"
+    },
+    "statusCards": {
+      "loadMatchedIssuesAction": "load matched issues",
+      "loadStatusCardsAction": "load status cards"
+    },
+    "teamCatalog": {
+      "controlsAria": "Teams controls",
+      "loadCatalogAction": "load the team catalog"
+    },
+    "whatNeedsMe": {
+      "decisionHistory": "Decision history",
+      "loadDecisionsAction": "load your decisions",
+      "noArchivedSnoozedBelow": "No archived cards. Snoozed cards are below.",
+      "caughtUp": {
+        "unassigned": "No cards need an owner.",
+        "company": "No company alerts right now.",
+        "archived": "Nothing archived.",
+        "all": "No open cards for anyone."
+      },
+      "zeroState": {
+        "unassigned": "Every open card has an owner.",
+        "company": "No failed runs, agent errors, budget stops or join requests.",
+        "archived": "Cards you archive or snooze for yourself show here. Restore one to see it again.",
+        "all": "Nobody has a card waiting right now."
+      }
+    }
+  }
+}

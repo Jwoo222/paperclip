@@ -5,17 +5,31 @@ import { cn } from "../lib/utils";
 import { StatusGlyph, type StatusGlyphSize } from "./StatusGlyph";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { resolveTaskStatusPresentation, taskStatusLabel, type TaskStatusPresentation, type TaskStatusPresentationInput } from "../lib/task-status-presentation";
 
 const allStatuses = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled", "blocked"];
 
-function humanize(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+// FL-004: the shared presentation lib (task-status-presentation) stays upstream
+// English; the visible/accessible copy is localized here at display time.
+const TASK_STATUS_LABEL_KEYS: Record<string, string> = {
+  backlog: "backlog",
+  todo: "todo",
+  in_progress: "inProgress",
+  in_review: "inReview",
+  done: "done",
+  cancelled: "cancelled",
+  blocked: "blocked",
+  idle: "idle",
+  monitoring: "monitoring",
+};
+
+/** Localized short status label; unknown statuses fall back to upstream's title case. */
+export function localizedTaskStatusLabel(status: string): string {
+  const key = TASK_STATUS_LABEL_KEYS[status];
+  return key ? t(`upgrade1126C05.taskStatus.${key}`) : taskStatusLabel(status);
 }
 
-interface StatusIconProps {
-  status: string;
-  externalConversationState?: "active" | "waiting" | null;
-  blockerAttention?: IssueBlockerAttention | null;
+interface StatusIconProps extends TaskStatusPresentationInput {
   onChange?: (status: string) => void;
   className?: string;
   /** Optional layout wrapper around the glyph. Does not change glyph dimensions. */
@@ -25,12 +39,9 @@ interface StatusIconProps {
   size?: StatusGlyphSize;
 }
 
-function blockedAttentionLabel(
-  blockerAttention: IssueBlockerAttention | null | undefined,
-  translate: (key: string, options?: Record<string, unknown>) => string,
-) {
+function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
   const blocked = (key: string, options?: Record<string, unknown>) =>
-    translate(`searchStatus.blocked.${key}`, options);
+    t(`searchStatus.blocked.${key}`, options);
   if (!blockerAttention || blockerAttention.state === "none") return blocked("label");
 
   if (blockerAttention.reason === "active_child") {
@@ -72,12 +83,29 @@ function blockedAttentionLabel(
   return blocked("label");
 }
 
+/**
+ * {@link resolveTaskStatusPresentation} with localized label copy. The glyph
+ * and the state projection stay upstream's; only the visible text changes.
+ */
+export function resolveLocalizedTaskStatusPresentation(input: TaskStatusPresentationInput): TaskStatusPresentation {
+  const presentation = resolveTaskStatusPresentation(input);
+  const { status, displayStatus, externalConversationState, blockerAttention } = input;
+  // Same projection as resolveTaskStatusPresentation.
+  const projectedStatus = status === "in_progress" ? (displayStatus ?? status) : status;
+  const visibleStatus = projectedStatus === "in_review" && externalConversationState === "waiting"
+    ? "idle"
+    : projectedStatus;
+  const label = localizedTaskStatusLabel(visibleStatus);
+  return {
+    ...presentation,
+    label,
+    ariaLabel: projectedStatus === "blocked" ? blockedAttentionLabel(blockerAttention) : label,
+  };
+}
+
 /** Shared accessible/tooltip copy, including waiting and covered-blocker states. */
-export function getStatusIconLabel(status: string, externalConversationState?: "active" | "waiting" | null, blockerAttention?: IssueBlockerAttention | null): string {
-  const displayStatus = status === "in_review" && externalConversationState === "waiting" ? "idle" : status;
-  return status === "blocked"
-    ? blockedAttentionLabel(blockerAttention, t)
-    : t(`searchStatus.status.${displayStatus}`, { defaultValue: humanize(displayStatus) });
+export function getStatusIconLabel(status: string, externalConversationState?: "active" | "waiting" | null, blockerAttention?: IssueBlockerAttention | null, presentationStatus?: string | null): string {
+  return resolveLocalizedTaskStatusPresentation({ status, displayStatus: presentationStatus, externalConversationState, blockerAttention }).ariaLabel;
 }
 
 /**
@@ -92,13 +120,10 @@ export function getStatusIconLabel(status: string, externalConversationState?: "
  * glyph — the blocked shape recoloured blue — while the full blocked reason
  * still rides on the accessible label.
  */
-export function StatusIcon({ status, externalConversationState, blockerAttention, onChange, className, glyphContainerClassName, showLabel, size = "md" }: StatusIconProps) {
+export function StatusIcon({ status, displayStatus: presentationStatus, externalConversationState, blockerAttention, onChange, className, glyphContainerClassName, showLabel, size = "md" }: StatusIconProps) {
   const [open, setOpen] = useState(false);
-  const displayStatus = status === "in_review" && externalConversationState === "waiting" ? "idle" : status;
-  const isCoveredBlocked = status === "blocked" && blockerAttention?.state === "covered";
-  const statusLabel = t(`searchStatus.status.${displayStatus}`, { defaultValue: humanize(displayStatus) });
-  const ariaLabel = getStatusIconLabel(status, externalConversationState, blockerAttention);
-  const glyphStatus = isCoveredBlocked ? "in_queue" : displayStatus;
+  const presentation = { status, displayStatus: presentationStatus, externalConversationState, blockerAttention };
+  const { glyphStatus, label, ariaLabel } = resolveLocalizedTaskStatusPresentation(presentation);
 
   const glyphIcon = (
     <StatusGlyph
@@ -118,7 +143,7 @@ export function StatusIcon({ status, externalConversationState, blockerAttention
     return showLabel ? (
       <span className="inline-flex items-center gap-1.5">
         {glyph}
-        <span className="text-sm">{statusLabel}</span>
+        <span className="text-sm">{label}</span>
       </span>
     ) : (
       glyph
@@ -132,7 +157,7 @@ export function StatusIcon({ status, externalConversationState, blockerAttention
       className="inline-flex min-h-5 items-center gap-1.5 cursor-pointer hover:bg-accent/50 rounded px-1 -mx-1 py-0.5 transition-colors"
     >
       {glyph}
-      <span className="text-sm">{statusLabel}</span>
+      <span className="text-sm">{label}</span>
     </button>
   ) : (
     <button
@@ -160,8 +185,13 @@ export function StatusIcon({ status, externalConversationState, blockerAttention
               setOpen(false);
             }}
           >
-            <StatusIcon status={s} size="lg" />
-            {t(`searchStatus.status.${s}`, { defaultValue: humanize(s) })}
+            {/* The current row is the task's state: draw it exactly like the trigger. */}
+            <StatusIcon
+              {...(s === status ? presentation : { status: s })}
+              size="lg"
+              className={s === "in_progress" && s !== status ? "motion-safe:animate-none" : undefined}
+            />
+            {localizedTaskStatusLabel(s)}
           </Button>
         ))}
       </PopoverContent>

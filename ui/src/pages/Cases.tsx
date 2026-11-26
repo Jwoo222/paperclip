@@ -1,8 +1,9 @@
+import { companyProjectsQuery } from "@/lib/company-projects-query";
+import { useQueryView } from "@/components/QueryView";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FolderOpen, Search } from "lucide-react";
 import { casesApi, CASE_STATUSES, type ListCasesParams } from "@/api/cases";
-import { projectsApi } from "@/api/projects";
 import { CaseListRow } from "@/components/cases/CaseListRow";
 import { CaseListControls } from "@/components/cases/CaseListControls";
 import { CollectionToolbar } from "@/components/CollectionToolbar";
@@ -79,16 +80,19 @@ export function Cases() {
     enabled: !!selectedCompanyId,
     placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === selectedCompanyId ? previous : undefined,
   });
+  const casesQueryView = useQueryView(casesQuery);
+  const casesWaiting = ["loading", "reconnecting"].includes(casesQueryView.kind);
   const typesQuery = useQuery({
     queryKey: [...queryKeys.cases.list(selectedCompanyId ?? ""), "types"],
     queryFn: () => casesApi.listTypes(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
+  const typesQueryView = useQueryView(typesQuery);
   const projectsQuery = useQuery({
-    queryKey: queryKeys.projects.list(selectedCompanyId ?? "", { includeArchived: true }),
-    queryFn: () => projectsApi.list(selectedCompanyId!, { includeArchived: true }),
+    ...companyProjectsQuery(selectedCompanyId ?? "", { includeArchived: true }),
     enabled: !!selectedCompanyId,
   });
+  const projectsQueryView = useQueryView(projectsQuery);
   const records = (casesQuery.data ?? []).slice(0, PAGE_SIZE);
   const hasNext = (casesQuery.data?.length ?? 0) > PAGE_SIZE;
   const projectNames = new Map((projectsQuery.data ?? []).map(item => [item.id, item.name]));
@@ -135,7 +139,7 @@ export function Cases() {
   };
   const clearFilters = () => setView({ q: "", status: "", type: "", project: "" });
 
-  if (!selectedCompanyId) return <EmptyState icon={FolderOpen} message={t("upgrade1029ConflictsD.cases.selectCompany")} />;
+  if (!selectedCompanyId) return <EmptyState icon={FolderOpen} message={t("upgrade1126C10.cases.selectCompany")} />;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4" data-testid="case-pages">
@@ -146,8 +150,8 @@ export function Cases() {
             data-page-search-target="true" onChange={event => setFilter("q", event.target.value)} className="h-8 pl-8" />
         </div>
         <p role="status" className="whitespace-nowrap text-xs text-muted-foreground">
-          {casesQuery.isFetching ? (casesQuery.isPending ? t("upgrade1029ConflictsD.cases.loading") : t("upgrade1029ConflictsD.cases.updating"))
-            : casesQuery.isError ? ""
+          {casesWaiting ? t("upgrade1029ConflictsD.cases.loading") : casesQuery.isFetching ? t("upgrade1029ConflictsD.cases.updating")
+            : (casesQueryView.kind === "error") ? ""
               : page > 1 && records.length > 0 ? t("upgrade1029ConflictsD.cases.range", { start: offset + 1, end: offset + records.length })
                 : t(records.length === 1 && !hasNext ? "upgrade1029ConflictsD.cases.countOne" : "upgrade1029ConflictsD.cases.countMany", { count: `${records.length}${hasNext ? "+" : ""}` })}
         </p>
@@ -161,12 +165,12 @@ export function Cases() {
           { value: ALL, label: t("secretsMain.filters.allStatuses") },
           ...CASE_STATUSES.map(value => ({ value, label: t(`casesExtra.status.${value}`, { defaultValue: CASE_STATUS_LABELS[value] }) })),
         ]} />
-        <CaseFilter label={t("casesExtra.column.type")} value={type} disabled={typesQuery.isPending || typesQuery.isError}
+        <CaseFilter label={t("casesExtra.column.type")} value={type} disabled={typesQuery.isPending || (typesQueryView.kind === "error")}
           onChange={value => setFilter("type", value)} options={[
             { value: ALL, label: t("upgrade1029ConflictsD.cases.allTypes") },
             ...typeOptions.map(value => ({ value, label: value })),
           ]} />
-        <CaseFilter label={t("casesExtra.column.project")} value={project} disabled={projectsQuery.isPending || projectsQuery.isError}
+        <CaseFilter label={t("casesExtra.column.project")} value={project} disabled={projectsQuery.isPending || (projectsQueryView.kind === "error")}
           onChange={value => setFilter("project", value)} options={[
             { value: ALL, label: t("upgrade1029ConflictsD.cases.allProjects") },
             { value: "none", label: t("casesExtra.label.noProject") },
@@ -177,17 +181,17 @@ export function Cases() {
         </>} />}
         feedback={hasFilters ? <Button variant="ghost" size="sm" onClick={clearFilters}>{t("casesExtra.action.clearFilters")}</Button> : undefined} />
 
-      {typesQuery.isError || projectsQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+      {(typesQueryView.kind === "error") || (projectsQueryView.kind === "error") ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
         <p>{t("upgrade1029ConflictsD.cases.filtersLoadFailed")}</p>
         <Button variant="ghost" size="sm" onClick={() => {
-          if (typesQuery.isError) void typesQuery.refetch();
-          if (projectsQuery.isError) void projectsQuery.refetch();
+          if ((typesQueryView.kind === "error")) void typesQuery.refetch();
+          if ((projectsQueryView.kind === "error")) void projectsQuery.refetch();
         }}>{t("upgrade1029ConflictsD.cases.retryFilters")}</Button>
       </div> : null}
 
-      {casesQuery.isPending ? <div aria-hidden="true" className="space-y-2">
+      {casesWaiting ? <div aria-hidden="true" className="space-y-2">
         {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-16 w-full rounded-none" />)}
-      </div> : casesQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-3 py-6 text-sm">
+      </div> : (casesQueryView.kind === "error") ? <div role="alert" className="flex flex-wrap items-center gap-3 py-6 text-sm">
         <p>{t("upgrade1029ConflictsD.cases.loadFailed")}</p>
         <Button variant="outline" size="sm" onClick={() => void casesQuery.refetch()}>{t("auditRuntime.common.tryAgain")}</Button>
       </div> : records.length === 0 ? (

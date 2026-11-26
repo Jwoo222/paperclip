@@ -1,4 +1,5 @@
 import { t } from "@/i18n";
+import { describeError } from "@/api/errors";
 import { ShieldCheck, ShieldX, ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "../lib/utils";
@@ -32,7 +33,7 @@ export function ProjectAccessNotice({ agentName: agentNameProp, projectName, rea
       {ready ? canRetry && <Button size="sm" onClick={onRetry}>{t("upgrade1029NewComponents.projectAccessNotice.retryTask")}<ArrowRight className="size-4" aria-hidden /></Button>
         : <Button size="sm" variant="outline" onClick={onManage}>{canManage ? t("upgrade1029NewComponents.projectAccessNotice.manageProjectAccess") : t("upgrade1029NewComponents.projectAccessNotice.viewAgentAccess")}<ArrowRight className="size-4" aria-hidden /></Button>}
     </div>
-    {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
+    {error && <p role="alert" className="text-sm text-destructive">{describeError(error).body}</p>}
     {!ready && <details className="pl-8 text-xs text-muted-foreground"><summary className="cursor-pointer">{t("upgrade1029NewComponents.projectAccessNotice.runDetails")}</summary>
       <dl className="mt-3 grid grid-cols-2 gap-2"><dt>{t("upgrade1029NewComponents.projectAccessNotice.stoppedDuring")}</dt><dd>{t("upgrade1029NewComponents.projectAccessNotice.workspaceSetup")}</dd><dt>{t("issueRecovery.reason")}</dt><dd>{t("upgrade1029NewComponents.projectAccessNotice.outsideScope")}</dd><dt>{t("upgrade1029NewComponents.projectAccessNotice.providerStarted")}</dt><dd>{t("appsConnect.common.no")}</dd></dl>
     </details>}

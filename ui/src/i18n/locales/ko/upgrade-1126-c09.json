@@ -1,0 +1,72 @@
+{
+  "upgrade1126C09": {
+    "taskViews": {
+      "archivedHint": "내가 보관한 업무",
+      "needsAttentionHint": "결정을 기다리는 업무"
+    },
+    "documentAnnotations": {
+      "updateReactionFailed": "반응을 업데이트하지 못했습니다."
+    },
+    "actions": {
+      "loadConnectionInstructions": "연결 지침 불러오기",
+      "loadSavedAccess": "저장된 액세스 불러오기",
+      "loadThisAccessRequest": "이 접근 요청 불러오기",
+      "loadConnectionSetup": "연결 설정 불러오기"
+    },
+    "google": {
+      "privacyPolicyLink": "Google 제한적 사용(Limited Use) 요구 사항을 지키는 방법을 포함한 개인정보처리방침 읽기"
+    },
+    "common": {
+      "opensInNewTab": "(새 탭에서 열림)"
+    },
+    "remoteMcp": {
+      "includeRequestingAgent": "이 업무를 계속하려면 요청한 에이전트를 포함하거나 모든 에이전트를 선택하세요.",
+      "disconnecting": "연결 해제 중…"
+    },
+    "taskDocument": {
+      "openSourceTask": "원본 업무 열기",
+      "reviewedRevisionUnavailable": "검토한 리비전을 찾을 수 없습니다",
+      "reviewedRevisionMissing": "검토한 리비전을 정확히 찾을 수 없습니다. 현재 버전으로 대신 표시하지 않았습니다.",
+      "closeOrChoose": "이 탭을 닫거나 다른 문서를 선택하세요.",
+      "reviewedVersion": "검토한 버전"
+    },
+    "taskSidePanel": {
+      "conversationDocuments": "대화 문서"
+    },
+    "connectFlow": {
+      "waitingForAuth": "인증을 기다리는 중…"
+    },
+    "connectionIntent": {
+      "toolsForOne": "{{agentName}}용 도구 {{count}}개",
+      "toolsForOther": "{{agentName}}용 도구 {{count}}개",
+      "accessAppliesOnly": "접근 권한은 {{agentName}}에게만 적용됩니다{{suffix}}.",
+      "askFirstOne": "{{count}}개는 계속 먼저 확인을 요청합니다",
+      "askFirstOther": "{{count}}개는 계속 먼저 확인을 요청합니다",
+      "newConnectionsDefault": "새 연결은 기본적으로 모든 에이전트에 적용되며, 설정 중에 대상을 줄일 수 있습니다. 기존 계정을 다시 쓰면 이 에이전트에 접근 권한이 추가됩니다.",
+      "retryMessage": "승인이 끝나지 않았습니다. 이전 선택은 그대로 남아 있으니 다시 시도하세요.",
+      "authorizing": "승인하는 중…",
+      "requestedBy": "{{agentName}}이(가) 요청했습니다.",
+      "grantAccessPrefix": "{{agentName}}에 ",
+      "grantAccessSuffix": " 접근 권한을 줄까요?"
+    },
+    "setupFlow": {
+      "signInWindowClosed": "로그인 창이 닫혔습니다. 연결을 마치려면 다시 시도하세요.",
+      "includeRequestingAgent": "특정 에이전트를 고를 때는 요청한 에이전트를 포함하세요.",
+      "cloudUnreachable": "{{name}} 로그인을 시작하려고 Paperclip Cloud에 연결하지 못했습니다. 잠시 후 다시 시도하세요.",
+      "cloudMisconfigured": "이 인스턴스에는 Paperclip Cloud를 통한 {{name}} 로그인이 설정되어 있지 않습니다. 인스턴스 관리자에게 Paperclip Cloud 설정을 마쳐 달라고 요청하세요.",
+      "secureSignIn": "안전한 로그인",
+      "whoConnectionActsAs": "이 연결이 누구로 동작하나요",
+      "whichAgentUsesConnection": "어떤 에이전트가 이 연결을 사용하나요?",
+      "summary": {
+        "availableOnlyToChosenAgent": "선택한 에이전트만 사용 가능",
+        "chooseTheOneAgent": "사용할 에이전트 하나를 선택하세요",
+        "noIdentityRequired": "신원 지정 필요 없음"
+      },
+      "cancelSignInFailed": "로그인을 취소하지 못했습니다",
+      "cancelSignInFailedBody": "{{reason}} 다시 시도하려면 취소를 누르세요.",
+      "authorizationNotConfirmed": "아직 승인이 확인되지 않았습니다. 다시 시도하세요.",
+      "googleSignInCloudOnly": "Paperclip을 통한 Google 연결은 Paperclip Cloud에서만 됩니다. 직접 운영하는 Paperclip 서버에서는 자체 Google OAuth 클라이언트로 Google을 연결하세요.",
+      "googleOAuthClientGuide": "Google OAuth 클라이언트 설정 방법"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "upgrade1126A11": {
+    "genericMcp": {
+      "authOptions": {
+        "auto": {
+          "title": "Let Paperclip check",
+          "description": "Paperclip asks the server what it needs and walks you through it."
+        },
+        "bearer": {
+          "description": "Paperclip sends your key as an Authorization header."
+        },
+        "oauth": {
+          "description": "You’ll sign in at the provider."
+        },
+        "customHeaders": {
+          "description": "For servers that name their own headers."
+        },
+        "none": {
+          "description": "The server is open to anyone with the address."
+        }
+      },
+      "summary": {
+        "none": "No sign-in. The server is open to anyone with the address.",
+        "bearer": "Signs in with a key or token.",
+        "customHeaders": "Signs in with custom headers.",
+        "customHeadersOne": "Signs in with {{count}} custom header.",
+        "customHeadersMany": "Signs in with {{count}} custom headers.",
+        "oauthOwnClient": "You’ll sign in at the provider, using your own client ID.",
+        "oauth": "You’ll sign in at the provider.",
+        "auto": "Paperclip asks the server how to sign in."
+      },
+      "keyPlaceholder": "Paste the key or token",
+      "keyHint": "Grant this key access to what your agents need. Paperclip can’t increase its permissions.",
+      "valueFor": "Value for {{name}}",
+      "removeNamed": "Remove {{name}}",
+      "removeHeader": "Remove header",
+      "headerSecretsNote": "Values are stored as secrets and can’t be read back.",
+      "useOwnClientId": "Use your own client ID",
+      "ownClientHint": "Paperclip sets sign-in up on its own whenever the server allows it. Fill these in only when the server’s docs tell you to register Paperclip yourself first.",
+      "clientSecret": "Client secret",
+      "guidedSetup": "Paperclip has a guided setup for {{name}}.",
+      "useEntry": "Use {{name}}",
+      "howSignIn": "How does this server sign in?",
+      "signInGroupLabel": "How this server signs in",
+      "machineTitle": "Machine sign-in",
+      "machineDescription": "Your organization’s automation signs in as its own registered client. No person signs in."
+    },
+    "machineSignIn": {
+      "methods": {
+        "paperclipKey": {
+          "label": "Paperclip key (recommended)",
+          "hint": "Paperclip creates a key and keeps its private half. You register the public key with the provider; nothing secret is copied."
+        },
+        "clientSecret": {
+          "hint": "For providers that only issue a secret. Paperclip stores it securely and never shows it again."
+        }
+      },
+      "intro": "For automation your organization owns. Agents use this connection as the provider client you set up for Paperclip, not as any person. Only shared connections can use machine sign-in.",
+      "errorTitle": "Machine sign-in didn’t work",
+      "methodGroupLabel": "How Paperclip proves who it is",
+      "signInService": "Sign-in service",
+      "signInServiceHint": "Leave blank and Paperclip asks {{host}} where to sign in. Otherwise enter the address or token URL from the provider’s docs.",
+      "foundAutomatically": "Found automatically",
+      "clientIdAfterKeyHint": "You can add this after registering the key.",
+      "scopes": "Scopes",
+      "scopesHint": "Optional. Separate with spaces, as the provider’s docs list them.",
+      "registerPublicKey": "Register this public key with the provider for the Paperclip client. It isn’t secret, so you can paste it into the provider’s console or send it to whoever manages it.",
+      "publicKeyPem": "Public key (PEM)",
+      "publicKeyJson": "Public key (JSON)",
+      "clientIdConfirmHint": "The ID the provider shows for the Paperclip client.",
+      "clientSecretSavedHint": "Saved. Enter a new one only to replace it.",
+      "scopesShortHint": "Optional. Separate with spaces.",
+      "creatingKey": "Creating key…",
+      "createKey": "Create key"
+    },
+    "googleAccess": {
+      "contentDeletionNotice": "Paperclip then deletes what agents read from Google through it: saved tool results and the transcripts of runs that used it. This starts at once. Paperclip waits for runs that are still working, and keeps trying until every step succeeds. Comments, documents and files that agents wrote into tasks stay.",
+      "openConnections": "Open Google account connections",
+      "ended": "Paperclip's access to this Google account was also ended at Google.",
+      "endedUnconfirmed": "Paperclip's access was ended at Google. If more than one Google account was connected here, check your Google account's third-party connections to be sure.",
+      "otherConnectionsRemain": "Other Paperclip connections still use this Google account, so Google keeps Paperclip's access until you remove those too.",
+      "retrying": "Google didn't confirm that Paperclip's access has ended yet. Paperclip will keep trying automatically.",
+      "notEndedConnection": "Paperclip removed the connection but couldn't end its access at Google. You can remove Paperclip from your Google account's third-party connections.",
+      "notEndedCredentials": "Paperclip removed the credentials but couldn't end its access at Google. You can remove Paperclip from your Google account's third-party connections.",
+      "signInNotDeleted": "Paperclip couldn't delete its saved Google sign-in. Disconnect again to retry.",
+      "signInKeptShared": "Another connection still uses this saved Google sign-in, so Paperclip kept it.",
+      "signInDeleted": "Paperclip deleted its saved Google sign-in.",
+      "signInStaysValid": "The sign-in stays valid at Google until you remove it in your Google account's third-party connections. Removing it there also signs this Google account out of Antigravity everywhere.",
+      "retryEnded": "Google confirmed that Paperclip's access to this Google account has ended",
+      "retryOtherConnectionsRemain": "Google kept Paperclip's access because other Paperclip connections use this Google account",
+      "retryGaveUp": "Paperclip stopped trying to end its access at Google without a confirmation"
+    },
+    "agentChat": {
+      "chooseAgentFromCompany": "Choose an agent from this company.",
+      "markReadFailed": "Couldn’t mark this chat read."
+    },
+    "attention": {
+      "claimed": "Claimed",
+      "claimedBody": "{{title}} is now in For you.",
+      "claimedBodyGeneric": "The card is now in For you.",
+      "claimFailed": "Could not claim this card",
+      "dismissReceiptFailed": "Could not dismiss this receipt",
+      "closeToast": {
+        "withdraw": "Request withdrawn",
+        "archive": "Archived for you",
+        "snooze": "Snoozed for you"
+      },
+      "restored": "Restored",
+      "restoreFailed": "Could not restore this card",
+      "snoozedUntil": "Back {{time}}.",
+      "withdrawFailed": "Could not withdraw this request",
+      "hideFailed": "Could not hide this card",
+      "transferred": "Transferred to @{{name}}",
+      "transferFailed": "Could not transfer this card",
+      "alreadyAnswered": "{{count}} already answered by someone else.",
+      "couldNotWithdraw": "{{count}} could not be withdrawn.",
+      "withdrewOne": "Withdrew 1 stale request",
+      "withdrewMany": "Withdrew {{count}} stale requests"
+    },
+    "authorizationWindow": {
+      "allowWindow": "Allow a sign-in window and try again to refresh your account."
+    },
+    "coordinatorWorkspace": {
+      "accountChanged": "Your account changed. Reload your workspace preference and try again.",
+      "signInFirst": "Sign in before changing your workspace."
+    },
+    "autosave": {
+      "offline": "Will save when reconnected",
+      "paused": "Automatic saving paused",
+      "failedWithReason": "Couldn't save ({{reason}})",
+      "failed": "Couldn't save"
+    },
+    "pinnedNavigation": {
+      "saveFailed": "Couldn’t save pinned items. Allow browser storage and try again."
+    },
+    "stagedFiles": {
+      "restoreFailed": "Saved files could not be restored. Attach them again before you create the task.",
+      "saveFailed": "Files could not be saved in this browser. Keep this page open until you create the task."
+    },
+    "taskArchive": {
+      "restoreFailed": "Restore failed",
+      "taskArchived": "Task archived"
+    },
+    "taskCancellation": {
+      "unavailable": "Task cancellation is unavailable. Refresh and try again.",
+      "subtasksRefreshFailed": "The task was canceled, but its subtasks could not be refreshed. Try canceling them again.",
+      "subtasksFailed": "The task was canceled, but these subtasks could not be canceled: {{list}}. Try canceling them again."
+    },
+    "updateIssue": {
+      "someSubtasksNotCanceled": "Some subtasks could not be canceled"
+    }
+  }
+}

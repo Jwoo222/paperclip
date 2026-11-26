@@ -1,0 +1,93 @@
+{
+  "upgrade1126C02": {
+    "grokBotConnection": {
+      "enableRequirements": "인증된 공개 HTTPS 인스턴스에서 Grok Bot과 Paperclip Runner를 켜세요."
+    },
+    "contextualSidebarFrame": {
+      "backFrom": "{{title}}에서 돌아가기",
+      "organization": "회사"
+    },
+    "emailConnectionAccess": {
+      "loadAction": "연결 접근 권한 불러오기",
+      "anyHuman": "회사의 모든 사람"
+    },
+    "companySettingsSidebar": {
+      "systemPlugins": "시스템 플러그인",
+      "secrets": "시크릿"
+    },
+    "decisionResolver": {
+      "effectCreate": "“{{title}}” 만들기",
+      "effectUnblock": "{{target}} 차단 해제",
+      "effectCancelTree": "{{target}} 및 하위 트리 취소",
+      "requiredSuffix": " · 필수",
+      "targetChangedSuffix": " · 대상 변경됨",
+      "staleNote": "제안 후 대상이 변경되어, 대상이 그대로여야 하는 옵션은 꺼졌습니다.",
+      "submitChoice": "선택 제출"
+    },
+    "emailTaskActivity": {
+      "loadAction": "이메일 활동 불러오기",
+      "confirmOutcome": "확정하기 전에 AgentMail에서 결과를 확인하세요. 이 조치는 다시 보내지 않습니다."
+    },
+    "executionBlockerNotice": {
+      "recoveryStep": {
+        "checkingPreviousRun": "이전 시도가 멈췄는지 확인하는 중",
+        "savingPreviousFiles": "이전 시도의 파일을 저장하는 중",
+        "finishingRecovery": "저장된 작업 복구를 마무리하는 중"
+      },
+      "budgetWait": "예산이 새 작업을 허용할 때까지 기다리고 있습니다. 비용에서 예산을 늘리세요.",
+      "budgetWaitAfterAttempt": "이번 시도를 마치지 못했습니다. 메시지는 저장되어 있습니다. {{wait}}",
+      "budgetWaitNotStarted": "이 업무는 아직 시작되지 않았습니다. {{wait}}",
+      "blockerAction": {
+        "blocked": "막힘: 열어서 다시 시도하세요",
+        "cancelled": "취소됨: 제거하거나 교체하세요",
+        "done": "파일 저장 중"
+      },
+      "respondToQuestion": "계속하려면 대기 중인 질문에 답하세요.",
+      "reviewAiAccount": "AI 계정 확인",
+      "willRetryAutomatically": "Paperclip이 자동으로 다시 시도합니다.",
+      "providerBilling": "제공업체 계정의 결제와 사용 한도를 확인한 뒤 다시 시도하세요.",
+      "waitingForAgent": "에이전트가 다른 작업을 마치기를 기다리고 있습니다. Paperclip이 이 업무를 알아서 이어갑니다.",
+      "moveForwardNow": "지금 진행하기",
+      "stopConfirm": {
+        "waiting": "Paperclip이 이전 실행이 멈췄는지 확인할 수 없습니다. 메시지는 저장되어 있습니다.",
+        "question": "이 업무를 아직 처리 중인 에이전트가 없다는 것을 어떻게 확인했나요?",
+        "placeholder": "예: 서버 호스트에서 이 업무의 codex 또는 claude 프로세스가 실행 중이지 않습니다.",
+        "resuming": "다시 시도를 시작하는 중…",
+        "confirm": "멈춤 확인"
+      },
+      "workspaceFailure": "업무 폴더를 준비하지 못했습니다.",
+      "setupFailure": "업무 작업공간을 설정하지 못했습니다. {{message}}. 프로젝트의 작업공간 설정에서 명령을 고친 뒤 다시 시도하세요."
+    },
+    "dotRunnerConnection": {
+      "enableInExperimental": "실험 기능 설정에서 OpenAI Dot을 켜세요.",
+      "expired": "만료됨",
+      "subscriptionExpiredHelp": "이벤트 구독은 최대 24시간 유지됩니다. Dot에 paperclip.dot.mailbox_updated를 다시 구독하도록 요청하세요. 다시 페어링할 필요는 없습니다.",
+      "loadAction": "Dot 연결 불러오기"
+    },
+    "executionWorkspaceCloseDialog": {
+      "readinessAction": "작업공간 닫기 준비 상태 확인",
+      "closeRetried": "작업공간 닫기를 다시 시도했습니다",
+      "closeFailed": "작업공간을 닫지 못했습니다",
+      "checking": "작업공간을 안전하게 닫을 수 있는지 확인하는 중...",
+      "notSet": "설정되지 않음"
+    },
+    "attentionQueueRow": {
+      "decisionSaveFailed": "결정을 저장하지 못했습니다.",
+      "approvalAlreadySending": "이 승인은 이미 전송 중입니다.",
+      "viewConfiguration": "구성 보기",
+      "approveHire": "채용 승인",
+      "joinRequestSaveFailed": "참여 요청을 저장하지 못했습니다.",
+      "memberAccess": "멤버 접근 권한",
+      "approvalAddsAgent": "승인하면 이 에이전트가 회사에 추가됩니다.",
+      "approvalAddsMember": "승인하면 이 사용자가 회사 멤버로 추가됩니다.",
+      "approveAccess": "접근 승인",
+      "setByTitle": "설정자:"
+    },
+    "commentThread": {
+      "queuedComments": "대기 중인 댓글 ({{count}}개)"
+    },
+    "commandPalette": {
+      "openFile": "이 업무에서 파일 열기..."
+    }
+  }
+}

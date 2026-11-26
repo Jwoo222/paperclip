@@ -1,5 +1,7 @@
 import { t as tNewUi } from "@/i18n";
 import { t } from "@/i18n";
+import { itemVerdictHref } from "@/lib/item-verdict-links";
+import { Link } from "@/lib/router";
 import {
   useEffect,
   useMemo,
@@ -20,8 +22,12 @@ import {
   Loader2,
   MessageSquareQuote,
   Plug,
+  Repeat,
+  LayoutList,
   Search,
+  Target,
   X,
+  Zap,
 } from "lucide-react";
 import type { IssueDocument } from "@paperclipai/shared";
 import type {
@@ -30,7 +36,12 @@ import type {
 } from "@paperclipai/adapter-utils";
 import { InteractionPreparationNotice } from "@/components/InteractionPreparationNotice";
 import { IssueThreadInteractionCard } from "@/components/IssueThreadInteractionCard";
+import { ToolActionAuditHashCopy } from "@/components/ToolActionAuditHashCopy";
 import { ConnectionIntentInteractionBody } from "@/features/connections/ConnectionIntentInteractionBody";
+import { RoutineSuggestionCard } from "@/components/RoutineSuggestionCard";
+import { BarProposalCard } from "@/components/responsibilities/BarProposalCard";
+import { AutomationProposalCard } from "@/components/responsibilities/AutomationProposalCard";
+import { DashboardChangesCard } from "@/components/responsibilities/DashboardChangesCard";
 import { MarkdownBody } from "@/components/MarkdownBody";
 import type { MentionOption } from "@/components/MarkdownEditor";
 import { Button } from "@/components/ui/button";
@@ -60,8 +71,14 @@ import {
   type SuggestTasksInteraction,
   type SuggestedTaskTreeNode,
 } from "@/lib/issue-thread-interactions";
+import { claimReviseDraftWork, clearReviseDraft, getReviseDraft, releaseReviseDraftWork, reviseDraftKey, updateReviseDraft, useReviseDraft } from "@/lib/revise-draft-store";
 import { cn } from "@/lib/utils";
 import { QuestionForm } from "./QuestionForm";
+import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceEnabled";
+import { CoordinatorTaskCommitment } from "@/components/coordinator/CoordinatorTaskCommitment";
+import { CoordinatorInteractionReceipt } from "@/components/coordinator/CoordinatorInteractionReceipt";
+import { useCoordinatorPresentation } from "@/components/coordinator/CoordinatorPresentation";
+import { decisionReceiptHref } from "@/lib/decision-receipt-navigation";
 import {
   TaskChatComposerTakeoverControls,
   TaskChatComposerTakeoverHeader,
@@ -69,6 +86,7 @@ import {
 } from "./TaskChatComposerTakeoverContext";
 import { TaskChatPlanPreviewCard } from "./TaskChatPlanPreviewCard";
 import { TaskChatRichInput } from "./TaskChatRichInput";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 const TAKEOVER_TEXTAREA_CLASS =
   "min-h-16 resize-y border-0 bg-muted/35 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
@@ -117,6 +135,26 @@ const KIND_COPY = {
     fallbackTitle: tNewUi("newUi.k369ad1bea745"),
     label: tNewUi("newUi.k639a40e82b9a"),
     icon: Plug,
+  },
+  suggest_routine: {
+    fallbackTitle: tNewUi("upgrade1126C08.interactionCard.kind.routineOffer"),
+    label: tNewUi("coreWorkflow.routine"),
+    icon: Repeat,
+  },
+  propose_responsibility_bar: {
+    fallbackTitle: tNewUi("upgrade1126C08.interactionCard.kind.proposedBar"),
+    label: tNewUi("upgrade1126C08.interactionCard.kind.bar"),
+    icon: Target,
+  },
+  propose_automation: {
+    fallbackTitle: tNewUi("upgrade1126C08.interactionCard.kind.proposedAutomation"),
+    label: tNewUi("newUi.kd909750b1bbb"),
+    icon: Zap,
+  },
+  propose_dashboard_changes: {
+    fallbackTitle: tNewUi("upgrade1126C08.interactionCard.kind.proposedDashboardChanges"),
+    label: tNewUi("newUi.k67b696468610"),
+    icon: LayoutList,
   },
 } as const;
 
@@ -281,9 +319,9 @@ function targetLabel(
   // detection (e.g. `github:org/repo:pull:16`), not display copy. Only show a
   // custom target when the agent supplied a human label.
   if (target.type === "custom" && !target.label) return null;
-  const label = target.label ?? target.key;
+  const label = target.label ?? (target.type === "issue_attachment" ? tNewUi("taskDetailExtra.attachmentLabel") : target.key);
   const revision =
-    target.revisionNumber == null ? null : `v${target.revisionNumber}`;
+    target.type === "issue_attachment" || target.revisionNumber == null ? null : `v${target.revisionNumber}`;
   return [label, revision].filter(Boolean).join(" · ");
 }
 
@@ -298,13 +336,21 @@ function CompactTarget({
   const target = interaction.payload.target;
   const label = targetLabel(interaction);
   if (!target || !label) return null;
-  const href = target.href
-    ? normalizeRequestConfirmationTargetHref(target.href)
-    : null;
+  const href = target.type === "issue_attachment"
+    ? `/api/attachments/${encodeURIComponent(target.attachmentId)}/content`
+    : target.href ? normalizeRequestConfirmationTargetHref(target.href)
+      // A document on this chat opens in its document panel, like a reply's
+      // `#document-<key>` link, so the person can read what they are asked to review.
+      // Plan reviews keep their header chip; their plan preview opens the plan.
+      : target.type === "issue_document" && target.key !== "plan" && (target.issueId ?? interaction.issueId) === interaction.issueId
+        ? `#document-${encodeURIComponent(target.key)}`
+        : null;
   if (href) {
     return (
       <a
         href={href}
+        target={target.type === "issue_attachment" ? "_blank" : undefined}
+        rel={target.type === "issue_attachment" ? "noreferrer" : undefined}
         className="inline-flex rounded-sm border border-border px-2 py-0.5 font-mono text-xs text-foreground hover:bg-muted/60"
       >
         {label}
@@ -325,6 +371,7 @@ function PlanReviewPreview({
   interaction: RequestConfirmationInteraction;
   planDocument?: IssueDocument | null;
 }) {
+  const coordinator = useCoordinatorPresentation();
   const target = interaction.payload.target;
   if (target?.type !== "issue_document" || target.key !== "plan") return null;
 
@@ -346,11 +393,22 @@ function PlanReviewPreview({
         revision: targetRevision,
         fallbackTitle: target.label,
       }}
-      href="#document-plan"
+      href={coordinator ? decisionReceiptHref({ issueHref: `/issues/${interaction.issueId}`, interactionId: interaction.id, target }) : "#document-plan"}
       testId="plan-review-preview"
       ariaLabel={`Open ${target.label ?? (targetRevision == null ? "plan" : `plan revision ${targetRevision}`)}`}
     />
   );
+}
+
+/** Plan approvals read as decisions on a named plan revision, not a generic confirmation. */
+function planReviewReceiptSummary(interaction: IssueThreadInteraction, reason: string | null): string | null {
+  if (interaction.kind !== "request_confirmation") return null;
+  const target = interaction.payload.target;
+  if (target?.type !== "issue_document" || target.key !== "plan") return null;
+  const plan = target.revisionNumber == null ? tNewUi("upgrade1126C08.interactionCard.planReview.thePlan") : tNewUi("upgrade1126C08.interactionCard.planReview.planVersion", { revision: target.revisionNumber });
+  if (interaction.status === "accepted") return tNewUi("upgrade1126C08.interactionCard.planReview.approved", { plan });
+  if (interaction.status === "rejected") return reason ? tNewUi("upgrade1126C08.interactionCard.planReview.requestedChangesWithReason", { plan, reason }) : tNewUi("upgrade1126C08.interactionCard.planReview.requestedChanges", { plan });
+  return null;
 }
 
 function receiptReason(interaction: IssueThreadInteraction): string | null {
@@ -433,7 +491,9 @@ function ReceiptDisclosure({
       .map((option) => option.label);
     request = (
       <div>
-        <p className="text-sm text-foreground">{interaction.payload.prompt}</p>
+        <MarkdownBody className="text-sm text-foreground" externalReferences={externalReferences} mediaMode="reference">
+          {interaction.payload.prompt}
+        </MarkdownBody>
         {interaction.status === "accepted" ? (
           <p className="mt-1 text-sm font-medium text-foreground">
             {tNewUi("newUi.k64f89cf423ee")}{" "}
@@ -519,10 +579,36 @@ function ReceiptDisclosure({
         {interaction.payload.serviceName}.
       </p>
     );
+  } else if (interaction.kind === "suggest_routine") {
+    request = (
+      <p className="text-sm text-foreground">
+        {tNewUi("upgrade1126C08.interactionCard.receipt.repeatRoutine", { title: interaction.payload.title, cadence: interaction.payload.cadenceLabel })}
+      </p>
+    );
+  } else if (interaction.kind === "propose_responsibility_bar") {
+    request = (
+      <p className="text-sm text-foreground">
+        {interaction.payload.bar.standard} ({interaction.payload.templateLabel}: {interaction.payload.targetLabel}).
+      </p>
+    );
+  } else if (interaction.kind === "propose_automation") {
+    request = (
+      <p className="text-sm text-foreground">
+        {interaction.payload.title}: {interaction.payload.startLabel}.
+      </p>
+    );
+  } else if (interaction.kind === "propose_dashboard_changes") {
+    request = (
+      <p className="text-sm text-foreground">
+        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? tNewUi("upgrade1126C08.interactionCard.receipt.dashboardChangeOne") : tNewUi("upgrade1126C08.interactionCard.receipt.dashboardChangeMany", { count: interaction.payload.changes.length }))}
+      </p>
+    );
   } else {
     request = (
       <div className="grid gap-2">
-        <p className="text-sm text-foreground">{interaction.payload.prompt}</p>
+        <MarkdownBody className="text-sm text-foreground" externalReferences={externalReferences} mediaMode="reference">
+          {interaction.payload.prompt}
+        </MarkdownBody>
         {interaction.payload.detailsMarkdown ? (
           <div className="text-sm">
             <MarkdownBody externalReferences={externalReferences}>
@@ -536,23 +622,21 @@ function ReceiptDisclosure({
               <strong>{interaction.payload.toolAction.toolDisplayName}</strong>{" "}
               · {interaction.payload.toolAction.risk} {tNewUi("newUi.k2c6ef0f0d0e4")}
             </p>
-            <p className="mt-1">
+            {interaction.payload.toolAction.expiresAt ? <p className="mt-1">
               {tNewUi("newUi.kf6725f3af08a")}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
-            </p>
+            </p> : null}
             <div className="mt-2">
               <MarkdownBody externalReferences={externalReferences}>
                 {interaction.payload.toolAction.previewMarkdown}
               </MarkdownBody>
             </div>
-            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs">
+            <pre className={cn("mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs", ANALYTICS_MASK_CLASS)}>
               {interaction.payload.toolAction.argumentsSummaryJson}
             </pre>
-            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-              {interaction.payload.toolAction.argumentsHash}
-            </p>
+            <ToolActionAuditHashCopy hash={interaction.payload.toolAction.argumentsHash} />
           </div>
         ) : null}
         {interaction.payload.secretProposal ? (
@@ -609,7 +693,8 @@ function ReceiptDisclosure({
       interaction.kind === "ask_user_questions" &&
       interaction.status === "answered"
         ? tNewUi("newUi.k46141d002e54")
-        : buildIssueThreadInteractionSummary(interaction);
+        : planReviewReceiptSummary(interaction, answerReason)
+          ?? buildIssueThreadInteractionSummary(interaction);
     return (
       <details
         className="group"
@@ -820,24 +905,35 @@ function ConfirmationCard({
   mentions?: MentionOption[];
 }) {
   const preparingApproval = isInteractionPreparingApproval(interaction);
-  const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState(() =>
-    draftKey ? loadStructuredDraft(draftKey, "") : "",
-  );
-  const [working, setWorking] = useState<"accept" | "reject" | null>(null);
+  const target = interaction.payload.target;
+  const sharedKey = reviseDraftKey(interaction.id, target?.type === "issue_document" ? target.revisionId : null);
+  const [draft, updateDraft] = useReviseDraft(sharedKey);
+  const { revising: rejecting, reason, working } = draft;
+  const setRejecting = (revising: boolean) => revising ? updateDraft({ revising }) : clearReviseDraft(sharedKey);
+  const setReason = (value: string) => updateDraft({ reason: value });
   const [actionError, setActionError] = useState<string | null>(null);
   const [revisionUploading, setRevisionUploading] = useState(false);
+  const isPlanConfirmation =
+    interaction.payload.target?.type === "issue_document" &&
+    interaction.payload.target.key === "plan";
   const collectsRejectReason = Boolean(
+    isPlanConfirmation ||
     interaction.payload.rejectRequiresReason ||
     interaction.payload.allowDeclineReason ||
     interaction.payload.declineReasonPlaceholder,
   );
-  const isPlanConfirmation =
-    interaction.payload.target?.type === "issue_document" &&
-    interaction.payload.target.key === "plan";
   useEffect(() => {
-    if (draftKey) saveStructuredDraft(draftKey, reason);
-  }, [draftKey, reason]);
+    if (!draftKey) return;
+    const legacyReason = loadStructuredDraft(draftKey, "");
+    const current = getReviseDraft(sharedKey);
+    if (legacyReason && !current.reason && !current.revising && !current.working) {
+      updateReviseDraft(sharedKey, { reason: legacyReason, revising: true });
+    }
+    clearDraft(draftKey);
+  }, [draftKey, sharedKey]);
+  useEffect(() => {
+    if (interaction.status !== "pending") clearReviseDraft(sharedKey);
+  }, [interaction.status, sharedKey]);
   async function resolve(action: "accept" | "reject") {
     if (
       action === "reject" &&
@@ -845,16 +941,17 @@ function ConfirmationCard({
       !reason.trim()
     )
       return;
-    setWorking(action);
+    if (!claimReviseDraftWork(sharedKey, action)) return;
     setActionError(null);
     try {
       if (action === "accept") await onAcceptInteraction?.(interaction);
       else await onRejectInteraction?.(interaction, reason.trim() || undefined);
       if (draftKey) clearDraft(draftKey);
+      clearReviseDraft(sharedKey);
     } catch (error) {
       setActionError(errorMessage(error));
     } finally {
-      setWorking(null);
+      releaseReviseDraftWork(sharedKey);
     }
   }
 
@@ -867,11 +964,11 @@ function ConfirmationCard({
         />
       ) : isPlanConfirmation && rejecting ? null : (
         <div className="space-y-2">
-          <p className="whitespace-pre-line break-words text-sm leading-5 text-foreground">
+          <MarkdownBody className="text-sm leading-5 text-foreground" externalReferences={externalReferences} mediaMode="reference">
             {isPlanConfirmation
               ? tNewUi("newUi.k81fc390d76c5")
               : interaction.payload.prompt}
-          </p>
+          </MarkdownBody>
           {!isPlanConfirmation ? (
             <CompactTarget interaction={interaction} />
           ) : null}
@@ -898,26 +995,24 @@ function ConfirmationCard({
             >
               {interaction.payload.toolAction.risk} {tNewUi("newUi.k2c6ef0f0d0e4")}
             </span>
-            <span className="ml-auto text-xs text-muted-foreground">
+            {interaction.payload.toolAction.expiresAt ? <span className="ml-auto text-xs text-muted-foreground">
               {tNewUi("newUi.kf6725f3af08a")}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
-            </span>
+            </span> : null}
           </div>
           <MarkdownBody externalReferences={externalReferences}>
             {interaction.payload.toolAction.previewMarkdown}
           </MarkdownBody>
           <details>
             <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-              {tNewUi("newUi.k0e1e0bc9405f")}
+              {tNewUi("upgrade1126C08.interactionCard.toolAction.arguments")}
             </summary>
-            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-foreground">
+            <pre className={cn("mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
               {interaction.payload.toolAction.argumentsSummaryJson}
             </pre>
-            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-              {interaction.payload.toolAction.argumentsHash}
-            </p>
+            <ToolActionAuditHashCopy hash={interaction.payload.toolAction.argumentsHash} />
           </details>
         </div>
       ) : null}
@@ -1157,15 +1252,17 @@ function CheckboxConfirmationCard({
   return (
     <div>
       <div className="space-y-2">
-        <p className="whitespace-pre-line break-words text-sm leading-5 text-foreground">
-          {interaction.payload.prompt}
-        </p>
+        <div id={`${interaction.id}-prompt`}>
+          <MarkdownBody className="text-sm leading-5 text-foreground" externalReferences={externalReferences} mediaMode="reference">
+            {interaction.payload.prompt}
+          </MarkdownBody>
+        </div>
         <CompactTarget interaction={interaction} />
       </div>
       <div
         className="mt-3 grid gap-1"
         role="group"
-        aria-label={interaction.payload.prompt}
+        aria-labelledby={`${interaction.id}-prompt`}
       >
         {interaction.payload.options.length > 10 ? (
           <label className="relative mb-1 block">
@@ -1356,12 +1453,14 @@ function SuggestedTasksCard({
   onRejectInteraction,
   errorMessage,
   draftKey,
+  coordinator = false,
 }: {
   interaction: SuggestTasksInteraction;
   onAcceptInteraction?: SharedInteractionProps["onAcceptInteraction"];
   onRejectInteraction?: SharedInteractionProps["onRejectInteraction"];
   errorMessage: (error: unknown) => string;
   draftKey?: string;
+  coordinator?: boolean;
 }) {
   const roots = useMemo(
     () => buildSuggestedTaskTree(interaction.payload.tasks),
@@ -1429,13 +1528,13 @@ function SuggestedTasksCard({
     });
   }
 
-  async function resolve(action: "accept" | "reject") {
+  async function resolve(action: "accept" | "reject", rejectionReason = reason) {
     setWorking(action);
     setActionError(null);
     try {
       if (action === "accept")
         await onAcceptInteraction?.(interaction, [...selected]);
-      else await onRejectInteraction?.(interaction, reason.trim() || undefined);
+      else await onRejectInteraction?.(interaction, rejectionReason.trim() || undefined);
       if (draftKey) clearDraft(draftKey);
     } catch (error) {
       setActionError(errorMessage(error));
@@ -1446,9 +1545,7 @@ function SuggestedTasksCard({
 
   return (
     <div>
-      <p className="text-sm leading-5 text-foreground">
-        {tNewUi("newUi.k1bfa036a34d5")}
-      </p>
+      {(!coordinator || interaction.payload.tasks.length > 1) ? <p className="text-sm leading-5 text-foreground">{tNewUi("newUi.k1bfa036a34d5")}</p> : null}
       {interaction.payload.tasks.length > 10 ? (
         <label className="relative mt-3 block">
           <Search
@@ -1483,7 +1580,7 @@ function SuggestedTasksCard({
             htmlFor={`${interaction.id}-reject-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {tNewUi("newUi.kcdac7ad621af")}
+            {coordinator ? tNewUi("newUi.ke6cbf7faa1b8") : tNewUi("newUi.kcdac7ad621af")}
           </label>
           <Textarea
             id={`${interaction.id}-reject-reason`}
@@ -1496,8 +1593,11 @@ function SuggestedTasksCard({
         </div>
       ) : null}
       <InteractionActionError message={actionError} />
+      {coordinator && interaction.payload.tasks.length > 1 ? (
+        <p className="mt-3 text-xs text-muted-foreground">{tNewUi("upgrade1126C08.interactionCard.suggestedTasks.selectedCount", { selected: selected.size, total: interaction.payload.tasks.length })}</p>
+      ) : null}
       <ActionRow
-        hint={`${selected.size} of ${interaction.payload.tasks.length} selected`}
+        hint={coordinator ? null : tNewUi("upgrade1126C08.interactionCard.suggestedTasks.selectedCount", { selected: selected.size, total: interaction.payload.tasks.length })}
       >
         {rejecting ? (
           <>
@@ -1508,23 +1608,25 @@ function SuggestedTasksCard({
               disabled={working !== null}
               onClick={() => setRejecting(false)}
             >
-              {t("skillStudio.back")}
+              {coordinator ? tNewUi("newUi.k19766ed6ccb2") : t("skillStudio.back")}
             </Button>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              disabled={working !== null || !onRejectInteraction}
+              disabled={working !== null || !onRejectInteraction || (coordinator && !reason.trim())}
               onClick={() => void resolve("reject")}
             >
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {tNewUi("newUi.ka7b87f6843ab")}
+              {coordinator ? tNewUi("work.approval.requestRevision") : tNewUi("newUi.ka7b87f6843ab")}
             </Button>
           </>
         ) : (
           <>
+            {coordinator ? <Button type="button" size="sm" variant="ghost" disabled={working !== null || !onRejectInteraction}
+              onClick={() => { setReason(""); void resolve("reject", ""); }}>{tNewUi("newUi.kab604a360777")}</Button> : null}
             <Button
               type="button"
               size="sm"
@@ -1532,7 +1634,7 @@ function SuggestedTasksCard({
               disabled={working !== null || !onRejectInteraction}
               onClick={() => setRejecting(true)}
             >
-              {tNewUi("newUi.kf1323f09f63c")}
+              {coordinator ? tNewUi("upgrade1126C08.interactionCard.suggestedTasks.reviseEllipsis") : tNewUi("newUi.kf1323f09f63c")}
             </Button>
             <Button
               type="button"
@@ -1545,7 +1647,7 @@ function SuggestedTasksCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {tNewUi("newUi.k9bedb4825d62")}
+              {coordinator ? tNewUi("newUi.k4759498ac2a7") : tNewUi("newUi.k9bedb4825d62")}
             </Button>
           </>
         )}
@@ -1632,9 +1734,7 @@ function ItemVerdictsCard({
     );
   const resolved = resolvedById.get(item.id);
   const draft = drafts.get(item.id);
-  const itemHref = item.href
-    ? normalizeRequestConfirmationTargetHref(item.href)
-    : null;
+  const itemHref = itemVerdictHref(item, interaction);
   const rejectionNeedsConfirmation = Boolean(
     !resolved &&
     draft &&
@@ -1765,9 +1865,13 @@ function ItemVerdictsCard({
             </p>
           ) : null}
         </div>
-        {itemHref ? (
+        {itemHref && !itemHref.startsWith("/api/") && (itemHref.startsWith("/") || itemHref.startsWith("#")) ? (
+          <Link to={itemHref} disableIssueQuicklook className="text-xs font-medium text-primary hover:underline">{tNewUi("newUi.ked077f3d8125")}</Link>
+        ) : itemHref ? (
           <a
             href={itemHref}
+            target="_blank"
+            rel="noreferrer"
             className="text-xs font-medium text-primary hover:underline"
           >
             {tNewUi("newUi.ked077f3d8125")}
@@ -1896,6 +2000,7 @@ export function TaskChatCompactInteractionCard({
   draftKey,
   mentions,
 }: TaskChatCompactInteractionCardProps) {
+  const { enabled: coordinatorEnabled } = useCoordinatorWorkspaceEnabled();
   const creatorLabel = interaction.createdByAgentId
     ? agentMap?.get(interaction.createdByAgentId)?.name
     : interaction.createdByUserId
@@ -1928,6 +2033,38 @@ export function TaskChatCompactInteractionCard({
     interaction.kind === "request_confirmation" &&
     interaction.payload.target?.type === "issue_document" &&
     interaction.payload.target.key === "plan";
+
+  if (coordinatorEnabled && interaction.kind === "suggest_tasks") {
+    return <CoordinatorTaskCommitment interaction={interaction}>
+      {interaction.status === "pending" ? <div className="p-4 space-y-3">
+        <h3 className="text-sm font-medium text-foreground">{tNewUi("upgrade1126C08.interactionCard.suggestedTasks.suggestedTask")}</h3>
+        {audienceLabel ? <p className="text-xs text-muted-foreground">{audienceLabel}</p> : null}
+        <SuggestedTasksCard interaction={interaction} onAcceptInteraction={onAcceptInteraction}
+          onRejectInteraction={onRejectInteraction} errorMessage={errorMessage} draftKey={draftKey} coordinator />
+      </div> : <div className="p-4"><ReceiptDisclosure interaction={interaction} externalReferences={externalReferences} compact /></div>}
+    </CoordinatorTaskCommitment>;
+  }
+
+  if (coordinatorEnabled && presentation === "timeline" && ["accepted", "answered", "rejected"].includes(interaction.status)
+    && interaction.kind !== "connection_intent"
+    && interaction.kind !== "request_item_verdicts"
+    && !(interaction.kind === "request_confirmation" && (interaction.payload.toolAction || interaction.payload.secretProposal || interaction.payload.connectionAuthorization))) {
+    return <CoordinatorInteractionReceipt interaction={interaction} />;
+  }
+
+  if (interaction.kind === "suggest_routine") {
+    return <RoutineSuggestionCard interaction={interaction} />;
+  }
+
+  if (interaction.kind === "propose_responsibility_bar") {
+    return <BarProposalCard interaction={interaction} />;
+  }
+  if (interaction.kind === "propose_automation") {
+    return <AutomationProposalCard interaction={interaction} />;
+  }
+  if (interaction.kind === "propose_dashboard_changes") {
+    return <DashboardChangesCard interaction={interaction} />;
+  }
 
   if (interaction.kind === "connection_intent") {
     return (

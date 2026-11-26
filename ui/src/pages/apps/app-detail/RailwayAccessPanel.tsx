@@ -2,6 +2,7 @@ import { t as tNewUi } from "@/i18n";
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ConfigureRailwaySsh, ConnectionGrantsResponse, RailwaySshSetup, ToolConnection } from "@paperclipai/shared";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
 import { queryKeys } from "@/lib/queryKeys";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ export function RailwayAccessPanel({ connection, grants }: { connection: ToolCon
       {!setup && eligible.length > 1 && <div className="space-y-2">
         <Label htmlFor={`${id}-grant`}>{tNewUi("newUi.kca5839e38a15")}</Label>
         <select id={`${id}-grant`} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={grantId} onChange={(event) => setSelectedGrant(event.target.value)}>
-          {eligible.map((grant) => <option key={grant.id} value={grant.id}>{grant.kind === "organization" ? tNewUi("newUi.k8d29b60d1e2c") : grant.kind === "user" ? "My account" : tNewUi("newUi.kdd7e3e4ba9f0")}</option>)}
+          {eligible.map((grant) => <option key={grant.id} value={grant.id}>{grant.kind === "organization" ? tNewUi("newUi.k8d29b60d1e2c") : grant.kind === "user" ? tNewUi("upgrade1029ConflictsE.myAccount") : tNewUi("newUi.kdd7e3e4ba9f0")}</option>)}
         </select>
       </div>}
       {!setup && <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "prepare", grantId })}>{tNewUi("newUi.k9ee96d897993")}</Button>}
@@ -65,6 +66,6 @@ export function RailwayAccessPanel({ connection, grants }: { connection: ToolCon
         <p className="text-sm text-muted-foreground">{setup.enabled ? tNewUi("newUi.k780066ab54f6") : tNewUi("newUi.kbe1388e896b3")} {tNewUi("newUi.kf2e513ffbcad")}</p>
       </>}
     </>}
-    {mutation.isError && <p role="alert" className="text-sm text-destructive">{mutation.error instanceof Error ? mutation.error.message : tNewUi("newUi.ka8d256f59d5e")}</p>}
+    {mutation.error ? <p role="alert" className="text-sm text-destructive">{describeError(mutation.error).body}</p> : null}
   </section>;
 }

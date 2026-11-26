@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { CompanySecret, UserSecretDefinition } from "@paperclipai/shared";
 import { cn } from "@/lib/utils";
+import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { useTranslation } from "@/i18n";
 import {
   DropdownMenu,
@@ -21,7 +22,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SecretPicker } from "./SecretPicker";
 import { CreateSecretPopover, ConvertToSecretPopover } from "./CreateSecretPopover";
-import { isSensitiveEnv } from "./sensitive";
+import { isSensitiveEnv, looksLikeCredentialToken } from "./sensitive";
 import {
   computeRowHealth,
   computeUserSecretRowHealth,
@@ -62,6 +63,7 @@ export interface EnvironmentVariableRowProps {
   /** Enter pressed in the value of the last row — append a fresh row and focus it. */
   onEnterInValueLast: () => void;
   onCreateSecret: (name: string, value: string) => Promise<CompanySecret>;
+  onRotateSecret?: (secretId: string, value: string) => Promise<CompanySecret>;
   onToast: (message: string) => void;
   /** Parent-driven focus request for this row (append flow, source switch). */
   focusRequest: "name" | "value" | null;
@@ -84,6 +86,7 @@ export function EnvironmentVariableRow({
   onNamePaste,
   onEnterInValueLast,
   onCreateSecret,
+  onRotateSecret,
   onToast,
   focusRequest,
   onFocusConsumed,
@@ -99,6 +102,7 @@ export function EnvironmentVariableRow({
   const health = computeRowHealth(row, secrets) ?? computeUserSecretRowHealth(row, userSecretDefinitions);
   const boundSecret = row.source === "secret" ? secrets.find((s) => s.id === row.secretId) ?? null : null;
   const userSecretsEnabled = (userSecretDefinitions?.length ?? 0) > 0;
+  const nameLooksLikeSecret = looksLikeCredentialToken(row.name);
   const sensitive =
     row.source === "text" && !row.sensitiveDismissed && isSensitiveEnv(row.name, row.textValue);
 
@@ -178,6 +182,34 @@ export function EnvironmentVariableRow({
     setSecretPopover(null);
   }
 
+  function selectExistingSecret(existing: CompanySecret) {
+    onPatch({
+      source: "secret",
+      secretId: existing.id,
+      userSecretKey: "",
+      required: true,
+      version: "latest",
+      textValue: "",
+    });
+    onToast(t("upgrade1126C07.envRow.boundExistingSecret", { name: existing.name }));
+    setSecretPopover(null);
+  }
+
+  async function rotateExistingSecret(existing: CompanySecret, value: string) {
+    if (!onRotateSecret) return;
+    const rotated = await onRotateSecret(existing.id, value);
+    onPatch({
+      source: "secret",
+      secretId: rotated.id,
+      userSecretKey: "",
+      required: true,
+      version: "latest",
+      textValue: "",
+    });
+    onToast(t("upgrade1126C07.envRow.savedNewVersion", { name: rotated.name, version: rotated.latestVersion }));
+    setSecretPopover(null);
+  }
+
   function openStoreAsSecret() {
     const name = secretNameFromKey(row.name) || "secret";
     const { textValue } = row;
@@ -201,7 +233,7 @@ export function EnvironmentVariableRow({
   return (
     <div
       className={cn(
-        "group/row grid grid-cols-(--gtc-13) items-start gap-x-1.5 gap-y-1 rounded-md px-1 py-1",
+        "group/row -mx-1 grid grid-cols-(--gtc-13) items-start gap-x-1.5 gap-y-1 rounded-md px-1 py-1",
         "@[40rem]/env:grid-cols-(--gtc-14) @[40rem]/env:items-center",
         isDirty && "bg-amber-500/[0.06] ring-1 ring-amber-500/20",
       )}
@@ -210,8 +242,10 @@ export function EnvironmentVariableRow({
       <div className="col-start-1 row-start-1 min-w-0 @[40rem]/env:row-start-1 @[40rem]/env:self-start">
         <input
           ref={nameInputRef}
+          type={nameLooksLikeSecret ? "password" : "text"}
           className={cn(
             nameInputClass,
+            nameLooksLikeSecret && ANALYTICS_NO_CAPTURE_CLASS,
             dirtyFields.name && "border-amber-500/70 bg-amber-500/10 focus-visible:ring-amber-500/40",
             showNameIssue && nameIssue?.level === "error" && "border-destructive focus-visible:ring-destructive/40",
             showNameIssue && nameIssue?.level === "warn" && "border-amber-500 focus-visible:ring-amber-500/40",
@@ -264,7 +298,7 @@ export function EnvironmentVariableRow({
                     <DropdownMenuTrigger asChild disabled={disabled}>
                       <button
                         type="button"
-          aria-label={t("environmentsExtra.valueSource", { defaultValue: "Value source" })}
+                        aria-label={t("environmentsExtra.valueSource", { defaultValue: "Value source" })}
                         className="flex shrink-0 items-center gap-0.5 border-r border-border px-2 text-muted-foreground hover:bg-accent/50 disabled:pointer-events-none"
                       >
                         {row.source === "text" ? (
@@ -302,7 +336,7 @@ export function EnvironmentVariableRow({
                 <>
                   <input
                     ref={valueInputRef}
-                    className={valueTextInputClass}
+                    className={cn(valueTextInputClass, ANALYTICS_NO_CAPTURE_CLASS)}
                     placeholder={t("environmentsExtra.valuePlaceholder", { defaultValue: "value" })}
                     value={row.textValue}
                     type={sensitive ? "password" : "text"}
@@ -502,17 +536,21 @@ export function EnvironmentVariableRow({
               <ConvertToSecretPopover
                 initialName={secretPopover.name}
                 initialValue={secretPopover.value}
-                existingSecretNames={secrets.map((s) => s.name)}
+                existingSecrets={secrets}
                 onCancel={() => setSecretPopover(null)}
                 onSubmit={submitSecretPopover}
+                onSelectExisting={selectExistingSecret}
+                onRotateExisting={onRotateSecret ? rotateExistingSecret : undefined}
               />
             ) : secretPopover?.mode === "create" ? (
               <CreateSecretPopover
                 initialName={secretPopover.name}
                 initialValue={secretPopover.value}
-                existingSecretNames={secrets.map((s) => s.name)}
+                existingSecrets={secrets}
                 onCancel={() => setSecretPopover(null)}
                 onSubmit={submitSecretPopover}
+                onSelectExisting={selectExistingSecret}
+                onRotateExisting={onRotateSecret ? rotateExistingSecret : undefined}
               />
             ) : null}
           </PopoverContent>
@@ -524,7 +562,7 @@ export function EnvironmentVariableRow({
             id={healthId}
             role="status"
             className={cn(
-              "mt-0.5 text-(length:--text-micro)",
+              "mt-1.5 text-(length:--text-micro)",
               health.level === "error" ? "text-destructive" : "text-amber-600 dark:text-amber-400",
             )}
           >
@@ -597,7 +635,7 @@ export function EnvironmentVariableRow({
           type="button"
           onClick={onRemove}
           disabled={disabled}
-          aria-label={t("environmentsExtra.removeVariable", { defaultValue: "Remove {{name}}", name: row.name.trim() || t("environmentsExtra.variable", { defaultValue: "variable" }) })}
+          aria-label={t("environmentsExtra.removeVariable", { defaultValue: "Remove {{name}}", name: (nameLooksLikeSecret ? "" : row.name.trim()) || t("environmentsExtra.variable", { defaultValue: "variable" }) })}
           className="rounded p-1 text-muted-foreground opacity-100 hover:bg-destructive/10 hover:text-destructive @[40rem]/env:opacity-0 @[40rem]/env:group-hover/row:opacity-100 @[40rem]/env:group-focus-within/row:opacity-100"
         >
           <X className="size-4" />

@@ -1,0 +1,106 @@
+{
+  "upgrade1126C01": {
+    "agentLifecycleStatus": {
+      "retryChecksSavedConfig": "지금 재시도를 누르면 저장된 설정을 즉시 다시 확인합니다."
+    },
+    "agentChatPicker": {
+      "unreadOne": "{{name}}의 읽지 않은 메시지 {{count}}개",
+      "unreadMany": "{{name}}의 읽지 않은 메시지 {{count}}개"
+    },
+    "agentConversationSidebar": {
+      "chatContacts": "채팅 상대",
+      "searchChats": "채팅 검색",
+      "unreadFrom": "{{name}}의 읽지 않은 메시지",
+      "browseChats": "채팅 둘러보기"
+    },
+    "appsSidebar": {
+      "allPlugins": "모든 플러그인"
+    },
+    "errors": {
+      "codes": {
+        "queueChanged": {
+          "title": "대기열이 변경됨",
+          "body": "다른 세션에서 대기열이 변경되었습니다. 편집한 내용은 그대로 있으니 다시 저장하면 최신 대기열에 반영됩니다."
+        },
+        "queuedMessageChanged": {
+          "title": "대기 중인 메시지가 변경됨",
+          "body": "이 대기 메시지는 이미 전송되었거나 삭제되었습니다. 입력한 내용은 그대로 있으니 새 메시지로 대기열에 넣을 수 있습니다."
+        }
+      },
+      "actions": {
+        "loadAdapterModels": "어댑터 모델 불러오기",
+        "loadAgentSetupData": "에이전트 설정 데이터 불러오기"
+      }
+    },
+    "agentSecretAccessEditor": {
+      "envKeyExistsTitle": "${{key}}이(가) 이미 있습니다 — 눌러서 새 이름을 고르거나 교체를 확인하세요",
+      "bindAsEnvTitle": "환경 변수에 ${{key}}(으)로 연결",
+      "alsoBindAsEnvVar": "환경 변수로도 연결",
+      "alreadyExistsUnderEnv": "이(가) 환경 변수에 이미 있습니다.",
+      "bindAs": "{{key}}(으)로 연결",
+      "replaceKey": "{{key}} 교체",
+      "noCompanySecretReferences": "이 에이전트에 연결된 회사 시크릿 참조가 아직 없습니다.",
+      "apiAccessHiddenBefore": "API 접근 시크릿은 프로세스와 셸 스크립트에서",
+      "apiAccessHiddenAfter": "(으)로 보이지 않습니다.",
+      "exposeAsEnvBefore": "시크릿을",
+      "exposeAsEnvAfter": "(으)로 노출하려면 위의 환경 변수에 연결하세요.",
+      "aliasLooksLikeSecret": "시크릿 값처럼 보입니다 — 토큰 자체가 아니라 별칭 이름(예: GH_TOKEN)을 입력하세요"
+    },
+    "agentActionButtons": {
+      "rawTracingTitle": "이후 실행의 제공자 트래픽을 그대로 기록하며 최대 24시간 동안 보관합니다.",
+      "rawTracingOn": "원본 추적 켜짐",
+      "duplicateAgent": "에이전트 복제",
+      "copyAgentId": "에이전트 ID 복사",
+      "resetSessions": "세션 초기화",
+      "chatWith": "{{name}}와(과) 채팅",
+      "chatWithThisAgent": "이 에이전트와 채팅"
+    },
+    "codexConfigFields": {
+      "cursorCloudOption": "Cursor Cloud (실험적)",
+      "cursorCloudIntro": "실험적 기능입니다. 이 에이전트의 실행 환경은 Cursor가 호스팅하므로 Paperclip 컴퓨터가 필요하지 않습니다. 명령 권한은 Cursor가 관리하며 실제 모델 정보는 확인할 수 없습니다. 에이전트 환경 설정은 CURSOR_API_KEY만 지원합니다. 호스팅 시크릿은 Cursor Cloud 환경에서 설정하세요.",
+      "repoUrlHint": "저장소나 이름이 지정된 Cursor 클라우드 환경을 선택하세요.",
+      "startingRef": "시작 ref",
+      "repositoryDefault": "저장소 기본값",
+      "pullRequestUrl": "풀 리퀘스트 URL",
+      "cursorCloudEnvironment": "Cursor 클라우드 환경",
+      "useInsteadOfRepository": "저장소 대신 사용",
+      "workOnCurrentBranch": "현재 브랜치에서 작업",
+      "autoCreatePr": "풀 리퀘스트 자동 생성",
+      "skipReviewerRequest": "리뷰어 요청 건너뛰기",
+      "acpAgentHint": "검증된 하네스를 선택하고 정확한 모델 ID를 입력하세요.",
+      "runnerLifecycle": "러너 수명 주기",
+      "runnerLifecycleHint": "자동은 실행 후 5분 동안 이 컴퓨터에서 Codex와 OpenCode를 대기 상태로 유지해 후속 실행이 더 빨리 시작되게 하고, 다른 하네스는 턴마다 실행합니다. 턴마다는 실행이 끝날 때마다 일시 중단합니다. 대기 유지는 관리되는 실행 사이에 같은 제공자 프로세스를 계속 사용할 수 있게 둡니다.",
+      "lifecycleAutomatic": "자동",
+      "lifecyclePerTurn": "턴마다",
+      "lifecycleWarm": "대기 유지 세션"
+    },
+    "adapterLoginChrome": {
+      "thenPasteRedirectUrl": " 후 아래에 리디렉션 URL을 붙여넣으세요",
+      "thenReturnHere": " 후 여기로 돌아오세요",
+      "signInExpired": "로그인이 만료되었습니다",
+      "signInDidntFinish": "로그인이 완료되지 않았습니다",
+      "retryForFreshCode": "새 코드를 받으려면 로그인을 다시 시도하세요. 설정은 저장되어 있습니다.",
+      "retrySignIn": "로그인 다시 시도",
+      "finishingSignIn": "로그인 마무리 중…",
+      "optionalRedirectBefore": "Antigravity 브라우저 창에서 로그인을 마친 뒤 여기로 돌아오세요. 브라우저가 다른 컴퓨터에 있어",
+      "optionalRedirectAfter": " 리디렉션 페이지가 열리지 않으면 주소창의 전체 URL을 복사해 아래에 붙여넣으세요.",
+      "requiredRedirectBefore": "Antigravity에 로그인하면 브라우저가 열리지 않는",
+      "requiredRedirectAfter": " 페이지로 이동합니다. 브라우저 주소창의 전체 URL을 복사해 아래에 붙여넣으세요.",
+      "redirectUrlLabel": "Antigravity 리디렉션 URL",
+      "redirectUrlPlaceholder": "여기에 http://127.0.0.1:... URL을 붙여넣으세요",
+      "submitRedirectUrl": "리디렉션 URL 제출",
+      "finishInAntigravityWindow": "Antigravity 브라우저 창에서 로그인을 마친 뒤 여기로 돌아오세요."
+    },
+    "agentConfigForm": {
+      "envConflict": {
+        "title": "환경 변수가 이미 있습니다",
+        "alreadySetAsCompanySecret": "은(는) 이미 다른 회사 시크릿으로 설정되어 있습니다.",
+        "alreadySetAsUserSecret": "은(는) 이미 사용자 시크릿으로 설정되어 있습니다.",
+        "alreadySetAsPlainValue": "은(는) 이미 일반 값으로 설정되어 있습니다.",
+        "chooseBefore": " 기존 변수를 유지하려면 ",
+        "chooseAfter": "을(를) 선택하고, 바꾸려면 교체를 확인하세요."
+      },
+      "otherModels": "기타 모델"
+    }
+  }
+}

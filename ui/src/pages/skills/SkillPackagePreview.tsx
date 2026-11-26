@@ -5,11 +5,14 @@ import type { SkillSourceDiscoveryRequest, SkillRepositoryPackage } from '@paper
 import { skillSourcesApi } from '@/api/skillSources';
 import { queryKeys } from '@/lib/queryKeys';
 import { FileTree, buildFileTree, collectAllPaths } from '@/components/FileTree';
+import { QueryErrorState, useQueryView } from '@/components/QueryView';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/lib/router';
 import type { SkillTreeCandidate } from './SkillSourceTree';
 import { t } from '@/i18n';
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 export function SkillPackagePreview({ companyId, repository, commitSha, skill, initialFile, repositoryPackage, onClose }: {
   companyId: string; repository: SkillSourceDiscoveryRequest; commitSha: string | null;
@@ -26,8 +29,9 @@ export function SkillPackagePreview({ companyId, repository, commitSha, skill, i
   const preview = useQuery({
     queryKey: [...queryKeys.skillSources.preview(companyId, repository.repositoryUrl, repository.connectionId ?? null, commitSha, skill.path, filePath), repository.packageMode ?? 'skills'],
     queryFn: () => skillSourcesApi.preview(companyId, { ...repository, commitSha: commitSha!, skillPath: skill.path, filePath: repository.packageMode === 'repository' ? repositoryFilePath : filePath }),
-    enabled: Boolean(commitSha && file), retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false,
+    enabled: Boolean(commitSha && file), staleTime: 5 * 60_000, refetchOnWindowFocus: false,
   });
+  const previewView = useQueryView(preview);
   const githubPath = repositoryPackage ? filePath : filePath === 'SKILL.md' ? skill.path : [root, filePath].filter(Boolean).join('/');
   const githubUrl = commitSha ? `${repository.repositoryUrl}/blob/${commitSha}/${githubPath.split('/').map(encodeURIComponent).join('/')}` : repository.repositoryUrl;
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
@@ -66,10 +70,11 @@ export function SkillPackagePreview({ companyId, repository, commitSha, skill, i
             {file && <span className="text-muted-foreground">{t('upgrade2610Skills.packagePreview.fileBytes', { size: file.sizeBytes.toLocaleString() })}{file.executable ? ` · ${t('upgrade2610Skills.packagePreview.executable')}` : ''}</span>}
           </div>
           <div className="max-h-(--sz-480px) min-h-40 overflow-auto p-3">
-            {preview.isFetching && <p role="status" className="text-sm text-muted-foreground">{t('upgrade2610Skills.packagePreview.loadingPreview')}</p>}
-            {preview.error && <div role="alert" className="space-y-2 text-sm"><p className="text-destructive">{preview.error.message}</p><Button variant="outline" size="sm" onClick={() => void preview.refetch()}>{t('upgrade2610Skills.packagePreview.tryAgain')}</Button> <Link to="/apps" className="underline">{t('upgrade2610Skills.packagePreview.manageGithubAccess')}</Link></div>}
+            {(preview.isFetching || previewView.kind === 'reconnecting') && <p role="status" className="text-sm text-muted-foreground">{t('upgrade2610Skills.packagePreview.loadingPreview')}</p>}
+            {previewView.kind === 'error' && <div className="space-y-2 text-sm"><QueryErrorState size="inline" error={preview.error} action={t('upgrade1126C19.skillPackagePreview.loadPreview')} onRetry={previewView.retry} retrying={previewView.isFetching} /> <Link to="/apps" className="underline">{t('upgrade2610Skills.packagePreview.manageGithubAccess')}</Link></div>}
+            {skill.error && <p className="text-sm text-muted-foreground">{t('upgrade2610Skills.packagePreview.previewUnavailable')}</p>}
             {preview.data?.file.encoding === 'base64' && <div className="flex flex-col items-center gap-3 py-8 text-sm text-muted-foreground"><FileImage className="size-6" /><p>{t('upgrade2610Skills.packagePreview.binaryAsset')}</p><p className="text-xs">{t('upgrade2610Skills.packagePreview.openOnGithubHint')}</p></div>}
-            {preview.data?.content !== null && preview.data?.content !== undefined && <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">{preview.data.content}</pre>}
+            {preview.data?.content !== null && preview.data?.content !== undefined && <pre className={cn("whitespace-pre-wrap break-words font-mono text-xs leading-relaxed", ANALYTICS_MASK_CLASS)}>{preview.data.content}</pre>}
             {preview.data?.truncated && <p className="mt-3 text-xs text-muted-foreground">{t('upgrade2610Skills.packagePreview.truncated')}</p>}
           </div>
         </div>

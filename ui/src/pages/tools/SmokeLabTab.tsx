@@ -33,6 +33,7 @@ import {
   runHealth,
   type CellStatus,
 } from "./smoke-lab-matrix";
+import { describeError } from "@/api/errors";
 
 // Public, non-secret fixture credentials for the fake OAuth provider. Kept in
 // sync with SMOKE_LAB_DEMO_EMAIL / SMOKE_LAB_DEMO_PASSWORD in
@@ -115,7 +116,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       pushToast({ title: t("toolsAdvanced.residual.smokeStarted"), tone: "success" });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeStartFailed"), body: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeStartFailed"), body: describeError(e).body, tone: "error" }),
   });
 
   const stopMutation = useMutation({
@@ -124,7 +125,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       pushToast({ title: t("toolsAdvanced.residual.smokeStopped"), tone: "info" });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeStopFailed"), body: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeStopFailed"), body: describeError(e).body, tone: "error" }),
   });
 
   const installMutation = useMutation({
@@ -136,7 +137,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.fixturesInstallFailed"), body: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.fixturesInstallFailed"), body: describeError(e).body, tone: "error" }),
   });
 
   const resetMutation = useMutation({
@@ -146,7 +147,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       setSelectedRunId(null);
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeResetFailed"), body: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeResetFailed"), body: describeError(e).body, tone: "error" }),
   });
 
   const runSmokeMutation = useMutation({
@@ -160,7 +161,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       setSelectedRunId(r.run.id);
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeRunFailed"), body: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("toolsAdvanced.residual.smokeRunFailed"), body: describeError(e).body, tone: "error" }),
   });
 
   const anyMutating =

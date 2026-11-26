@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useQueryView } from "@/components/QueryView";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { GOOGLE_WORKSPACE_DEFAULT_SELECTION, GOOGLE_WORKSPACE_SERVICE_GROUPS, googleWorkspaceSelectionForScopes, type GoogleWorkspaceServiceSelection, type ToolConnection } from "@paperclipai/shared";
+import { GOOGLE_WORKSPACE_DEFAULT_SELECTION, GOOGLE_WORKSPACE_SERVICE_GROUPS, googleWorkspaceDraftRequestedScopes, googleWorkspaceSelectionForScopes, type GoogleWorkspaceServiceSelection, type ToolConnection } from "@paperclipai/shared";
 import { toolsApi } from "@/api/tools";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +9,10 @@ import { NativeSelect } from "@/components/ui/select";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { AppLogo } from "@/pages/apps/AppLogo";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
+
+export const GOOGLE_WORKSPACE_PRIVACY_POLICY_URL = "https://paperclip.ing/privacy";
 
 export function GoogleWorkspaceServiceFields({ value, onChange }: {
   value: GoogleWorkspaceServiceSelection;
@@ -36,6 +41,26 @@ export function GoogleWorkspaceServiceFields({ value, onChange }: {
   </div>;
 }
 
+export function isGoogleWorkspaceConnection(connection: Pick<ToolConnection, "config">): boolean {
+  return connection.config?.sourceTemplateKey === "google-workspace";
+}
+
+export function useGoogleWorkspaceServiceGate(): {
+  dialog: ReactNode;
+  run: (connection: ToolConnection, start: (selection?: GoogleWorkspaceServiceSelection) => void) => void;
+} {
+  const [pending, setPending] = useState<{ connection: ToolConnection; start: (selection: GoogleWorkspaceServiceSelection) => void } | null>(null);
+  return {
+    dialog: pending ? <GoogleWorkspaceServicesDialog connection={pending.connection}
+      onCancel={() => setPending(null)}
+      onContinue={selection => { setPending(null); pending.start(selection); }} /> : null,
+    run: (connection, start) => {
+      if (isGoogleWorkspaceConnection(connection)) setPending({ connection, start });
+      else start();
+    },
+  };
+}
+
 type DialogProps = {
   onContinue: (value: GoogleWorkspaceServiceSelection) => void;
   onCancel: (selection?: GoogleWorkspaceServiceSelection) => void;
@@ -44,21 +69,29 @@ type DialogProps = {
 };
 
 export function GoogleWorkspaceServicesDialog(props: DialogProps) {
-  const existing = props.connection && props.connection.status !== "draft" ? props.connection : null;
+  const existing = props.connection ?? null;
   const oauth = props.connection?.config?.oauth as { pendingWorkspaceServiceRequests?: Record<string, { requestedScopes?: unknown; requestedAt?: string }> } | undefined;
   const pendingRequests = oauth?.pendingWorkspaceServiceRequests;
-  const loadConnection = existing ?? (pendingRequests && Object.keys(pendingRequests).length ? props.connection : null);
-  const grants = useQuery({ queryKey: ["workspace-service-consent", loadConnection?.id], queryFn: () => toolsApi.listConnectionGrants(loadConnection!.id), enabled: Boolean(loadConnection) });
-  if (loadConnection && !grants.data) return <Dialog open onOpenChange={open => { if (!open) props.onCancel(); }}><DialogContent>
-    <DialogTitle>{t("upgrade1029NewPages.google.connectWorkspace")}</DialogTitle><DialogDescription>{grants.isError ? t("upgrade1029NewPages.google.loadFailed") : t("upgrade1029NewPages.google.loading")}</DialogDescription>
-    <footer className="flex items-center justify-between gap-3"><Button variant="ghost" onClick={() => props.onCancel()}>{t("adapterImport.skillsReview.cancel")}</Button>{grants.isError && <Button onClick={() => void grants.refetch()}>{t("adapterImport.skills.tryAgain")}</Button>}</footer>
+  const grants = useQuery({ queryKey: ["workspace-service-consent", existing?.id], queryFn: () => toolsApi.listConnectionGrants(existing!.id), enabled: Boolean(existing) });
+  const grantsView = useQueryView(grants);
+  if (existing && !grants.data) return <Dialog open onOpenChange={open => { if (!open) props.onCancel(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
+    <DialogTitle>{t("upgrade1029NewPages.google.connectWorkspace")}</DialogTitle><DialogDescription>{(grantsView.kind === "error") ? t("upgrade1029NewPages.google.loadFailed") : t("upgrade1029NewPages.google.loading")}</DialogDescription>
+    <footer className="flex items-center justify-between gap-3"><Button variant="ghost" onClick={() => props.onCancel()}>{t("adapterImport.skillsReview.cancel")}</Button>{(grantsView.kind === "error") && <Button onClick={() => void grants.refetch()}>{t("adapterImport.skills.tryAgain")}</Button>}</footer>
   </DialogContent></Dialog>;
   const grant = grants.data?.grants.find(grant => existing?.credentialPolicy === "per_user"
     ? grant.kind === "user" && grant.subjectUserId === grants.data?.currentUserId
     : existing?.credentialPolicy === "per_agent"
       ? grant.kind === "agent" && grant.subjectAgentId === (existing.config?.oauth as { connectorSubjectAgentId?: string } | undefined)?.connectorSubjectAgentId
       : grant.kind === "organization");
-  const savedScopes = grant?.providerTenant?.oauth?.requestedScopes ?? grant?.providerTenant?.oauth?.scopes ?? [];
+  const savedScopes = existing?.status === "draft"
+    ? googleWorkspaceDraftRequestedScopes(existing.config?.workspaceSetup, {
+      companyId: existing.companyId, connectionId: existing.id,
+      actorType: "user", actorId: grants.data?.currentUserId ?? null,
+      grantKind: existing.credentialPolicy === "per_user" ? "user" : existing.credentialPolicy === "per_agent" ? "agent" : "organization",
+      subjectId: existing.credentialPolicy === "per_user" ? grants.data?.currentUserId ?? null
+        : existing.credentialPolicy === "per_agent" ? (existing.config?.oauth as { connectorSubjectAgentId?: string } | undefined)?.connectorSubjectAgentId ?? null : null,
+    }) ?? grant?.providerTenant?.oauth?.requestedScopes ?? []
+    : grant?.providerTenant?.oauth?.requestedScopes ?? grant?.providerTenant?.oauth?.scopes ?? [];
   const pending = grants.data?.currentUserId ? pendingRequests?.[grants.data.currentUserId] : undefined;
   const pendingTime = Date.parse(pending?.requestedAt ?? "");
   // Refresh and lease writes update the grant row without changing consent.
@@ -73,12 +106,17 @@ function ServicePicker({ onContinue, onCancel, initial = GOOGLE_WORKSPACE_DEFAUL
   const [selection, setSelection] = useState(initial);
   const empty = Object.keys(selection).length === 0;
   return <Dialog open onOpenChange={open => { if (!open) onCancel(selection); }}>
-    <DialogContent className="sm:max-w-3xl">
+    <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto sm:max-w-3xl", ANALYTICS_MASK_CLASS)}>
       <DialogHeader className="text-left">
         <div className="flex items-center gap-3"><AppLogo name="Google Workspace" brandKey="google" size={40} /><DialogTitle>{t("upgrade1029NewPages.google.connectWorkspace")}</DialogTitle></div>
         <DialogDescription className="sr-only">{t("upgrade1029NewPages.google.chooseServices")}</DialogDescription>
       </DialogHeader>
       <GoogleWorkspaceServiceFields value={selection} onChange={setSelection} />
+      <p className="text-sm text-muted-foreground">
+        <a href={GOOGLE_WORKSPACE_PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          {t("upgrade1126C09.google.privacyPolicyLink")}<span className="sr-only"> {t("upgrade1126C09.common.opensInNewTab")}</span>
+        </a>
+      </p>
       {empty && <p role="status" className="text-xs text-muted-foreground">{t("upgrade1029NewPages.google.selectAtLeastOne")}</p>}
       <footer className="flex items-center justify-between gap-3 pt-4">
         <Button variant="ghost" onClick={() => onCancel(selection)}>{t("adapterImport.skillsReview.cancel")}</Button>

@@ -17,7 +17,7 @@
     "cases": {
       "filterBy": "{{label}} 필터",
       "projectUnavailable": "프로젝트를 확인할 수 없음",
-      "selectCompany": "케이스를 보려면 조직을 선택하세요.",
+      "selectCompany": "케이스를 보려면 회사를 선택하세요.",
       "caseControls": "케이스 목록 도구",
       "searchPlaceholder": "케이스 검색…",
       "loading": "케이스를 불러오는 중…",
@@ -39,9 +39,9 @@
     },
     "cliAuth": {
       "rateLimited": "CLI 승인 요청이 너무 많습니다. 잠시 후 다시 시도합니다...",
-      "requestBody": "CLI 클라이언트가 이 인스턴스에서 접근할 수 있는 조직 전체에 대한 보드 권한을 요청하고 있습니다. 직접 터미널에서 시작한 요청일 때만 승인하세요.",
-      "auditOrganization": "감사 기록용 조직",
-      "noOrganizationAccess": "요청한 조직에 접근 권한이 없습니다."
+      "requestBody": "CLI 클라이언트가 이 인스턴스에서 접근할 수 있는 회사 전체에 대한 보드 권한을 요청하고 있습니다. 직접 터미널에서 시작한 요청일 때만 승인하세요.",
+      "auditOrganization": "감사 기록용 회사",
+      "noOrganizationAccess": "요청한 회사에 접근 권한이 없습니다."
     },
     "companyImport": {
       "openAiDotExperimental": "OpenAI Dot (실험 기능)",
@@ -69,8 +69,8 @@
       "emptyView": "이 보기에 아직 스킬이 없습니다."
     },
     "costs": {
-      "agentLoadFailed": "에이전트 정보를 불러오지 못했습니다. 아래 합계는 기록된 조직 비용입니다.",
-      "museUsageUnavailable": "{{name}}의 Muse 활동은 보고된 사용량이나 비용이 없습니다. 아래 합계는 기록된 조직 청구액만 보여 줍니다. Paperclip은 Muse 지출 한도를 강제할 수 없습니다.",
+      "agentLoadFailed": "에이전트 정보를 불러오지 못했습니다. 아래 합계는 기록된 회사 비용입니다.",
+      "museUsageUnavailable": "{{name}}의 Muse 활동은 보고된 사용량이나 비용이 없습니다. 아래 합계는 기록된 회사 청구액만 보여 줍니다. Paperclip은 Muse 지출 한도를 강제할 수 없습니다.",
       "usdOnly": "재무 요약 합계는 USD만 포함합니다. 다른 통화는 따로 표시하며 환율 환산은 하지 않습니다.",
       "apiSpend": "API 지출",
       "apiUsageUnavailable": "API 사용량을 확인할 수 없습니다",
@@ -132,7 +132,7 @@
       },
       "assistantConnections": {
         "title": "어시스턴트 연결 (MCP)",
-        "description": "Codex, Claude 등 어시스턴트를 Paperclip 조직에 연결합니다. 사용자는 로그인한 뒤 조직을 한 번 선택하고, 작업 검토·업무 위임·피드백 추가 권한을 승인합니다.",
+        "description": "Codex, Claude 등 어시스턴트를 Paperclip 회사에 연결합니다. 사용자는 로그인한 뒤 회사를 한 번 선택하고, 작업 검토·업무 위임·피드백 추가 권한을 승인합니다.",
         "footnote": "공개 URL이 설정된 인증 인스턴스가 필요합니다. 바로 적용됩니다. 끄면 어시스턴트 호출과 이벤트 전달이 막히며, 이미 위임한 작업은 계속 진행됩니다.",
         "setupLink": "어시스턴트 연결 설정",
         "ariaLabel": "어시스턴트 연결 실험 설정 전환"
@@ -244,7 +244,7 @@
       "loadThisSkill": "스킬 불러오기"
     },
     "teamCatalog": {
-      "noAgentsToManage": "이 팀을 관리할 수 있는 에이전트가 없습니다. 조직에 에이전트를 만든 뒤 다시 시도하세요."
+      "noAgentsToManage": "이 팀을 관리할 수 있는 에이전트가 없습니다. 회사에 에이전트를 만든 뒤 다시 시도하세요."
     },
     "chatInstructions": {
       "appliesToNew": "새 대화부터 적용됩니다.",

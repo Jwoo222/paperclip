@@ -1,0 +1,253 @@
+{
+  "upgrade1126A09": {
+    "summary": {
+      "state": {
+        "active": "Active",
+        "paused": "Paused",
+        "draft": "Draft",
+        "archived": "Archived"
+      },
+      "pausedNotice": {
+        "webhooksAndSchedule": "Scheduled runs are skipped and webhook events are ignored until this routine is on.",
+        "webhooks": "Webhook events are ignored until this routine is on. The sending app gets an error.",
+        "schedule": "Scheduled runs are skipped until this routine is on."
+      },
+      "statusDetail": {
+        "noLongerRuns": "No longer runs",
+        "runNowStillWorks": "Run now still works",
+        "nextRun": "Next run {{when}}",
+        "runsOnWebhook": "Runs when a webhook arrives",
+        "checkedOnWake": "Checked each time the agent wakes up",
+        "onlyManual": "Only runs when you start it"
+      },
+      "nextRun": {
+        "today": "today at {{time}}",
+        "tomorrow": "tomorrow at {{time}}",
+        "onDay": "{{day}} at {{time}}"
+      },
+      "schedule": "Schedule",
+      "webhook": "Webhook",
+      "githubWebhook": "GitHub webhook",
+      "webhookHealth": {
+        "setup": "Setup unfinished",
+        "testing": "Testing · events don’t run",
+        "paused": "Paused",
+        "rejected": "Key rejected",
+        "receiving": "Receiving events",
+        "waiting": "Waiting for the first event"
+      },
+      "webhookStatus": {
+        "setup": {
+          "title": "Waiting for a test event",
+          "detail": "Send one from your app. Test events never start the routine."
+        },
+        "setupTesting": {
+          "title": "Waiting for a test event",
+          "detail": "Send one from your app. It won’t start the routine. Real events are ignored until you finish testing."
+        },
+        "testing": {
+          "title": "Testing",
+          "detail": "Send an event from your app. It won’t start the routine. Real events are ignored until you finish testing."
+        },
+        "waiting": {
+          "title": "Ready",
+          "detail": "The next event starts this routine."
+        },
+        "receiving": {
+          "title": "Receiving events",
+          "detail": "Each event starts this routine."
+        },
+        "rejected": {
+          "title": "The last event was rejected",
+          "detail": "The key didn’t match. Replace the key, then paste the new one into your app."
+        },
+        "testReceived": {
+          "title": "Test event received",
+          "detail": "The connection works. No task was created."
+        },
+        "ignoredWhilePaused": {
+          "title": "Ignoring events while the routine is paused",
+          "detail": "Turn the routine on to start it from this webhook. Until then the sending app gets an error."
+        },
+        "paused": {
+          "title": "Paused",
+          "detail": "Events are ignored until you resume this webhook."
+        }
+      },
+      "runRules": {
+        "alwaysEnqueue": "Queues every run, even while one is still working",
+        "skipIfActive": "Skips a run while one is still working",
+        "catchUp": "Catches up on runs missed while paused",
+        "skipWhenProjectUnchanged": "Skips scheduled runs when nothing changed in its project",
+        "skipWhenUnchanged": "Skips scheduled runs when nothing changed"
+      }
+    },
+    "webhookDialog": {
+      "senderCustom": "Another app or script",
+      "addWebhook": "Add webhook",
+      "startsWhenGithub": "Starts “{{title}}” when GitHub sends an event.",
+      "startsWhenApp": "Starts “{{title}}” when another app sends an event.",
+      "startDescription": "Start this routine when something happens in another app.",
+      "senderGroupLabel": "What’s sending the webhook?",
+      "testWebhook": "Test webhook",
+      "payloadUrl": "Payload URL",
+      "webhookUrl": "Webhook URL",
+      "hmacInstructions": "Sign the timestamp, a period, and the exact JSON body with HMAC-SHA256. Send X-Paperclip-Timestamp and X-Paperclip-Signature: sha256={{placeholder}}.",
+      "noKey": "This webhook has no key. Its URL is the shared secret, so keep it private.",
+      "secret": "Secret",
+      "authorizationHeaderValue": "Authorization header value",
+      "secretKey": "Secret key",
+      "copyNow": "Copy it now. It’s hidden after you close this.",
+      "secretHidden": "The secret key is hidden.",
+      "replaceKey": "Replace key",
+      "cancel": "Cancel",
+      "creating": "Creating…",
+      "createWebhook": "Create webhook",
+      "testingNoTasks": "Testing. No tasks are created.",
+      "finishTesting": "Finish testing",
+      "remove": "Remove",
+      "pause": "Pause",
+      "resume": "Resume",
+      "finishWithoutTesting": "Finish without testing",
+      "done": "Done"
+    },
+    "webhookActions": {
+      "finishSetup": "finish setting up the webhook",
+      "finishTesting": "finish testing the webhook",
+      "create": "create the webhook",
+      "replaceKey": "replace the key",
+      "pause": "pause the webhook",
+      "resume": "resume the webhook",
+      "remove": "remove the webhook",
+      "startTesting": "start testing the webhook"
+    },
+    "editDialog": {
+      "newRoutine": "New routine",
+      "editRoutine": "Edit routine",
+      "createDescription": "Describe the work, then choose who does it and when.",
+      "editDescription": "Change what this routine does, who does it, and when.",
+      "title": "Title",
+      "titlePlaceholder": "Send the weekly digest",
+      "instructions": "Instructions",
+      "instructionsPlaceholder": "What should the agent do each time? Type / for skills and routines, @ to mention, {{variable}} to ask for a value.",
+      "repeats": "Repeats",
+      "timeZone": "Time zone",
+      "removeSchedule": "Remove schedule",
+      "addSchedule": "Add schedule",
+      "webhooks": "Webhooks",
+      "webhookRemoved": "{{name}} removed.",
+      "undo": "Undo",
+      "configureWebhook": "Configure {{name}}",
+      "removeWebhook": "Remove {{name}}",
+      "addWebhook": "Add webhook",
+      "defaultAgent": "Default agent",
+      "chooseAgent": "Choose an agent",
+      "noDefaultAgent": "No default agent",
+      "searchAgents": "Search agents…",
+      "noAgentsFound": "No agents found.",
+      "project": "Project",
+      "noProject": "No project",
+      "searchProjects": "Search projects…",
+      "noProjectsFound": "No projects found.",
+      "responsibility": "Responsibility",
+      "noResponsibility": "No responsibility",
+      "searchResponsibilities": "Search responsibilities…",
+      "noResponsibilitiesFound": "No responsibilities found.",
+      "alreadyUnder": "Already under {{responsibility}} through {{project}}.",
+      "itsProject": "its project",
+      "defaultResponsibleUser": "Default responsible user",
+      "choosePerson": "Choose a person",
+      "noOne": "No one",
+      "findPerson": "Find a person…",
+      "noPeopleFound": "No people found.",
+      "secrets": "Secrets",
+      "addSecret": "Add secret",
+      "discardChanges": "Discard your changes?",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
+      "conflict": "This routine changed while you were editing. Reload to see the latest version.",
+      "reloadLatest": "Reload latest",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "createRoutine": "Create routine",
+      "saveChanges": "Save changes"
+    },
+    "page": {
+      "changeSchedule": "Change schedule: {{schedule}}",
+      "paused": "Paused",
+      "timesAreIn": "Times are in {{timezone}}.",
+      "removeSchedule": "Remove schedule",
+      "pause": "Pause",
+      "resume": "Resume",
+      "saveSchedule": "Save schedule",
+      "openWebhook": "Open {{name}}",
+      "ignoringEvents": "Ignoring events",
+      "changeTrigger": "Change {{name}}",
+      "remove": "Remove",
+      "standingCheck": "Standing check",
+      "apiTrigger": "API trigger",
+      "instructions": "Instructions",
+      "commentCount_one": "{{count}} comment",
+      "commentCount_other": "{{count}} comments",
+      "instructionsCopied": "Instructions copied",
+      "copyInstructions": "Copy instructions",
+      "noInstructions": "No instructions yet. The agent only gets the title.",
+      "addInstructions": "Add instructions",
+      "showLess": "Show less",
+      "showAll": "Show all",
+      "managedBy": "Managed by {{name}}",
+      "status": "Status",
+      "pauseRoutine": "Pause this routine",
+      "turnRoutineOn": "Turn this routine on",
+      "chooseDefaultAgent": "Choose a default agent",
+      "toTurnRoutineOn": "to turn this routine on.",
+      "repeats": "Repeats",
+      "standingCheckDetail": "Each time the agent wakes up",
+      "standingCheckDescription": "The agent carries out these instructions each time it wakes up and reports what it found. It never creates a task by itself.",
+      "apiDetail": "Started by an API call",
+      "apiDescription": "Starts this routine when an app or agent calls the routine API.",
+      "triggerRemoved": "{{name}} removed.",
+      "undo": "Undo",
+      "doesNotRepeat": "Doesn’t repeat. Runs only when you start it.",
+      "defaultAgent": "Default agent",
+      "chooseAgent": "Choose an agent",
+      "defaultResponsibleUser": "Default responsible user",
+      "noOneYet": "No one yet",
+      "project": "Project",
+      "noProject": "No project",
+      "responsibility": "Responsibility",
+      "none": "None",
+      "throughProject": "Through {{project}}",
+      "asksFor": "Asks for",
+      "usually": "Usually {{value}}",
+      "required": "Required",
+      "optional": "Optional",
+      "secrets": "Secrets",
+      "runRules": "Run rules",
+      "history": "History",
+      "loadingTasks": "Loading tasks…",
+      "noTasksFirstStarts": "No tasks yet. The first one starts {{when}}.",
+      "noTasks": "No tasks yet. Each run creates a task here.",
+      "historyLabel": "Tasks created by this routine",
+      "loading": "Loading…",
+      "loadMore": "Load more",
+      "skippedRuns_one": "{{count}} run was folded into a task that was still in progress.",
+      "skippedRuns_other": "{{count}} runs were folded into a task that was still in progress.",
+      "editRoutine": "Edit routine",
+      "moreActions": "More routine actions",
+      "versionHistory": "Version history",
+      "auditLog": "Audit log",
+      "restoreRoutine": "Restore routine",
+      "archiveRoutine": "Archive routine"
+    },
+    "logViewer": {
+      "transcriptMode": {
+        "nice": "nice",
+        "raw": "raw"
+      },
+      "showingFirstKb": "Showing the first {{shown}} KB",
+      "showingFirstKbOfTotal": "Showing the first {{shown}} KB of {{total}} KB",
+      "loadTheRunLog": "load the run log"
+    }
+  }
+}

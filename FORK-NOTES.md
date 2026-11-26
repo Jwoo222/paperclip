@@ -296,6 +296,38 @@ actions; raw event codes remain visible as technical identifiers.
   with `columnValues`) renders the identifier itself and has no badge. Only the
   dev design sandbox uses it today; add the badge there if a real board adopts it.
 
+### 2026-11-26 merge of `85ad16b47e` (2852 upstream commits)
+
+- 341 files conflicted (1186 hunks), 47 fork-modified files were deleted
+  upstream (taken as deletions). Same method as 2026-10-29; each batch was
+  resolved by one agent and checked by a second, independent one.
+- New strings: `ui/src/i18n/locales/{en,ko}/upgrade-1126-*.json` (34 pairs,
+  3973 keys; namespaces `upgrade1126C01…C19` for conflicted files,
+  `upgrade1126A01…A14` for upstream copy that merged cleanly but arrived in
+  English, `upgrade1126Desk` for the hand fixes). Next merge: a new dated set.
+- Upstream's own locale catalog (`ui/src/i18n/locales/<lang>.json`, #6070) is
+  loaded alongside the fork fragments; its `ko.json` is tiny and was kept.
+- Upstream renamed "company" to "organization" in its English copy. Ko term
+  (desk decision 2026-11-26, same screens as before): Paperclip organization =
+  **회사**. 133 older `ko/*.json` values moved 조직 → 회사 with particles fixed.
+  조직 stays for GitHub / Microsoft 365 / Gauge organizations and for the
+  org-hierarchy sense (조직 계층, 조직 체계, 조직도). 이슈 → 업무 in
+  `decision-card-residual.json` / `status-cards-residual.json`, 하위·상위 작업 →
+  하위·상위 업무.
+- `ui/src/api/errors.ts`: `CODE_COPY_KEYS` / `ACTION_KEYS` now accept full key
+  paths; 28 new English action phrases point at `upgrade1126C01/C13` keys.
+- Some upstream strings stay English on purpose because the new
+  `ui/src/lib/analytics/replay-masking.test.tsx` reads them from the source
+  (e.g. `"Subscription account"`, `"… is signed in. Click Connect …"`,
+  `"{name} is ready."`). Leave them unless that test changes.
+- Upstream moved labels into English-only lib files; the fork wraps them:
+  `StatusIcon.tsx` (`localizedTaskStatusLabel`), `TrustPresetSection.tsx`
+  (`trustPresetLabel`), `lib/connection-transport-label.ts` (FORK-LOCAL),
+  `CollectionFilterOptions.tsx` search prefix, `AgentContextualSidebar`
+  finds the Audit section by item value, not by its English label.
+- Known English left from earlier merges (not new upstream copy) was not
+  re-translated; the reviewers' lists are in the 2026-11-26 desk record.
+
 ## FL-005 — Restorable embedded PostgreSQL backup on Windows
 
 **Status:** active · **Added:** 2026-09-24
@@ -398,15 +430,23 @@ every block. Prefer taking upstream and re-applying these again over hand-mergin
 | CMPA-487 issue adapter override compatibility | `heartbeat.ts` (right after `parseIssueAssigneeAdapterOverrides`) | Filtered once at the source, so router overrides, runtime/environment selection and the session fingerprint all see the filtered config. A task whose override is skipped may get one fresh session after the upgrade. |
 | CMPA-277 pending-card recipient | `heartbeat/queue.ts` (`isPendingCardRecipient`, claim gate, `holderIsInteractionRecipient`, `blockedInteractionWake`) and the `issueThreadInteractions` import in `modules/run-dispatch/adapters/postgres.ts` | The auto-merge silently dropped that import (runtime `ReferenceError`); check it after every merge. `contextSnapshot` is persisted at claim only when the card path enriched it. |
 | Legacy reassignment handoff (live patch 2026-10-01) | `modules/wake-queue/adapters/postgres.ts` pre-drain facts | Combined with upstream's `queuedOperatorStop` term. |
-| CMPA-644 plugin issue listing window | `plugin-host-services.ts` `issues.list` | Upstream still slices the SQL page again (offset applied twice); kept alongside upstream's `readCondition`. |
 | FL-002 issue-update helper | `skills/paperclip/scripts/paperclip-issue-update.sh` | Upstream added its own helper with the same name (retry, status echo check — SKILL.md relies on it). Kept upstream's interface; body goes through files and `node` instead of `jq` + argv (no `jq` here; argv mangles Hangul). |
 | Upload-artifact response file | `skills/paperclip/scripts/paperclip-upload-artifact.sh` | Upstream's `helper_response_file` plus `cygpath -m` for native curl. |
 
+| CMPA-432 Hermes per-run usage (2026-10-03) | `packages/adapters/hermes/src/server/run-usage.ts`, `execute.ts`; harness `tests/heartbeat-usage-payload.ts` | The harness executes production usage code by slicing source text; on 2026-11-26 it was repointed to `heartbeat/run-state.ts` + `heartbeat/run-completion.ts` (upstream moved it and now always writes a usageJson object; the harness returns only its token part). Upstream also treats `usageBasis: "per_run"` natively now. |
 | Hermes versioned skill relink (2026-10-29, after cutover) | `packages/adapters/hermes/src/server/skills.ts` `releaseStalePaperclipSkillLink` | Company skills now live in `<instance>/skills/<companyId>/__versions__/<skillId>/<versionId>`; a new version is a new directory while the old one still exists, and `ensurePaperclipSkillSymlink` only repairs dead links, so Hermes runs failed "occupied by another installation" after every skill update. A link into the same company skill root is now moved; any other live link still fails as upstream intends. Test: `index.test.ts` "moves a link from an older Paperclip-managed version". |
 
 Dropped because upstream now covers them: the attention-feed indexed lookup
 (2026-10-20 desk fix; upstream #15697 does the same) and the run-list
-`jsonb_to_record` / default-200 backport (upstream `heartbeat/run-state.ts`).
+`jsonb_to_record` / default-200 backport (upstream `heartbeat/run-state.ts`),
+and since the 2026-11-26 merge the CMPA-644 plugin issue listing window
+(upstream now passes `limit`/`offset` to `issues.list` and no longer slices
+again).
+
+2026-11-26 re-check on `85ad16b47e`: every block above is still present.
+Upstream's new `prebuiltOnly` branch in `plugin-loader.ts` passes a bare path
+to `--import`; it only runs in the managed Linux image, so the fork's Windows
+file-URL fix is not needed there.
 
 Build notes for this revision: `packages/paperclip-runner` needs
 `pnpm run build:typescript` (no cargo) before the server typechecks or starts,
@@ -457,6 +497,20 @@ backup or applying many migrations.
      production instance uses `--data-dir E:\AX_WORKSPACE\runtime\Paperclip-KO`,
      whose path has no links, and all 22 agents use managed instruction
      bundles, so production is not affected.
+   - 2026-11-26 (`85ad16b47e`): about 720 server/adapter tests fail here —
+     `adapter-utils` sandbox/ACPX/launcher/workspace-checkpoint suites,
+     `heartbeat-native-restart-suspension`, `heartbeat-process-recovery-*`,
+     `heartbeat-managed-clone-credentials`, Hermes `execute.instructions`.
+     Causes: symlink/`fsync`/`fchmod` EPERM, no `/bin/sh` or `/tmp`, `tar`
+     paths, POSIX signals. A pristine upstream worktree on the same machine
+     failed the same files with the same counts (302 vs 310 on the sampled
+     set; the 8 extra were the fork's Hermes usage harness, since fixed).
+     One real fork difference: `heartbeat-execution-configuration` "applies
+     project environment and issue overrides" expects the issue override
+     model `issue-model` on a `codex_local` agent, which the CMPA-487 filter
+     drops as an unknown model family (intended).
+   - `ui/src/hooks/useTaskPluginPanels.test.tsx` is timing-flaky here (1–3
+     different tests fail per run; the hook and test are upstream's unchanged).
 6. **Preview before cutover.** `paperclipai worktree init` fails on Windows
    with `EPERM` renaming its port-reservation lock owner file. Instead restore
    the latest hourly backup into an isolated embedded Postgres, run

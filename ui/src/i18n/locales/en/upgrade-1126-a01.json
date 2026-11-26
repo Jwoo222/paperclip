@@ -1,0 +1,199 @@
+{
+  "upgrade1126A01": {
+    "heartbeats": {
+      "stopRunChanged": "Stop was not accepted because the run changed."
+    },
+    "rateLimitGauge": {
+      "resets": "Resets {{time}}",
+      "usingCreditsNote": "Limit reached; work continues on account credits.",
+      "unlimitedCredits": "Unlimited credits",
+      "noCredits": "No credits remaining",
+      "creditBalance": "{{balance}} credits",
+      "limitedResets": "Limited · resets {{time}}",
+      "limited": "Limited",
+      "windowUsingCredits": "{{window}} {{percent}}% · using credits",
+      "windowResets": "{{window}} {{percent}}% · resets {{time}}",
+      "ariaLabel": "Provider usage limit: {{label}}",
+      "usageLimits": "{{provider}} usage limits",
+      "reported": "Reported {{time}}"
+    },
+    "agentSetupProgress": {
+      "accountUnknown": "Paperclip couldn’t confirm who is signed in.",
+      "headingDone": "Your agent set up {{subject}}",
+      "headingFailed": "Your agent couldn’t finish setting up {{subject}}",
+      "headingWorking": "Your agent is setting up {{subject}}",
+      "expiredTitle": "This setup prompt expired",
+      "expiredBody": "Its progress link stopped working before your agent finished. Start again for a new prompt, then give it to your agent.",
+      "waitingBody": "Paste the prompt into your agent. Its steps appear here as it works.",
+      "allDone": "Every step is done.",
+      "keepRunning": "Keep your agent running; its steps update here.",
+      "notStarted": "Not started",
+      "lastUpdate": "Last update {{time}}",
+      "refreshFailed": "Couldn’t refresh your agent’s progress: {{error}}",
+      "fixThenRestart": "Fix what stopped it, then start again for a new prompt.",
+      "startAgain": "Start again"
+    },
+    "analyticsConsent": {
+      "ariaLabel": "Analytics choice",
+      "withRecordings": "Paperclip uses analytics and session recordings to improve the product. Recordings hide what you type and your messages, documents and connected accounts, but may show page names like task titles.",
+      "analyticsOnly": "Paperclip uses analytics to improve the product.",
+      "privacyPolicy": "Privacy policy",
+      "accept": "Accept"
+    },
+    "approvalCardPanel": {
+      "kinds": {
+        "boardApproval": "Board approval request",
+        "strategyApproval": "Strategy approval",
+        "budgetOverride": "Budget override request"
+      },
+      "reportsTo": "Reports to {{name}}",
+      "roleLabel": "{{role}} role",
+      "monthlyBudget": "{{name}} · {{amount}} / month",
+      "viewConfiguration": "View configuration",
+      "createsWithLimit": "Approval creates the agent with this monthly spending limit.",
+      "createsAgent": "Approval creates the agent.",
+      "approvalRequest": "Approval request",
+      "onApproval": "On approval: {{next}}"
+    },
+    "attention": {
+      "forUser": "For @{{name}}"
+    },
+    "attentionCloseMenu": {
+      "close": "Close…",
+      "withdrawRequestMenu": "Withdraw request…",
+      "restoreNow": "Restore now",
+      "archiveForMe": "Archive for me",
+      "changeSnoozeTime": "Change snooze time",
+      "transferTo": "Transfer to…",
+      "transferDescription": "The card leaves the list of @{{from}} and goes to @{{to}}. The history records the transfer.",
+      "transferToUser": "Transfer to @{{name}}",
+      "withdrawTitle": "Withdraw this request?",
+      "withdrawDescription": "This closes the request for everyone and tells the agent it is out of date. It is not an approval. You cannot undo it.",
+      "withdrawReasonPlaceholder": "Why is it out of date? (optional, shown in history and to the agent)",
+      "withdrawReasonLabel": "Reason for withdrawing",
+      "withdrawRequest": "Withdraw request",
+      "snoozeForMe": "Snooze for me",
+      "snoozeUntilLabel": "Snooze until",
+      "staleChip": "Stale · {{text}}",
+      "snoozedCards": "Snoozed cards",
+      "snoozedGroup": "Snoozed ({{n}})",
+      "staleCards": "Stale cards",
+      "staleGroup": "Stale ({{n}})",
+      "withdrawing": "Withdrawing…",
+      "withdrawAllStale": "Withdraw all stale",
+      "withdrawStaleTitleOne": "Withdraw {{n}} stale request?",
+      "withdrawStaleTitleMany": "Withdraw {{n}} stale requests?",
+      "withdrawStaleDescription": "Each request closes for everyone and its agent is told it is out of date. None of them counts as approved. You cannot undo this.",
+      "forOthersMany": "{{n}} of these are for other people. Continue?",
+      "listWithdrawn": "Will be withdrawn",
+      "listRequired": "Stay open: required, withdraw one at a time",
+      "listKept": "Stay open: no request to withdraw",
+      "staleReasonPlaceholder": "Why are they out of date? (optional, shown in history and to the agents)",
+      "staleReasonLabel": "Reason for withdrawing stale requests",
+      "withdrawCountOne": "Withdraw {{n}} request",
+      "withdrawCountMany": "Withdraw {{n}} requests"
+    },
+    "attentionInlineVerbs": {
+      "limitTooLow": "The new limit must be more than the current spend.",
+      "raiseLimit": "Raise limit",
+      "raiseLimitResume": "Raise limit & resume",
+      "runFailed": "The run failed",
+      "retryNotStarted": "Retry did not start",
+      "retryFailed": "Could not retry this run",
+      "retryStartsNewRun": "Retry starts a new run.",
+      "retryRun": "Retry run",
+      "warningDismissed": "Warning dismissed",
+      "keptPaused": "Kept paused",
+      "limitRaised": "Limit raised",
+      "budgetUpdateFailed": "Could not update the budget",
+      "newLimitLabel": "New limit (USD)",
+      "spentOf": "{{spent}} spent of {{limit}}",
+      "percentUsed": "{{percent}}% used",
+      "budgetUsed": "Budget used",
+      "scopeLimitOther": "{{scope}} limit",
+      "limit": "Limit",
+      "workContinues": "Work continues until the limit is reached",
+      "newRunsPaused": "New runs are paused",
+      "increaseLimit": "Increase limit…",
+      "spendIs": "Spend is {{spent}} of a {{limit}} limit.",
+      "warningNoPause": "This warning does not pause work.",
+      "scopePaused": "Work in this scope is paused.",
+      "scopeLimit": {
+        "company": "Company limit",
+        "agent": "Agent limit",
+        "project": "Project limit"
+      }
+    },
+    "attentionObligationEvidence": {
+      "ariaLabel": "Part of this request"
+    },
+    "attentionViews": {
+      "decisionViews": "Decision views",
+      "openUnassigned": "Open Unassigned",
+      "whyMe": "Why me?",
+      "someone": "someone",
+      "anotherPerson": "another person",
+      "openToAssign": "Open to assign",
+      "claiming": "Claiming…",
+      "claim": "Claim",
+      "receipts": "Receipts",
+      "reason": "Reason: {{reason}}",
+      "dismissReceipt": "Dismiss receipt"
+    },
+    "classicWorkspace": {
+      "title": "Classic workspace",
+      "description": "Use the previous workspace instead of the standard Coordinator workspace. This changes your interface across companies on this instance.",
+      "hint": "Off by default. Turn it off to return to Coordinator. Your work and your teammates’ settings stay the same.",
+      "localBoard": "This local instance uses the shared Local Board identity.",
+      "enable": "Enable classic workspace",
+      "saving": "Saving your workspace…",
+      "loading": "Loading your preference…"
+    },
+    "cloudTrialExhausted": {
+      "titleDone": "Model provider connected",
+      "titleConnect": "Connect a model provider to continue",
+      "bodyDone": "Your agents have been updated to use your connected model provider.",
+      "bodyNeedsAdmin": "A company administrator needs to connect a model provider before these agents can continue running.",
+      "bodyConnect": "You need to connect a model provider to continue. We’ll automatically update {{target}} and pick up where you left off.",
+      "yourAgent": "your agent",
+      "allAgents": "all {{n}} agents",
+      "yourAgents": "your agents",
+      "willUpdate": "Will update:",
+      "waitingOnProvider": "Waiting on provider:",
+      "readOnly": "You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.",
+      "submit": "Connect & update agents",
+      "migrating": "Updating your agents to your model provider…",
+      "migratingHint": "Switching harnesses and resuming paused work.",
+      "errorTitle": "Could not finish updating your agents",
+      "errorFallback": "An unexpected error occurred while updating your agents.",
+      "chooseAnother": "Choose another provider",
+      "retryUpdate": "Retry update",
+      "resumed": "Your paused work has been automatically resumed.",
+      "continueToWorkspace": "Continue to workspace"
+    },
+    "companySettingsSidebar": {
+      "systemPlugins": "System plugins"
+    },
+    "contextUsage": {
+      "compacting": "Compacting…",
+      "compactNow": "Compact now",
+      "pendingHint": "The agent is summarizing its conversation. This usually takes under a minute.",
+      "availableHint": "Summarizes the conversation so far so the agent has room to keep working.",
+      "contextWindow": "Context window",
+      "tokensOf": "{{used}} of {{total}} tokens",
+      "updated": "updated {{time}}",
+      "autoCompactNear": "Compacts automatically near {{tokens}}.",
+      "closeToFull": "Close to full. The agent will compact its context soon.",
+      "inputCached": "{{input}} · {{cached}} cached",
+      "lastRequest": "Last request",
+      "inOut": "{{input}} in · {{output}} out",
+      "compactions": "Compactions",
+      "ariaLabel": "Context window: {{percent}}% of {{window}} tokens used",
+      "ofWindow": "of {{window}}"
+    },
+    "coordinatorAgentSwitcher": {
+      "ariaLabel": "Switch agent. Currently {{name}}",
+      "title": "Switch agent"
+    }
+  }
+}

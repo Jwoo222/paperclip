@@ -1,0 +1,59 @@
+{
+  "upgrade1126C06": {
+    "agentBulkRoster": {
+      "selectionChanged": "선택한 에이전트가 바뀌었습니다. 목록을 새로 고친 뒤 다시 선택하세요.",
+      "loadingSettings": "현재 에이전트 설정을 불러오는 중…"
+    },
+    "aiConnectionAccountControls": {
+      "yourProviderDefault": "내 {{provider}} 기본값",
+      "setDefaultFor": "{{provider}} 기본값으로 설정"
+    },
+    "aiConnectionCredentialStep": {
+      "prepareSignIn": "로그인 준비"
+    },
+    "aiConnectionPicker": {
+      "forYou": "내 연결:",
+      "otherUsersOwnConnection": "다른 사용자의 업무는 각자의 {{provider}} 연결을 사용합니다.",
+      "incompatible": "이 하네스 및 모델과 호환되지 않습니다."
+    },
+    "actions": {
+      "loadConnections": "연결 불러오기",
+      "loadAgents": "에이전트 불러오기",
+      "loadConnectionPermissions": "연결 권한 불러오기",
+      "loadActiveRuns": "진행 중인 실행 불러오기",
+      "loadPatchPreview": "패치 미리보기 불러오기",
+      "loadCsvPreview": "CSV 미리보기 불러오기"
+    },
+    "aiConnectionSelect": {
+      "useHarnessSignIn": "하네스 로그인 사용",
+      "incompatibleWithHarness": "이 하네스 및 모델과 호환되지 않음",
+      "noDefaultAccountLead": "이 제공자의 기본 계정이 없습니다.",
+      "connectAccountLink": "계정 연결",
+      "orChooseAnother": "또는 다른 연결을 선택하세요.",
+      "readOnlyNoDefaultHint": "계정을 연결하거나 다른 연결을 선택하세요."
+    },
+    "aiProviderSetup": {
+      "antigravityDescription": "Antigravity 로그인 또는 Gemini API 키"
+    },
+    "managedAiConnectionDetails": {
+      "accountDisconnected": "계정 연결이 해제되었습니다"
+    },
+    "issueArtifactCard": {
+      "previewPatch": "패치 미리보기",
+      "loadingPatchPreview": "패치 미리보기를 불러오는 중…"
+    },
+    "richArtifactCards": {
+      "patch": "패치"
+    },
+    "trustPresetSection": {
+      "standardDescription": "회사 안에서 공개되는 협업입니다. 일반 업무의 기본값입니다.",
+      "lowTrustReviewDescription": "적대적이거나 신뢰할 수 없는 입력을 격리해 다룹니다. Paperclip API 범위를 좁히고 출력을 격리합니다. PR 검토와 외부 콘텐츠 분류에 사용하세요.",
+      "lowTrustScoped": "이 에이전트는 지정된 검토 경계 안의 업무만 읽고 변경할 수 있습니다. 신뢰할 수 있는 검토자가 승격할 때까지 원시 출력은 신뢰도가 더 높은 에이전트로부터 격리됩니다.",
+      "allowedSecrets": "허용 시크릿",
+      "ceSavesOneBoundary": "CE는 격리 경계를 한 번에 하나만 저장합니다. 저장된 정책에는 이 회사 ID가 포함됩니다."
+    },
+    "aiConnectionField": {
+      "incompatibleBeforeSaving": "이 연결은 현재 하네스와 모델을 지원하지 않습니다. 저장하기 전에 호환되는 연결을 선택하세요."
+    }
+  }
+}

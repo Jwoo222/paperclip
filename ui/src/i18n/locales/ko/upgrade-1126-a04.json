@@ -1,0 +1,146 @@
+{
+  "upgrade1126A04": {
+    "pendingQuestions": {
+      "needsInput": "{{agent}}이(가) {{task}}에 대한 답변을 기다리고 있습니다.",
+      "yourAgent": "내 에이전트",
+      "loadFailed": "업무 질문을 불러오지 못했습니다."
+    },
+    "taskHandoffs": {
+      "loadFailed": "생성된 업무를 불러오지 못했습니다.",
+      "loadingEarlier": "이전 업무 불러오는 중…",
+      "loadEarlier": "이전 업무 불러오기"
+    },
+    "conversationTasks": {
+      "sectionLabel": "이 대화에서 만든 업무",
+      "description": "이 대화에서 만든 업무입니다.",
+      "searchLabel": "대화 업무 검색",
+      "searchPlaceholder": "업무 또는 ID 검색…",
+      "statusFilterLabel": "대화 업무를 상태로 필터",
+      "statusTodo": "시작 대기",
+      "statusInReview": "검토 필요",
+      "sortLabel": "대화 업무 정렬",
+      "sortTitle": "제목",
+      "loadFailed": "업무를 불러오지 못했습니다.",
+      "noMatches": "불러온 업무 중 이 필터에 맞는 업무가 없습니다.",
+      "empty": "이 대화에서 만든 업무가 여기에 표시됩니다.",
+      "loadMore": "업무 더 불러오기"
+    },
+    "providerLimit": {
+      "needsRetry": "재시도 필요",
+      "retryScheduled": "재시도 예정",
+      "retryScheduledForPrefix": ": ",
+      "tasksHitLimits": "업무 {{count}}개가 사용 한도에 도달했습니다",
+      "attemptsOne": "시도 {{count}}회",
+      "attemptsOther": "시도 {{count}}회",
+      "providerResetAt": "제공자 한도 초기화 시각",
+      "resetUnknown": "초기화 시각 알 수 없음",
+      "openTaskToRetry": "업무를 열어 재시도",
+      "agentRunLog": "{{agent}} 실행 로그",
+      "runLog": "실행 로그",
+      "manualTitleOne": "사용 한도 이후 재시도가 필요한 업무 {{count}}개",
+      "manualTitleOther": "사용 한도 이후 재시도가 필요한 업무 {{count}}개",
+      "pausedTitleOne": "제공자 사용 한도로 일시 중지된 업무 {{count}}개",
+      "pausedTitleOther": "제공자 사용 한도로 일시 중지된 업무 {{count}}개",
+      "scheduledForOne": "업무 {{count}}개 재시도 예정",
+      "scheduledForOther": "업무 {{count}}개 재시도 예정",
+      "sharedAtPrefix": ": ",
+      "retryRequestedWaiting": "재시도를 요청했습니다. 작업이 다시 시작되기를 기다리는 중입니다.",
+      "openAffected": "사용량에 여유가 생기면 해당 업무를 열어 재시도하세요.",
+      "viewTasksOne": "업무 {{count}}개 보기",
+      "viewTasksOther": "업무 {{count}}개 보기"
+    },
+    "needsYou": {
+      "folders": {
+        "needsLabel": "확인 필요",
+        "needsDescription": "열린 요청을 검토하고 다음에 할 일을 정하세요.",
+        "waitingDescription": "다시 알림을 설정한 항목과 자동 재시도를 기다리는 업무를 확인하세요.",
+        "historyDescription": "지난 의사결정과 실패한 실행의 결과를 돌아보세요.",
+        "navLabel": "받은 편지함 보기"
+      },
+      "openToReview": "열어서 검토",
+      "emptyView": {
+        "mine": "모두 확인했습니다.",
+        "unassigned": "담당자가 필요한 카드가 없습니다.",
+        "company": "지금은 회사 알림이 없습니다.",
+        "archived": "보관한 항목이 없습니다. 내가 보관하거나 다시 알림을 설정한 카드가 여기에 표시됩니다.",
+        "all": "누구에게도 열린 카드가 없습니다."
+      },
+      "groups": {
+        "otherDecisions": "기타 의사결정",
+        "otherAgents": "기타 에이전트"
+      },
+      "unnamedProject": "이름 없는 프로젝트",
+      "assignee": {
+        "me": "나에게 할당됨",
+        "all": "모든 담당자",
+        "unassigned": "담당자 없음",
+        "company": "회사 알림",
+        "someoneElse": "다른 사람"
+      },
+      "artifactRow": {
+        "openInSidebar": "사이드바에서 열기",
+        "openInSidebarShowing": "사이드바에서 열기 · 표시 중",
+        "openLabel": "사이드바에서 {{artifact}} 열기",
+        "closeLabel": "사이드바에서 {{artifact}} 닫기"
+      },
+      "providerUsageLimit": "제공자 사용 한도",
+      "stalledReview": {
+        "title": "이 업무를 어떻게 이어갈지 선택하세요",
+        "body": "이 업무는 아직 검토 중이지만 활성 검토자나 후속 진행이 없습니다. 다시 진행 상태로 돌리거나, 변경을 요청하거나, 업무를 완료로 표시하세요."
+      },
+      "chooseCompany": "의사결정을 보려면 회사를 선택하세요.",
+      "decisionHistory": "의사결정 기록",
+      "summary": {
+        "decisionsOne": "의사결정 {{count}}건",
+        "decisionsOther": "의사결정 {{count}}건",
+        "problemsOne": "문제 {{count}}건",
+        "problemsOther": "문제 {{count}}건",
+        "updatesOne": "업데이트 {{count}}건",
+        "updatesOther": "업데이트 {{count}}건"
+      },
+      "loadingDecisions": "의사결정 불러오는 중…",
+      "staleBelow": "현재 카드가 없습니다. 오래된 카드는 아래에 있습니다.",
+      "snoozedBelow": "보관한 카드가 없습니다. 다시 알림 대기 카드는 아래에 있습니다.",
+      "noFilterMatches": "이 필터에 맞는 열린 의사결정이 없습니다.",
+      "nothingWaiting": "대기 중인 항목이 없습니다.",
+      "caughtUpWaitingOne": "모두 확인했습니다. 대기 중인 항목이 {{count}}개 있습니다.",
+      "caughtUpWaitingOther": "모두 확인했습니다. 대기 중인 항목이 {{count}}개 있습니다.",
+      "showMore": "의사결정 더 보기",
+      "backToNeedsYou": "확인 필요로 돌아가기",
+      "searchPlaceholder": "검색…",
+      "toolbar": {
+        "agentFilterLabel": "에이전트로 의사결정 필터",
+        "byAgents": "에이전트별",
+        "projectFilterLabel": "프로젝트로 의사결정 필터",
+        "byProjects": "프로젝트별",
+        "assigneeFilterLabel": "담당자로 의사결정 필터",
+        "groupLabel": "의사결정 묶기",
+        "byType": "유형별",
+        "byTask": "업무별",
+        "noGrouping": "묶지 않음"
+      }
+    },
+    "sidePanel": {
+      "waitingOnYou": "내 확인 대기",
+      "nothingElseWaiting": "확인을 기다리는 다른 항목이 없습니다.",
+      "noLongerWaiting": "더 이상 확인을 기다리지 않습니다."
+    },
+    "reviewPanel": {
+      "loadingRequested": "요청한 문서를 불러오는 중…",
+      "requestedLoadFailed": "요청한 문서를 불러오지 못했습니다.",
+      "openInApprovals": "승인에서 열기",
+      "openInTask": "업무에서 열기",
+      "openIn": "{{target}}에서 열기",
+      "answerOnCard": "이 산출물을 검토하면서 받은 편지함 카드에서 답하세요.",
+      "loadingLabel": "{{label}} 불러오는 중…",
+      "documentLoadFailed": "이 문서를 불러오지 못했습니다. 대신 업무에서 여세요.",
+      "loadingApproval": "승인 불러오는 중…",
+      "approvalLoadFailed": "이 승인을 불러오지 못했습니다. 대신 직접 여세요.",
+      "previewFailed": "이 파일은 미리 볼 수 없습니다. 아래에서 원본 파일을 여세요."
+    },
+    "taskCommitment": {
+      "taskCreated": "업무 생성됨",
+      "noTasksCreated": "생성된 업무가 없습니다."
+    }
+  }
+}

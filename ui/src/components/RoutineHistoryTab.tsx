@@ -17,6 +17,8 @@ import {
   type RestoreRoutineRevisionResponse,
 } from "../api/routines";
 import { ApiError } from "../api/client";
+import { describeError } from "../api/errors";
+import { QueryErrorState, useQueryView } from "./QueryView";
 import { queryKeys } from "../lib/queryKeys";
 import { buildLineDiff, type DiffRow } from "../lib/line-diff";
 import { relativeTime } from "../lib/utils";
@@ -37,6 +39,8 @@ import { EmptyState } from "./EmptyState";
 import { MarkdownBody } from "./MarkdownBody";
 import { Badge } from "@/components/ui/badge";
 import { t } from "../i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 type AgentLookup = Map<string, { id: string; name: string }>;
 type ProjectLookup = Map<string, { id: string; name: string }>;
@@ -89,6 +93,7 @@ export function RoutineHistoryTab({
     queryKey: queryKeys.routines.revisions(routine.id),
     queryFn: () => routinesApi.listRevisions(routine.id),
   });
+  const revisionsView = useQueryView(revisionsQuery);
 
   const revisions = useMemo(() => revisionsQuery.data ?? [], [revisionsQuery.data]);
   const sortedRevisions = useMemo(
@@ -155,7 +160,7 @@ export function RoutineHistoryTab({
     onError: (error) => {
       pushToast({
         title: t("routinesExtra.history.restoreFailed", { defaultValue: "Failed to restore revision" }),
-        body: error instanceof Error ? error.message : t("routinesExtra.history.restoreFailedBody", { defaultValue: "Paperclip could not restore the revision." }),
+        body: describeError(error, { action: "restore the revision" }).body,
         tone: "error",
       });
     },
@@ -184,7 +189,9 @@ export function RoutineHistoryTab({
     });
   };
 
-  if (revisionsQuery.isLoading) {
+  // A loaded revision list stays on screen through a failed refetch; an outage
+  // before the first load shows the skeleton, a real failure shows copy.
+  if (revisionsView.kind === "loading" || revisionsView.kind === "reconnecting") {
     return (
       <div className="grid gap-5 md:grid-cols-(--gtc-9)">
         <div className="space-y-2">
@@ -197,21 +204,14 @@ export function RoutineHistoryTab({
     );
   }
 
-  if (revisionsQuery.error) {
+  if (revisionsView.kind === "error") {
     return (
-      <div className="rounded-md border border-l-2 border-l-destructive border-border p-4 space-y-3">
-        <div>
-          <p className="text-sm font-medium">{t("routinesExtra.history.loadFailed", { defaultValue: "Could not load revisions" })}</p>
-          <p className="text-xs text-muted-foreground">
-            {revisionsQuery.error instanceof Error
-              ? revisionsQuery.error.message
-              : t("routinesExtra.history.unknownLoadError", { defaultValue: "Unknown error loading revisions." })}
-          </p>
-        </div>
-        <Button size="sm" variant="outline" onClick={() => revisionsQuery.refetch()}>
-          {t("routinesExtra.general.retry", { defaultValue: "Retry" })}
-        </Button>
-      </div>
+      <QueryErrorState
+        error={revisionsView.error}
+        action="load revisions"
+        onRetry={revisionsView.retry}
+        retrying={revisionsView.isFetching}
+      />
     );
   }
 
@@ -972,7 +972,7 @@ function DiffTable({ rows }: { rows: DiffRow[] }) {
           <span className="select-none px-3 text-center text-muted-foreground">
             {markerByKind[row.kind]}
           </span>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words px-3 py-0 text-inherit">
+          <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words px-3 py-0 text-inherit", ANALYTICS_MASK_CLASS)}>
             {row.text.length > 0 ? row.text : " "}
           </pre>
         </div>
@@ -1005,6 +1005,7 @@ function summarizeTriggerSnapshot(trigger: RoutineRevisionSnapshotTriggerV1): st
     const replay = trigger.replayWindowSec != null ? t("routinesExtra.history.replay", { defaultValue: "replay {{seconds}}s", seconds: trigger.replayWindowSec }) : "";
     return [trigger.signingMode, replay].filter(Boolean).join(" · ");
   }
+  if (trigger.kind === "heartbeat") return t("upgrade1126C04.routineHistory.heartbeatTrigger");
   return "API";
 }
 

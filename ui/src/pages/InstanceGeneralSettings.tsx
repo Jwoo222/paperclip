@@ -9,8 +9,10 @@ import {
   DEFAULT_BACKUP_RETENTION,
 } from "@paperclipai/shared";
 import { LogOut, SlidersHorizontal } from "lucide-react";
+import { describeError } from "@/api/errors";
 import { healthApi } from "@/api/health";
 import { instanceSettingsApi } from "@/api/instanceSettings";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ModeBadge } from "@/components/access/ModeBadge";
 import { Button } from "../components/ui/button";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
@@ -41,10 +43,10 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
     queryKey: queryKeys.instance.generalSettings,
     queryFn: () => instanceSettingsApi.getGeneral(),
   });
+  const generalView = useQueryView(generalQuery);
   const healthQuery = useQuery({
     queryKey: queryKeys.health,
     queryFn: () => healthApi.get(),
-    retry: false,
   });
 
   const updateGeneralMutation = useMutation({
@@ -59,21 +61,23 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       await queryClient.invalidateQueries({ queryKey: queryKeys.instance.generalSettings });
     },
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : t("adminExtra.general.updateFailed"));
+      setActionError(describeError(error).body);
     },
   });
 
-  if (generalQuery.isLoading || healthQuery.isLoading) {
+  if (generalQuery.isLoading || generalView.kind === "reconnecting" || healthQuery.isLoading) {
     return <div className="text-sm text-muted-foreground">Loading general settings...</div>;
   }
 
-  if (generalQuery.error) {
+  if (generalView.kind === "error") {
     return (
-      <div className="text-sm text-destructive">
-        {generalQuery.error instanceof Error
-          ? generalQuery.error.message
-          : t("adminExtra.general.loadFailed")}
-      </div>
+      <QueryErrorState
+        size={embedded ? "panel" : "page"}
+        error={generalQuery.error}
+        action={t("upgrade1126C12.actions.loadGeneralSettings")}
+        onRetry={generalView.retry}
+        retrying={generalView.isFetching}
+      />
     );
   }
 
@@ -94,11 +98,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   const topicSummary = visibleTopics.length > 2
     ? `${visibleTopics.slice(0, -1).join(", ")}, and ${visibleTopics[visibleTopics.length - 1]}`
     : visibleTopics.join(" and ");
-  const visibleActionError = signOutMutation.error instanceof Error
-    ? signOutMutation.error.message
-    : signOutMutation.error
-      ? t("adminExtra.general.signOutFailed")
-      : actionError;
+  const visibleActionError = signOutMutation.error
+    ? describeError(signOutMutation.error).body
+    : actionError;
 
   return (
     <div className={embedded ? "space-y-8" : "max-w-4xl space-y-8"}>

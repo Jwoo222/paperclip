@@ -7,6 +7,8 @@ import { useTranslation } from "@/i18n";
 import { accessApi } from "../api/access";
 import { ApiError } from "../api/client";
 import { authApi } from "../api/auth";
+import { describeError } from "../api/errors";
+import { QueryErrorState, useQueryView } from "../components/QueryView";
 import { queryKeys } from "../lib/queryKeys";
 
 function cliAuthRetryDelay(error: unknown): number {
@@ -37,7 +39,6 @@ export function CliAuthPage() {
   const sessionQuery = useQuery({
     queryKey: queryKeys.auth.session,
     queryFn: () => authApi.getSession(),
-    retry: false,
   });
   const challengeQueryKey = useMemo(() => ["cli-auth-challenge", challengeId, token] as const, [challengeId, token]);
   const retryWindowEndsAt = useMemo(() => Date.now() + 10 * 60_000, [challengeId, token]);
@@ -54,6 +55,7 @@ export function CliAuthPage() {
     },
     retryDelay: (_failureCount, error) => cliAuthRetryDelay(error),
   });
+  const challengeView = useQueryView(challengeQuery);
 
   const approveMutation = useMutation({
     mutationFn: () => accessApi.approveCliAuthChallenge(challengeId, token),
@@ -81,14 +83,17 @@ export function CliAuthPage() {
     </div>;
   }
 
-  if (challengeQuery.error) {
+  if (challengeView.kind === "error" || (challengeQuery.error && isCliAuthRateLimit(challengeQuery.error))) {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">{t("integrations.cliAuth.unavailable")}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {challengeQuery.error instanceof Error ? challengeQuery.error.message : t("integrations.cliAuth.invalidExpired")}
-          </p>
+          <QueryErrorState
+            size="panel"
+            error={challengeQuery.error}
+            action={t("upgrade1126C10.actions.loadCliAuthChallenge")}
+            onRetry={challengeView.retry}
+            retrying={challengeView.isFetching}
+          />
         </Card>
       </div>
     );
@@ -155,7 +160,7 @@ export function CliAuthPage() {
       <Card className="block p-6">
         <h1 className="text-xl font-semibold">{t("integrations.cliAuth.approveTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {t("upgrade1029ConflictsD.cliAuth.requestBody")}
+          {t("upgrade1126C10.cliAuth.requestBody")}
         </p>
 
         <div className="mt-5 space-y-3 text-sm">
@@ -175,25 +180,21 @@ export function CliAuthPage() {
           </div>
           {challenge.requestedCompanyName && (
             <div>
-              <div className="text-muted-foreground">{t("upgrade1029ConflictsD.cliAuth.auditOrganization")}</div>
+              <div className="text-muted-foreground">{t("upgrade1126C10.cliAuth.auditOrganization")}</div>
               <div className="text-foreground">{challenge.requestedCompanyName}</div>
             </div>
           )}
         </div>
 
-        {(approveMutation.error || cancelMutation.error) && (
-          <p className="mt-4 text-sm text-destructive">
-            {(approveMutation.error ?? cancelMutation.error) instanceof Error
-              ? ((approveMutation.error ?? cancelMutation.error) as Error).message
-              : t("integrations.cliAuth.updateFailed")}
-          </p>
+        {(approveMutation.isError || cancelMutation.isError) && ( // query-error-ok: mutation result
+          <p className="mt-4 text-sm text-destructive">{describeError((approveMutation.error ?? cancelMutation.error)as unknown).body}</p>
         )}
 
         {!challenge.canApprove && (
           <p className="mt-4 text-sm text-destructive">
             {challenge.requestedAccess === "instance_admin_required"
               ? t("integrations.cliAuth.adminRequired")
-              : t("upgrade1029ConflictsD.cliAuth.noOrganizationAccess")}
+              : t("upgrade1126C10.cliAuth.noOrganizationAccess")}
           </p>
         )}
 

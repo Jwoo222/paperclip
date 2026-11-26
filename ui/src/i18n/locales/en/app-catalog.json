@@ -180,6 +180,14 @@
     "kbc1d7f52e8a3": "Manage Postgres projects, branches, and queries.",
     "k5c9367b203c1": "Sign in with Neon. Project pinning and read-only mode are optional.",
     "ka02f637c4689": "Review security findings and run red-team checks.",
-    "k5b68ca5d13d5": "Connect with a Superagent API key. Billable and destructive tools stay under action policies."
+    "k5b68ca5d13d5": "Connect with a Superagent API key. Billable and destructive tools stay under action policies.",
+    "k950fc261bd12": "Connect to Claude with Anthropic.",
+    "k8851963187b0": "Connect Antigravity accounts or Gemini API keys for your agents.",
+    "ka661477f04f9": "Let agents work in an AWS account through AWS's hosted MCP server, with short-lived credentials made for each connection.",
+    "kdf75621b9db7": "Search meeting notes, transcripts, action items, calendar events and emails, and show meetings as cards in chat.",
+    "k9efa0cc5d77a": "Search and read meetings, transcripts, action items, calendar events and email, and manage action items, tags, folders and meeting notes. Circleback share tools can share meetings and folders with other people or anyone with the link, and delete tools cannot be undone. Set share and delete actions to Ask first before agents run unattended.",
+    "k441336e7c4f4": "Run GitHub Copilot agents with your Copilot account.",
+    "k6179c4876e0f": "Search meeting notes, transcripts, and action items.",
+    "k9ec4bd85c2c2": "Sign in with Circleback. Meetings appear as cards in chat."
   }
 }

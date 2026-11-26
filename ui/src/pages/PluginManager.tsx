@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToastActions } from "@/context/ToastContext";
 import { cn } from "@/lib/utils";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 function firstNonEmptyLine(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -106,9 +107,9 @@ export function PluginManager() {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
       { label: "Settings", href: "/company/settings" },
-      { label: "Plugins" },
+      { label: t("upgrade1126C12.pluginPage.systemPlugins") },
     ]);
-  }, [selectedCompany?.name, setBreadcrumbs]);
+  }, [selectedCompany?.name, setBreadcrumbs, t]);
 
   const pluginsQuery = useQuery({
     queryKey: queryKeys.plugins.all,
@@ -169,7 +170,7 @@ export function PluginManager() {
     mutationFn: (pluginId: string) => pluginsApi.disable(pluginId),
     onSuccess: () => {
       invalidatePluginQueries();
-      pushToast({ title: tr("disabled", "Plugin disabled"), tone: "info" });
+      pushToast({ title: t("upgrade1126C12.pluginManager.pluginDisabled"), tone: "info" });
     },
     onError: (err: Error) => {
       pushToast({ title: tr("disableFailed", "Failed to disable plugin"), body: err.message, tone: "error" });
@@ -213,19 +214,19 @@ export function PluginManager() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Puzzle className="h-6 w-6 text-muted-foreground" />
-          <h1 className="text-xl font-semibold">{t("integrations.common.plugins")}</h1>
+          <h1 className="text-xl font-semibold">{t("upgrade1126C12.pluginPage.systemPlugins")}</h1>
         </div>
         
         <Dialog open={installDialogOpen} onOpenChange={setInstallDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
               <Plus className="h-4 w-4" />
-              {tr("installPlugin", "Install Plugin")}
+              {t("upgrade1126C12.pluginManager.installSystemPlugin")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{t("integrations.admin.installPlugin")}</DialogTitle>
+              <DialogTitle>{t("upgrade1126C12.pluginManager.installSystemPlugin")}</DialogTitle>
               <DialogDescription>
                 {tr("installDescription", "Enter the npm package name of the plugin you wish to install.")}
               </DialogDescription>
@@ -258,7 +259,7 @@ export function PluginManager() {
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">{tr("alphaTitle", "Plugins are alpha.")}</p>
+            <p className="font-medium text-foreground">{t("upgrade1126C12.pluginManager.alphaTitle")}</p>
             <p className="text-muted-foreground">
               {tr("alphaDescription", "The plugin runtime and API surface are still changing. Expect breaking changes while this feature settles.")}
             </p>
@@ -269,7 +270,7 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <FlaskConical className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">{tr("availablePlugins", "Available Plugins")}</h2>
+          <h2 className="text-base font-semibold">{t("upgrade1126C12.pluginManager.availableSystemPlugins")}</h2>
           <Badge variant="outline">{tr("bundled", "Bundled")}</Badge>
         </div>
 
@@ -379,14 +380,14 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Puzzle className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">{tr("installedPlugins", "Installed Plugins")}</h2>
+          <h2 className="text-base font-semibold">{t("upgrade1126C12.pluginManager.installedSystemPlugins")}</h2>
         </div>
 
         {!installedPlugins.length ? (
           <Card className="bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center py-10">
               <Puzzle className="h-10 w-10 text-muted-foreground mb-4" />
-              <p className="text-sm font-medium">{tr("noInstalled", "No plugins installed")}</p>
+              <p className="text-sm font-medium">{t("upgrade1126C12.pluginManager.noSystemPluginsInstalled")}</p>
               <p className="text-xs text-muted-foreground mt-1">
                 {tr("installToExtend", "Install a plugin to extend functionality.")}
               </p>
@@ -577,7 +578,7 @@ export function PluginManager() {
             </div>
             <div className="space-y-2">
               <p className="text-sm font-medium">{tr("fullErrorOutput", "Full error output")}</p>
-              <pre className="max-h-(--sz-50vh) overflow-auto rounded-md border bg-muted/40 p-3 text-xs leading-5 whitespace-pre-wrap break-words">
+              <pre className={cn("max-h-(--sz-50vh) overflow-auto rounded-md border bg-muted/40 p-3 text-xs leading-5 whitespace-pre-wrap break-words", ANALYTICS_MASK_CLASS)}>
                 {errorDetailsPlugin?.lastError ?? tr("noStoredErrorMessage", "No stored error message.")}
               </pre>
             </div>

@@ -1,0 +1,413 @@
+{
+  "upgrade1126A12": {
+    "agentConfig": {
+      "yaml": {
+        "nestingTooDeep": "구성의 중첩은 50단계를 넘을 수 없습니다.",
+        "unsupportedKey": "지원하지 않는 구성 키: {{key}}",
+        "jsonOnly": "구성에는 JSON과 호환되는 값만 넣을 수 있습니다(NaN이나 무한대 불가).",
+        "tooLarge": "구성은 8 MiB보다 작아야 합니다.",
+        "useYaml12": "YAML 1.2를 사용하세요.",
+        "aliasesUnsupported": "YAML 별칭은 지원하지 않습니다. 각 값을 직접 적으세요.",
+        "anchorsUnsupported": "YAML 앵커는 지원하지 않습니다.",
+        "tagsUnsupported": "YAML 태그는 지원하지 않습니다."
+      },
+      "steps": {
+        "duplicateEntries": "{{field}}에 중복 항목이 있습니다.",
+        "notInSaved": "{{label}}은(는) 이 에이전트의 저장된 구성에 없습니다. 다시 불러온 뒤 수정하세요.",
+        "keepExplicit": "{{path}}.{{key}}는 명시적으로 남겨 두세요. 지원되는 곳에서는 null, false, 빈 문자열, 빈 목록으로 지울 수 있습니다."
+      },
+      "items": {
+        "channel": "채널 {{id}}",
+        "channelResource": "채널 리소스 {{id}}",
+        "identity": "ID {{id}}",
+        "secret": "시크릿 {{id}}",
+        "secretProposal": "시크릿 제안 {{id}}",
+        "apiKey": "API 키 {{id}}",
+        "revision": "리비전 {{id}}",
+        "connection": "연결 {{id}}",
+        "profile": "프로필 {{id}}",
+        "agentPolicy": "에이전트 정책 {{id}}"
+      },
+      "channels": {
+        "providerImmutable": "채널 제공자는 바꿀 수 없습니다. 대신 새 채널을 만드세요.",
+        "stepSettings": "채널 설정: {{id}}",
+        "stepResources": "채널 리소스: {{id}}",
+        "stepRemove": "채널 제거: {{id}}",
+        "stepCreate": "{{provider}} 채널 만들기",
+        "editedAndRemoved": "채널 {{id}}은(는) 한 번의 저장에서 수정과 제거를 함께 할 수 없습니다.",
+        "removedAndConfigured": "채널 {{id}}이(가) 제거와 구성에 모두 들어 있습니다.",
+        "stepSetup": "채널 {{action}}: {{id}}",
+        "removedAndIdentities": "채널 {{id}}은(는) 한 번의 저장에서 제거와 ID 수정을 함께 할 수 없습니다.",
+        "stepRevokeIdentity": "채널 ID 취소: {{id}}"
+      },
+      "load": {
+        "channelOwnershipChanged": "채널 소유권이 바뀌었습니다. 구성을 다시 불러오세요."
+      },
+      "resolve": {
+        "observedReadOnlyRemove": "observed는 읽기 전용입니다. 이 블록을 지우고 spec을 수정해 구성을 바꾸세요.",
+        "instructionFileNotText": "지침 파일 {{path}}은(는) 텍스트로 수정할 수 없습니다."
+      },
+      "save": {
+        "interrupted": "{{label}}을(를) 완료하지 못했습니다: {{reason}}. 일부 변경 사항은 저장되었을 수 있습니다. 다시 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "interruptedWithSaved": "저장됨: {{steps}}. {{label}}을(를) 완료하지 못했습니다: {{reason}}. 일부 변경 사항은 저장되었을 수 있습니다. 다시 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "requestFailed": "요청 실패",
+        "refreshingLabel": "저장된 구성 새로 고침",
+        "chooseModeBeforeFiles": "파일을 추가하기 전에 관리형 또는 외부 지침 모드를 선택하세요.",
+        "chooseMode": "관리형 또는 외부 지침 모드를 선택하세요.",
+        "externalRootPath": "외부 지침에는 절대 경로 rootPath가 필요합니다.",
+        "entryFileRequired": "지침 시작 파일은 제거할 수 없습니다.",
+        "saveLocationFirst": "먼저 지침 위치나 시작 파일을 저장한 뒤, 그 위치에서 불러온 파일을 수정하세요.",
+        "managedRoot": "관리형 지침 루트는 Paperclip이 지정합니다. 다른 폴더를 쓰려면 외부 모드를 선택하세요.",
+        "stepInstructionsLocation": "지침 위치(대상 파일 불러오기)",
+        "stepInstructionsFile": "지침: {{path}}",
+        "stepRemoveInstructionFile": "지침 파일 제거: {{path}}",
+        "envBothPlaces": "env.{{key}}는 adapterConfig와 secrets.create.bind 중 한 곳에서만 설정하세요. 한 번의 저장에서 둘 다 쓸 수 없습니다.",
+        "accessBothPlaces": "access.{{alias}}는 adapterConfig와 secrets.create.bind 중 한 곳에서만 설정하세요. 한 번의 저장에서 둘 다 쓸 수 없습니다.",
+        "envChangedBeforeBinding": "시크릿을 연결하기 전에 env.{{key}}가 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "accessChangedBeforeBinding": "시크릿을 연결하기 전에 access.{{alias}}가 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "stepCreateSecret": "시크릿 만들기: {{name}}",
+        "receiptSecret": "시크릿: {{name}}",
+        "stepRotateSecret": "시크릿 교체: {{id}}",
+        "stepUpdateSecret": "시크릿 업데이트: {{id}}",
+        "rejectReasonRequired": "시크릿 제안을 거절하려면 사유가 필요합니다.",
+        "stepSecretProposal": "시크릿 제안: {{id}}",
+        "observedReadOnly": "observed는 읽기 전용입니다. spec을 수정해 구성을 바꾸세요.",
+        "useSkillsSection": "adapterConfig.{{key}} 대신 skills 섹션을 사용하세요.",
+        "useInstructionsSection": "adapterConfig.{{key}} 대신 instructions 섹션을 사용하세요.",
+        "stepAgentConfiguration": "에이전트 구성",
+        "ceoAssignTasks": "CEO 에이전트와 에이전트를 만들 수 있는 에이전트는 업무 배정 권한도 가집니다. canAssignTasks를 true로 설정하세요.",
+        "stepSkills": "스킬과 버전 고정",
+        "stepPermissions": "권한과 신뢰",
+        "stepRevokeApiKey": "API 키 취소: {{name}}",
+        "stepCreateApiKey": "API 키 만들기: {{name}}",
+        "receiptApiKey": "API 키: {{name}}",
+        "restoreOwnSave": "리비전 복원은 따로 저장한 뒤, 복원된 구성을 수정하세요.",
+        "stepRestoreRevision": "구성 리비전 복원",
+        "configChangedWhileEditing": "수정하는 동안 에이전트 구성이 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "sectionChangedWhileEditing": "수정하는 동안 {{section}}이(가) 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "secretChanged": "시크릿 {{id}}이(가) 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요.",
+        "toolProfileChanged": "수정하는 동안 도구 프로필 {{id}}이(가) 바뀌었습니다. 저장하기 전에 저장된 구성을 다시 불러오세요."
+      },
+      "tools": {
+        "installedOrgWide": "{{name}}은(는) 회사 전체에 설치되어 있습니다. 상속된 설치는 에이전트 하나에 대해 바꿀 수 없습니다.",
+        "stepToolInstallation": "도구 설치: {{name}}",
+        "installationChanged": "{{name}}의 설치가 바뀌었습니다. 저장하기 전에 다시 불러오세요.",
+        "profileShared": "프로필 {{name}}은(는) 다른 대상과 공유됩니다. 공유 정의를 바꾸려면 updateSharedDefinition: true를 설정하고, 아니면 profileId: null로 별도 프로필을 만드세요.",
+        "stepToolProfile": "도구 프로필: {{name}}",
+        "stepToolProfileShared": "도구 프로필(공유 정의): {{name}}",
+        "stepUnbindToolProfile": "도구 프로필 연결 해제: {{name}}",
+        "policiesScoped": "tools.policies는 이 에이전트에만 적용되어야 합니다.",
+        "stepToolPolicy": "도구 정책: {{name}}",
+        "stepRemoveToolPolicy": "도구 정책 제거: {{name}}"
+      }
+    },
+    "agentRoster": {
+      "localCredentials": "로컬 자격 증명",
+      "responsibleUserDefault": "담당 사용자 기본값",
+      "connectionPool": "연결 풀",
+      "assignedConnection": "할당된 연결",
+      "notAvailableYet": "아직 사용할 수 없음"
+    },
+    "attentionViews": {
+      "views": {
+        "mine": "나에게",
+        "unassigned": "미배정",
+        "company": "회사",
+        "archived": "보관됨",
+        "all": "모든 사람"
+      },
+      "unassignedBanner_one": "카드 {{count}}개에 담당자가 필요합니다",
+      "unassignedBanner_other": "카드 {{count}}개에 담당자가 필요합니다",
+      "poolAudience": "아직 담당자가 없습니다. 보드 구성원 누구나 답할 수 있습니다.",
+      "companyAudience": "운영자를 위한 회사 알림",
+      "noClaim": "배정할 업무가 없어 맡을 수 없습니다.",
+      "transferredBy": "넘긴 사람",
+      "someone": "누군가",
+      "responders": {
+        "onlyYou": "나만 답할 수 있습니다.",
+        "onlyPerson": "@{{name}}만 답할 수 있습니다.",
+        "theAddressedPerson": "지정된 사람",
+        "anyBoardMember": "보드 구성원 누구나 답할 수 있습니다.",
+        "anyBoardMemberToo": "보드 구성원 누구나 함께 답할 수 있습니다.",
+        "agentOrBoard": "{{name}} 또는 보드 구성원 누구나 답할 수 있습니다.",
+        "agentOrBoardToo": "{{name}} 또는 보드 구성원 누구나 함께 답할 수 있습니다.",
+        "theAddressedAgent": "지정된 에이전트",
+        "anyoneExcept": "{{name}}을(를) 제외한 누구나 답할 수 있습니다.",
+        "anyoneExceptToo": "{{name}}을(를) 제외한 누구나 함께 답할 수 있습니다.",
+        "theAgentThatAsked": "요청한 에이전트",
+        "anyoneElseToo": "다른 사람도 답할 수 있습니다.",
+        "anyone": "누구나 답할 수 있습니다."
+      },
+      "noOwnerWithResponders": "아직 담당자가 없습니다. {{responders}}"
+    },
+    "coordinatorAttention": {
+      "getMoving": "“{{title}}” 다시 진행시키기",
+      "agentError": "{{agent}}에 오류가 발생해 도움이 필요합니다",
+      "review": "“{{title}}” 검토",
+      "approve": "“{{title}}”을(를) 승인할까요?",
+      "letJoin": "{{title}}의 회사 참여를 허용할까요?",
+      "blockerHolding_one": "업무 {{count}}개를 막고 있는데 아무도 진행하지 않고 있습니다. 막힘을 풀거나, 다시 배정하거나, 담당자에게 알리세요.",
+      "blockerHolding_other": "업무 {{count}}개를 막고 있는데 아무도 진행하지 않고 있습니다. 막힘을 풀거나, 다시 배정하거나, 담당자에게 알리세요.",
+      "blockerIdle": "아무도 진행하지 않고 있습니다. 막힘을 풀거나, 다시 배정하거나, 담당자에게 알리세요.",
+      "outcomeClosedWithTask": "업무와 함께 닫힘",
+      "scopeMine": "내가 처리했거나 나를 위해 처리된 결정",
+      "scopeAll": "모든 사람",
+      "withdrawnBy": "@{{name}}이(가) 철회함",
+      "approvalContext": "승인 · {{title}}"
+    },
+    "githubLink": {
+      "pullRequest": "GitHub 풀 리퀘스트: {{label}}",
+      "issue": "GitHub 이슈: {{label}}",
+      "repository": "GitHub 저장소: {{repo}}"
+    },
+    "issueFilters": {
+      "last3Days": "최근 3일",
+      "customRange": "직접 지정"
+    },
+    "modelRetry": {
+      "stillUnavailableBody": "선택한 모델을 아직 사용할 수 없습니다.",
+      "title": "모델을 아직 사용할 수 없음",
+      "openSettings": "{{name}} 모델 설정 열기",
+      "agentFallback": "에이전트"
+    },
+    "nativeRunStop": {
+      "runChanged": "실행이 바뀌어 중지 요청이 받아들여지지 않았습니다.",
+      "sessionChanged": "세션이 바뀌어 중지 요청이 받아들여지지 않았습니다.",
+      "otherOperator": "이 중지 요청은 다른 운영자의 요청입니다."
+    },
+    "onboardingConnectionTest": {
+      "timeout": "연결 테스트가 너무 오래 걸렸습니다. 다시 연결해 보세요."
+    },
+    "responsibilities": {
+      "health": {
+        "behind": "뒤처짐",
+        "atRisk": "위험",
+        "onTrack": "순조로움",
+        "notMeasured": "측정 안 됨"
+      },
+      "reading": {
+        "yes": "예",
+        "no": "아니요",
+        "targetYes": "예",
+        "asTheBarAsks": "기준대로",
+        "theBarIsYes": "기준은 예",
+        "noAnswerYet": "아직 답 없음",
+        "noRangeSet": "범위 미설정",
+        "noReadingYet": "아직 측정값 없음",
+        "noRangeSummary": "{{name}}: {{current}}, 범위 미설정",
+        "range": "범위 {{range}}",
+        "rangeSummary": "{{name}}: {{current}}, 범위 {{range}}",
+        "targetAtMost": "목표 최대 {{target}}",
+        "target": "목표 {{target}}",
+        "noTargetSet": "목표 미설정",
+        "noReadingSummary": "{{name}}: 아직 측정값 없음, {{targetLabel}}",
+        "noTargetSummary": "{{name}}: {{current}}, 목표 미설정",
+        "vsAtMost": "최대 {{target}} 대비",
+        "atMostSummary": "{{name}}: {{current}}, 목표 최대 {{target}}",
+        "of": "/ {{target}}",
+        "ofSummary": "{{name}} {{current}} / {{target}}"
+      },
+      "age": {
+        "today": "오늘",
+        "yesterday": "어제",
+        "daysAgo": "{{days}}일 전",
+        "onDate": "{{date}}"
+      },
+      "stale_one": "{{count}}일 동안 업데이트되지 않음",
+      "stale_other": "{{count}}일 동안 업데이트되지 않음",
+      "direction": {
+        "atLeast": "최소(높을수록 좋음)",
+        "atMost": "최대(낮을수록 좋음)"
+      },
+      "agentWork": {
+        "tasks_one": "업무 {{count}}개",
+        "tasks_other": "업무 {{count}}개",
+        "routines_one": "루틴 {{count}}개",
+        "routines_other": "루틴 {{count}}개",
+        "leadsProjects_one": "프로젝트 {{count}}개 리드",
+        "leadsProjects_other": "프로젝트 {{count}}개 리드"
+      },
+      "barField": {
+        "standard": "기준",
+        "metricName": "측정할 것",
+        "metricTarget": "목표",
+        "metricCurrent": "현재 측정값",
+        "metricUnit": "단위",
+        "metricLow": "하한",
+        "metricHigh": "상한"
+      },
+      "joinFields": "{{list}} 및 {{last}}",
+      "problems": {
+        "shareRange": "0에서 100 사이의 비율",
+        "aboveLow": "하한보다 커야 함"
+      },
+      "delegation": {
+        "planWithMeTitle": "함께 계획하기",
+        "planWithMeDescription": "에이전트가 계획을 제안하고, 내 승인을 받은 뒤에 일을 진행합니다.",
+        "prepareTitle": "준비는 에이전트, 결정은 내가",
+        "prepareDescription": "에이전트가 사전 작업을 하고 결정은 나에게 넘깁니다.",
+        "handleTitle": "처리하고 알려 주기",
+        "handleDescription": "에이전트가 처음부터 끝까지 처리하고 한 일을 알려 줍니다."
+      },
+      "backOnSchedule": "“{{name}}” 일정 되찾기",
+      "noOpenTasks": "열린 업무 없음",
+      "agentShare": "{{agentTasks}} / {{openTasks}}",
+      "noneOwned": "아직 맡은 책임이 없습니다."
+    },
+    "responsibilityAutomation": {
+      "shareLabel": "{{percent}}% 자동화됨",
+      "automations_one": "자동화 {{count}}개",
+      "automations_other": "자동화 {{count}}개",
+      "manualTasks_one": "수동 업무 {{count}}개",
+      "manualTasks_other": "수동 업무 {{count}}개",
+      "nothingFiled": "아직 이 아래에 등록된 것이 없습니다.",
+      "noAutomationsNoManual": "자동화도 최근 수동 업무도 없습니다.",
+      "candidatesTail_one": "수동 업무 {{count}}개를 자동화할 수 있습니다.",
+      "candidatesTail_other": "수동 업무 {{count}}개를 자동화할 수 있습니다.",
+      "everyHasWithTail": "맡은 모든 책임에 자동화된 것이 있습니다. {{tail}}",
+      "everythingAutomated": "맡은 모든 것이 자동화되어 있습니다.",
+      "leadSingleAllManual": "내 책임에 아직 자동화된 것이 없습니다",
+      "leadAllManual": "내 책임 {{total}}개 모두 아직 자동화된 것이 없습니다",
+      "leadSomeManual_one": "내 책임 {{total}}개 중 {{count}}개에 아직 자동화된 것이 없습니다",
+      "leadSomeManual_other": "내 책임 {{total}}개 중 {{count}}개에 아직 자동화된 것이 없습니다",
+      "leadWithTail": "{{lead}}. {{tail}}",
+      "leadOnly": "{{lead}}.",
+      "anAgent": "에이전트",
+      "itsAgent": "담당 에이전트",
+      "yourAgent": "내 에이전트",
+      "yourAgentCapital": "내 에이전트",
+      "minutesAgo_one": "{{count}}분 전",
+      "minutesAgo_other": "{{count}}분 전",
+      "hoursAgo_one": "{{count}}시간 전",
+      "hoursAgo_other": "{{count}}시간 전",
+      "triggerSchedule": "일정에 따라",
+      "triggerWebhook": "웹훅에서",
+      "triggerStandingCheck": "상시 점검",
+      "triggerOnRequest": "요청 시",
+      "webhookDetail": "다른 시스템이 호출할 때",
+      "lastCalled": "마지막 호출 {{age}}",
+      "notCalledYet": "아직 호출되지 않음",
+      "standingDetail": "깨어날 때마다",
+      "lastChecked": "마지막 점검 {{age}}: {{result}}",
+      "acted": "조치함",
+      "actedWithNote": "조치함({{note}})",
+      "nothingNeeded": "조치 필요 없음",
+      "notCheckedYet": "아직 점검하지 않음",
+      "onRequestDetail": "누군가 실행할 때",
+      "noAgentToRun": "실행할 에이전트 없음",
+      "noWakeups": "실행 안 됨: {{agent}}이(가) 스스로 깨어나지 않습니다(하트비트 꺼짐)",
+      "offeredGeneric": "에이전트가 반복 실행을 제안했습니다",
+      "offered": "{{agent}} 제안: {{cadence}}",
+      "doneByAgent": "{{agent}}이(가) {{age}} 완료",
+      "doneByHand": "{{age}} 직접 완료",
+      "withAgentNow": "지금 {{agent}} 담당",
+      "reviewProposal": "{{who}}의 제안 검토",
+      "continueWith": "{{who}}와(과) 계속하기",
+      "automateWith": "{{who}}와(과) 자동화하기",
+      "nothingElseWorth": "여기서 더 자동화할 만한 것은 없어 보입니다.",
+      "automationsCovering": "자동화가 일을 처리하고 있습니다.",
+      "noRecentManual": "자동화할 최근 수동 업무가 없습니다."
+    },
+    "responsibilityViews": {
+      "dashboardViews": {
+        "full": "전체",
+        "outline": "개요",
+        "outlineV2": "개요 v2",
+        "board": "보드",
+        "exceptions": "예외",
+        "automation": "자동화",
+        "agentStatus": "에이전트 상태"
+      },
+      "pageViews": {
+        "full": "전체",
+        "scorecard": "성과표",
+        "moving": "움직이는 일",
+        "oneScreen": "한 화면",
+        "oneScreenV2": "한 화면 v2"
+      },
+      "overall": {
+        "behindOnly_one": "책임 {{count}}개가 뒤처져 있습니다.",
+        "behindOnly_other": "책임 {{count}}개가 뒤처져 있습니다.",
+        "behindAndAtRisk_one": "책임 {{count}}개가 뒤처져 있고 {{atRiskClause}}.",
+        "behindAndAtRisk_other": "책임 {{count}}개가 뒤처져 있고 {{atRiskClause}}.",
+        "atRiskClause_one": "{{count}}개가 위험합니다",
+        "atRiskClause_other": "{{count}}개가 위험합니다",
+        "nothingBehindAtRisk_one": "뒤처진 책임은 없습니다. 책임 {{count}}개가 위험합니다.",
+        "nothingBehindAtRisk_other": "뒤처진 책임은 없습니다. 책임 {{count}}개가 위험합니다.",
+        "allOnTrack": "맡은 모든 것이 순조롭습니다.",
+        "notMeasuredYet_one": "뒤처지거나 위험한 책임은 없습니다. 책임 {{count}}개는 아직 측정되지 않았습니다.",
+        "notMeasuredYet_other": "뒤처지거나 위험한 책임은 없습니다. 책임 {{count}}개는 아직 측정되지 않았습니다.",
+        "nothingMeasured": "맡은 것 중 아직 측정된 것이 없습니다."
+      },
+      "onTrackShare": "{{percent}}% 순조로움",
+      "ownedLabel_one": "내 책임 {{count}}개",
+      "ownedLabel_other": "내 책임 {{count}}개",
+      "snapshot": {
+        "areasBehind": "{{n}}곳에 뒤처진 것 있음",
+        "noneAreasBehind": "뒤처진 것이 있는 곳 없음",
+        "behind": "{{n}}개 뒤처짐",
+        "noneBehind": "뒤처진 것 없음",
+        "late": "{{n}}개 지연",
+        "noneLate": "지연 없음",
+        "blocked": "{{n}}개 막힘",
+        "noneBlocked": "막힌 것 없음"
+      },
+      "onTrackLine": "{{area}}: {{total}}개 중 {{onTrack}}개 순조로움",
+      "notInArea": "영역 없음",
+      "lateDate": "지연 · {{date}}",
+      "dueDate": "마감 {{date}}",
+      "failedLastRun": "마지막 실행 실패",
+      "workCounts": {
+        "failed": "{{n}}개 실패",
+        "paused": "{{n}}개 일시 중지",
+        "withAgents": "{{n}}개 에이전트 담당",
+        "noneWithAgents": "에이전트 담당 없음",
+        "noneFailedOrPaused": "실패하거나 일시 중지된 것 없음"
+      },
+      "gap": {
+        "points_one": "{{points}}포인트",
+        "points_other": "{{points}}포인트",
+        "belowRange": "범위 {{range}}보다 {{amount}} 낮음",
+        "aboveRange": "범위 {{range}}보다 {{amount}} 높음",
+        "insideRange": "범위 {{range}} 안",
+        "overLimit": "한도 {{target}}보다 {{amount}} 초과",
+        "insideLimit": "한도 {{target}}까지 {{amount}} 여유",
+        "atLimit": "한도 {{target}}에 딱 맞음",
+        "short": "{{target}}까지 {{amount}} 부족",
+        "past": "목표 {{target}}보다 {{amount}} 초과 달성",
+        "atTarget": "목표 {{target}}에 딱 맞음",
+        "notYet": "아직 아님"
+      },
+      "limit": "한도 {{target}}",
+      "missing": {
+        "noNumber": "숫자가 없습니다. 측정할 것과 목표를 추가하세요.",
+        "noAnswer": "아직 답이 없습니다.",
+        "noRange": "{{name}}의 범위가 설정되지 않았습니다.",
+        "noTarget": "{{name}}의 목표가 설정되지 않았습니다.",
+        "noReading": "아직 {{name}} 측정값이 없습니다."
+      },
+      "markedWithNote": "'{{label}}'(으)로 표시했습니다: {{note}}",
+      "marked": "'{{label}}'(으)로 표시했습니다.",
+      "noWork": "아직 이 아래에 등록된 일이 없습니다.",
+      "noOpenWork": "지금 이 아래에 열린 것이 없습니다.",
+      "bearing": {
+        "daysLate_one": "{{count}}일 지연(마감 {{date}})",
+        "daysLate_other": "{{count}}일 지연(마감 {{date}})",
+        "dueInProgress": "마감 {{date}}, 진행 중",
+        "ledBy": "{{agent}} 리드",
+        "notStarted": "시작 전",
+        "stateDue": "{{state}}, 마감 {{date}}",
+        "notAssigned": "아무에게도 배정되지 않음",
+        "inProgressWith": "{{name}} 진행 중",
+        "inReviewWith": "{{name}} 검토 중",
+        "withNotStarted": "{{name}} 담당, 시작 전",
+        "with": "{{name}} 담당",
+        "you": "나",
+        "aPerson": "다른 사람",
+        "noAgentRuns": "실행하는 에이전트 없음",
+        "activeWith": "활성, {{detail}}",
+        "completed": "{{age}} 완료"
+      }
+    }
+  }
+}

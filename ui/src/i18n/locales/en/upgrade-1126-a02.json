@@ -1,0 +1,100 @@
+{
+  "upgrade1126A02": {
+    "coordinatorSidebar": {
+      "recents": "Recents",
+      "workspaceNavigation": "Workspace navigation",
+      "unreadChats": "unread chats",
+      "moreWorkspacePages": "More workspace pages"
+    },
+    "decisionHistory": {
+      "noTask": "No task",
+      "otherAgents": "Other agents",
+      "controls": "Decision history controls",
+      "searchLabel": "Search decision history",
+      "searchPlaceholder": "Search decisions or task IDs…",
+      "scopeLabel": "Whose decision history",
+      "scopeHeading": "Whose decisions",
+      "outcomeLabel": "Filter decision outcomes",
+      "handledForMe": "Handled for me",
+      "sortLabel": "Sort decision history",
+      "agentLabel": "Filter decision history by agent",
+      "projectLabel": "Filter decision history by project",
+      "groupLabel": "Group decision history",
+      "noGrouping": "No grouping",
+      "byTask": "By task",
+      "loading": "Loading decisions…",
+      "emptyMine": "No decisions handled by you or for you yet.",
+      "emptyFiltered": "No decisions match these filters.",
+      "showEveryone": "Show everyone's decisions",
+      "loadMore": "Load more decisions"
+    },
+    "documentAnnotation": {
+      "reactions": "Reactions",
+      "thumbsUp": "Thumbs up"
+    },
+    "imageGallery": {
+      "title": "Image gallery",
+      "openOriginal": "Open original",
+      "openOriginalFile": "Open original {{filename}}"
+    },
+    "updatedRange": {
+      "updatedFrom": "Updated from",
+      "updatedTo": "Updated to"
+    },
+    "linkPreview": {
+      "statusUnknown": "Status unknown",
+      "mergeConflicts": "Merge conflicts",
+      "updated": "Updated",
+      "loadingPullRequest": "Loading pull request…"
+    },
+    "newProject": {
+      "create": "Create project",
+      "close": "Close new project",
+      "availableIn": "Available in",
+      "selectEnvironments": "Select environments",
+      "environmentsHelp": "These environments can share this project's working files. The storage choice stays with the project.",
+      "loadingEnvironments": "Loading environments…",
+      "loadEnvironmentsAction": "load project environments"
+    },
+    "orgChartControls": {
+      "controls": "Org chart controls",
+      "camera": "Chart camera"
+    },
+    "pendingSendNotice": {
+      "nouns": {
+        "message": "message",
+        "comment": "comment",
+        "task": "task",
+        "update": "update"
+      },
+      "unconfirmed": "We couldn’t confirm whether this {{noun}} was sent.",
+      "stalled": "Couldn’t send this {{noun}} yet.",
+      "waiting": "Sending when reconnected…",
+      "saved": "Your {{noun}} is saved on this device.",
+      "noStorage": "Browser storage is unavailable. Keep this tab open or copy your text before leaving.",
+      "mayAlreadyBeSent": "It may already be in the conversation. Check it before sending again; Cancel keeps your text.",
+      "resendNow": "Resend now"
+    },
+    "productAnalytics": {
+      "title": "Product analytics",
+      "replayDescription": "Share usage analytics and session recordings from this browser to help improve Paperclip. Recordings hide what you type and your messages, documents and connected accounts, but may show page names like task titles.",
+      "description": "Share usage analytics from this browser to help improve Paperclip.",
+      "blocked": "Your browser asks sites not to track you, so analytics stays off.",
+      "privacyPolicy": "Privacy policy"
+    },
+    "routineSuggestion": {
+      "defaultOffer": "This looks like something that comes up regularly. Want me to do it on a schedule?",
+      "routineSetUp": "Routine set up:",
+      "settingUp": "Setting up the routine…",
+      "yourAgent": "Your agent",
+      "offerLabel": "Offer to repeat {{title}}",
+      "noThanks": "No thanks",
+      "makeRoutine": "Make it a routine"
+    },
+    "githubStarPrompt": {
+      "title": "You completed {{total}} tasks!",
+      "description": "If you're enjoying Paperclip, consider giving us a star on GitHub!",
+      "star": "Star on GitHub"
+    }
+  }
+}

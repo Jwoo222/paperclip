@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ToolConnection } from "@paperclipai/shared";
 import { aggregatorManagementUrl } from "@paperclipai/shared/aggregator-apps";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
 import { useAccountIdentity } from "@/api/companies-query";
 import { queryKeys } from "@/lib/queryKeys";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export function ExecutorManagementSetup({ connection, onClose }: { connection: ToolConnection; onClose: () => void }) {
   const [url, setUrl] = useState(typeof connection.config?.managementUrl === "string" ? connection.config?.managementUrl : "");
@@ -23,11 +25,11 @@ export function ExecutorManagementSetup({ connection, onClose }: { connection: T
     const result = await toolsApi.syncAggregatorApps(connection.id, true);
     queries.setQueryData(queryKeys.tools.aggregatorApps(connection.id, userId), result);
   }, onSuccess: async () => { await queries.invalidateQueries({ queryKey: queryKeys.tools.connections(connection.companyId) }); onClose(); } });
-  return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent>
-    <DialogHeader><DialogTitle>{t("upgrade1029NewPages.executor.console")}</DialogTitle><DialogDescription>{t("upgrade1029NewPages.executor.description", { name: connection.name })}</DialogDescription></DialogHeader>
+  return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
+    <DialogHeader><DialogTitle>{t("upgrade1029NewPages.executor.console")}</DialogTitle><DialogDescription>{t("upgrade1126C16.executorManagement.descriptionBefore")}<span className={ANALYTICS_MASK_CLASS}>“{connection.name}”</span>{t("upgrade1126C16.executorManagement.descriptionAfter")}</DialogDescription></DialogHeader>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       <div className="space-y-2"><Label htmlFor="executor-console-url">{t("upgrade1029NewPages.executor.consoleUrl")}</Label><Input id="executor-console-url" type="url" required value={url} onChange={event => setUrl(event.target.value)} /></div>
-      {save.isError ? <p role="alert" className="text-sm text-destructive">{save.error.message}</p> : null}
+      {save.error ? <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p> : null}
       <DialogFooter className="sm:justify-between"><Button type="button" variant="ghost" onClick={onClose} disabled={save.isPending}>{t("adapterImport.skillsReview.cancel")}</Button><Button type="submit" disabled={!settled || save.isPending || !url.trim()}>{save.isPending ? t("agentManagement.actions.saving") : t("agentManagement.actions.save")}</Button></DialogFooter>
     </form>
   </DialogContent></Dialog>;

@@ -12,6 +12,7 @@ import { timeAgo } from "@/lib/timeAgo";
 import { appTabHref } from "../app-tabs";
 import type { ActivityPanelProps } from "./types";
 import { t } from "@/i18n";
+import { googleAccessRetrySummary } from "../../../features/connections/googleAccessRemoval";
 
 export function ActivityPanel(props: ActivityPanelProps) {
   return <RecentActivity {...props} />;
@@ -230,6 +231,9 @@ function humanizeLifecycleEvent(
       const count = numberFrom(event.details?.count);
       return t("appDetail.activity.actionsNeedReview", { count });
     }
+    case "google_access_ended":
+    case "google_access_not_ended":
+      return googleAccessRetrySummary(event.type, event.details);
     default:
       return t("appDetail.activity.updated", { who });
   }
@@ -275,5 +279,6 @@ function dotColor(event: ToolCallEvent): string {
 function lifecycleDotColor(event: ToolConnectionLifecycleEvent): string {
   if (event.type === "disconnected") return "bg-red-400";
   if (event.type === "app_paused" || event.type === "actions_quarantined") return "bg-amber-400";
+  if (event.type === "google_access_not_ended" && event.details?.result !== "other_connections_remain") return "bg-amber-400";
   return "bg-emerald-400";
 }

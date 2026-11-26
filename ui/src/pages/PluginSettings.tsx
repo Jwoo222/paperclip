@@ -29,6 +29,8 @@ import {
   getDefaultValues,
   type JsonSchemaNode,
 } from "@/components/JsonSchemaForm";
+import { describeError } from "@/api/errors";
+import { QueryErrorState, QueryPlaceholder, useQueryView } from "@/components/QueryView";
 
 /**
  * PluginSettings page component.
@@ -71,11 +73,13 @@ export function PluginSettings() {
   const { hideHostPaths } = useManagedSandboxOnly();
   const [activeTab, setActiveTab] = useState<"configuration" | "status">("configuration");
 
-  const { data: plugin, isLoading: pluginLoading } = useQuery({
+  const pluginQuery = useQuery({
     queryKey: queryKeys.plugins.detail(pluginId!),
     queryFn: () => pluginsApi.get(pluginId!),
     enabled: !!pluginId,
   });
+  const plugin = pluginQuery.data;
+  const pluginView = useQueryView(pluginQuery);
 
   const { data: healthData, isLoading: healthLoading } = useQuery({
     queryKey: queryKeys.plugins.health(pluginId!),
@@ -106,7 +110,7 @@ export function PluginSettings() {
     ? queryKeys.plugins.config(pluginId, selectedCompanyId)
     : ["plugins", pluginId ?? "__missing_plugin__", "companies", "__missing_company__", "config"] as const;
 
-  const { data: configData, isLoading: configLoading } = useQuery({
+  const { data: configData, isLoading: configLoading, isSuccess: configLoaded } = useQuery({
     queryKey: configQueryKey,
     queryFn: () => pluginsApi.getConfig(pluginId!, selectedCompanyId!),
     enabled: !!pluginId && !!hasConfigSchema && !!selectedCompanyId,
@@ -118,27 +122,44 @@ export function PluginSettings() {
     enabled: !!selectedCompanyId,
   });
 
-  // Filter slots to only show settings pages for this specific plugin
-  const pluginSlots = slots.filter((slot) => slot.pluginId === pluginId);
+  // Filter slots to only show settings pages for this specific plugin. The route
+  // segment can be the plugin's id or its key, so match either.
+  const pluginSlots = slots.filter((slot) => slot.pluginId === pluginId || slot.pluginKey === pluginId);
 
   // If the plugin has a custom settingsPage slot, prefer that over auto-generated form
   const hasCustomSettingsPage = pluginSlots.length > 0;
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Plugins", href: "/company/settings/instance/plugins" },
-      { label: plugin?.manifestJson?.displayName ?? plugin?.packageName ?? "Plugin Details" },
+      { label: selectedCompany?.name ?? t("upgrade1126C13.pluginSettings.breadcrumbs.organization"), href: "/dashboard" },
+      { label: t("upgrade1126C13.pluginSettings.breadcrumbs.settings"), href: "/company/settings" },
+      { label: t("upgrade1126C13.pluginSettings.breadcrumbs.systemPlugins"), href: "/company/settings/instance/plugins" },
+      { label: plugin?.manifestJson?.displayName ?? plugin?.packageName ?? tr("pluginDetails", "Plugin Details") },
     ]);
-  }, [selectedCompany?.name, setBreadcrumbs, companyPrefix, plugin]);
+  }, [selectedCompany?.name, setBreadcrumbs, companyPrefix, plugin, t]);
 
   useEffect(() => {
     setActiveTab("configuration");
   }, [pluginId]);
 
-  if (pluginLoading) {
-    return <div className="p-4 text-sm text-muted-foreground">{t("integrations.common.loading")}</div>;
+  if (pluginView.kind === "loading" || pluginView.kind === "reconnecting") {
+    return <QueryPlaceholder size="page" label={t("upgrade1126C13.pluginSettings.loadingPluginDetails")} className="p-4" />;
+  }
+
+  // A failed load must not bounce the operator back to the plugin list: a
+  // cached plugin keeps the page up through an outage, and a real failure
+  // shows readable copy with Retry.
+  if (pluginView.kind === "error") {
+    return (
+      <QueryErrorState
+        size="page"
+        className="p-4"
+        error={pluginQuery.error}
+        action="load this plugin"
+        onRetry={pluginView.retry}
+        retrying={pluginView.isFetching}
+      />
+    );
   }
 
   if (!plugin) {
@@ -263,16 +284,16 @@ export function PluginSettings() {
                   companyId={selectedCompanyId}
                   schema={configSchema!}
                   initialValues={configData?.configJson}
+                  needsInitialSave={configLoaded && configData === null}
                   isLoading={configLoading}
                   pluginStatus={plugin.status}
                   supportsConfigTest={(plugin as unknown as { supportsConfigTest?: boolean }).supportsConfigTest === true}
                 />
               ) : environmentDrivers.length > 0 ? (
                 <div className="rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-sm">
-                  <p className="font-medium text-foreground">Configure this plugin from Settings → Environments.</p>
+                  <p className="font-medium text-foreground">{t("upgrade1126C13.pluginSettings.configureFromEnvironments")}</p>
                   <p className="mt-1 text-muted-foreground">
-                    {driverLabel || "This plugin"} registers environment runtime settings there so the execution target
-                    stays instance-scoped while secret bindings still resolve through the selected organization context.
+                    {t("upgrade1126C13.pluginSettings.environmentSettingsDescription", { driver: driverLabel || tr("thisPlugin", "This plugin") })}
                   </p>
                   <div className="mt-3">
                     <Link to="/company/settings/instance/environments">
@@ -598,20 +619,22 @@ interface PluginLocalFoldersSettingsProps {
 function PluginLocalFoldersSettings({ pluginId, companyId, declarations }: PluginLocalFoldersSettingsProps) {
   const { t } = useTranslation();
   const tr = (key: string, defaultValue: string) => t(`pluginsSettings.${key}`, { defaultValue });
-  const { data, isLoading, error } = useQuery({
+  const foldersQuery = useQuery({
     queryKey: companyId
       ? queryKeys.plugins.localFolders(pluginId, companyId)
       : ["plugins", pluginId, "companies", "none", "local-folders"],
     queryFn: () => pluginsApi.listLocalFolders(pluginId, companyId!),
     enabled: !!companyId,
   });
+  const foldersView = useQueryView(foldersQuery);
 
-  const statusByKey = new Map((data?.folders ?? []).map((folder) => [folder.folderKey, folder]));
+  // Loaded folder statuses stay on the rows through an outage.
+  const statusByKey = new Map((foldersQuery.data?.folders ?? []).map((folder) => [folder.folderKey, folder]));
 
   if (!companyId) {
     return (
       <div className="rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
-        Select an organization to configure this plugin's local folders.
+        {t("upgrade1126C13.pluginSettings.selectOrganizationForFolders")}
       </div>
     );
   }
@@ -622,16 +645,17 @@ function PluginLocalFoldersSettings({ pluginId, companyId, declarations }: Plugi
         <FolderOpen className="h-4 w-4 text-muted-foreground" />
         <h3 className="text-sm font-medium">{tr("localFolders", "Local folders")}</h3>
       </div>
-      {error ? (
-        <div className="rounded-md border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {(error as Error).message || tr("loadLocalFoldersFailed", "Failed to load local folder settings.")}
-        </div>
+      {foldersView.kind === "error" ? (
+        <QueryErrorState
+          size="panel"
+          error={foldersQuery.error}
+          action="load local folder settings"
+          onRetry={foldersView.retry}
+          retrying={foldersView.isFetching}
+        />
       ) : null}
-      {isLoading ? (
-        <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          {tr("loadingLocalFolders", "Loading local folders...")}
-        </div>
+      {foldersView.kind === "loading" || foldersView.kind === "reconnecting" ? (
+        <QueryPlaceholder size="panel" label={t("upgrade1126C13.pluginSettings.loadingLocalFolders")} className="py-3" />
       ) : (
         <div className="space-y-3">
           {declarations.map((declaration) => (
@@ -687,7 +711,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
       queryClient.invalidateQueries({ queryKey: queryKeys.plugins.localFolders(pluginId, companyId) });
     },
     onError: (err: Error) => {
-      setMessage({ type: "error", text: err.message || tr("saveLocalFolderFailed", "Failed to save local folder.") });
+      setMessage({ type: "error", text: describeError(err).body });
     },
   });
 
@@ -947,6 +971,7 @@ interface PluginConfigFormProps {
   companyId: string | null;
   schema: JsonSchemaNode;
   initialValues?: Record<string, unknown>;
+  needsInitialSave: boolean;
   isLoading?: boolean;
   /** Current plugin lifecycle status — "Test Configuration" only available when `ready`. */
   pluginStatus?: string;
@@ -961,7 +986,7 @@ interface PluginConfigFormProps {
  * Separated from PluginSettings to isolate re-render scope — only the form
  * re-renders on field changes, not the entire page.
  */
-function PluginConfigForm({ pluginId, companyId, schema, initialValues, isLoading, pluginStatus, supportsConfigTest }: PluginConfigFormProps) {
+function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsInitialSave, isLoading, pluginStatus, supportsConfigTest }: PluginConfigFormProps) {
   const { t } = useTranslation();
   const tr = (key: string, defaultValue: string) => t(`pluginsSettings.${key}`, { defaultValue });
   const queryClient = useQueryClient();
@@ -1003,28 +1028,29 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, isLoadin
 
   // Save mutation
   const saveMutation = useMutation({
-    mutationFn: (configJson: Record<string, unknown>) => {
-      if (!companyId) throw new Error("Select an organization before saving plugin configuration.");
+    mutationFn: ({ pluginId, companyId, configJson }: { pluginId: string; companyId: string | null; configJson: Record<string, unknown> }) => {
+      if (!companyId) throw new Error(t("upgrade1126C13.pluginSettings.selectOrganizationBeforeSave"));
       return pluginsApi.saveConfig(pluginId, companyId, configJson);
     },
-    onSuccess: () => {
+    onSuccess: (savedConfig, { pluginId, companyId }) => {
       setSaveMessage({ type: "success", text: tr("configurationSaved", "Configuration saved.") });
       setTestResult(null);
       if (companyId) {
+        queryClient.setQueryData(queryKeys.plugins.config(pluginId, companyId), savedConfig);
         queryClient.invalidateQueries({ queryKey: queryKeys.plugins.config(pluginId, companyId) });
       }
       // Clear success message after 3s
       setTimeout(() => setSaveMessage(null), 3000);
     },
     onError: (err: Error) => {
-      setSaveMessage({ type: "error", text: err.message || tr("saveConfigurationFailed", "Failed to save configuration.") });
+      setSaveMessage({ type: "error", text: describeError(err).body });
     },
   });
 
   // Test configuration mutation
   const testMutation = useMutation({
     mutationFn: (configJson: Record<string, unknown>) => {
-      if (!companyId) throw new Error("Select an organization before testing plugin configuration.");
+      if (!companyId) throw new Error(t("upgrade1126C13.pluginSettings.selectOrganizationBeforeTest"));
       return pluginsApi.testConfig(pluginId, companyId, configJson);
     },
     onSuccess: (result) => {
@@ -1035,7 +1061,7 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, isLoadin
       }
     },
     onError: (err: Error) => {
-      setTestResult({ type: "error", text: err.message || tr("configurationTestFailed", "Configuration test failed.") });
+      setTestResult({ type: "error", text: describeError(err).body });
     },
   });
 
@@ -1054,8 +1080,8 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, isLoadin
       return;
     }
     setErrors({});
-    saveMutation.mutate(values);
-  }, [schema, values, saveMutation]);
+    saveMutation.mutate({ pluginId, companyId, configJson: values });
+  }, [schema, values, saveMutation, pluginId, companyId]);
 
   const handleTestConnection = useCallback(() => {
     // Validate before testing
@@ -1117,7 +1143,7 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, isLoadin
       <div className="flex items-center gap-2 pt-2">
         <Button
           onClick={handleSave}
-          disabled={saveMutation.isPending || !isDirty}
+          disabled={saveMutation.isPending || (!isDirty && !needsInitialSave)}
           size="sm"
         >
           {saveMutation.isPending ? (

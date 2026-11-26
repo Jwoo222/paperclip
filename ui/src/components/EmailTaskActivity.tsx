@@ -6,7 +6,11 @@ import { emailApi } from "@/api/email";
 import { useEmailThread } from "@/hooks/useEmailThread";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { describeError } from "@/api/errors";
+import { QueryErrorState, useQueryView } from "./QueryView";
 import type { EmailPublicationSummary } from "@paperclipai/shared";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 // Email actions belong to the agent's task conversation. Only surface mail
 // without a task comment yet and delivery outcomes that need attention here.
@@ -21,43 +25,55 @@ export function EmailTaskActivity({
   const threadKey = ["email-thread", companyId, issueId];
   const queryEnabled = Boolean(companyId && issueId) && !issueId.startsWith("chat:");
   const thread = useEmailThread(companyId, issueId);
+  const threadView = useQueryView(thread);
   if (!queryEnabled) return null;
-  const data = thread.data;
-  const messages = data?.messages.filter((m) => !m.commentId) ?? [];
-  const publications = data?.publications.filter(
-    (p) => !p.providerMessageId || p.outcome === "uncertain",
-  ) ?? [];
-  if (!thread.error && !messages.length && !publications.length) return null;
-  return (
-    <div className="space-y-3">
-      {thread.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {thread.error.message}
-        </p>
-      )}
-      {messages.map((m) => (
-        <EmailMessageCard
-          contextNotice
-          key={m.id}
-          issueId={issueId}
-          message={m}
-          publication={data?.publications.find(
-            (p) => p.providerMessageId === m.providerMessageId,
-          )}
-        />
-      ))}
-      {publications.map((p) => (
-        <EmailDelivery
-          key={p.id}
-          companyId={companyId}
-          publication={p}
-          onResolved={() => {
-            void cache.invalidateQueries({ queryKey: threadKey });
-          }}
-        />
-      ))}
-    </div>
-  );
+  if (threadView.kind === "stale" || threadView.kind === "ready") {
+    const data = threadView.data;
+    const messages = data?.messages.filter((m) => !m.commentId) ?? [];
+    const publications = data?.publications.filter(
+      (p) => !p.providerMessageId || p.outcome === "uncertain",
+    ) ?? [];
+    if (!messages.length && !publications.length) return null;
+    return (
+      <div className="space-y-3">
+        {messages.map((m) => (
+          <EmailMessageCard
+            contextNotice
+            key={m.id}
+            issueId={issueId}
+            message={m}
+            publication={data?.publications.find(
+              (p) => p.providerMessageId === m.providerMessageId,
+            )}
+          />
+        ))}
+        {publications.map((p) => (
+          <EmailDelivery
+            key={p.id}
+            companyId={companyId}
+            publication={p}
+            onResolved={() => {
+              void cache.invalidateQueries({ queryKey: threadKey });
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+  // A quiet section while the initial read is still settling;a no-data read
+  // failure gets readable copy with Retry instead of a raw error line.
+  if (threadView.kind === "error") {
+    return (
+      <QueryErrorState
+        size="inline"
+        error={threadView.error}
+        action={tNewUi("upgrade1126C02.emailTaskActivity.loadAction")}
+        onRetry={threadView.retry}
+        retrying={threadView.isFetching}
+      />
+    );
+  }
+  return null;
 }
 
 function EmailDelivery({
@@ -80,7 +96,7 @@ function EmailDelivery({
       {p.request && !p.providerMessageId && (
         <article
           aria-label={tNewUi("newUi.k5cd558440d10")}
-          className="task-context-notice space-y-3"
+          className={cn("task-context-notice space-y-3", ANALYTICS_MASK_CLASS)}
         >
           <p className="font-semibold">{p.request.subject ?? tNewUi("newUi.kef902e386028")}</p>
           {p.request.to && <p>{tNewUi("newUi.k2b5fc5c94f64")} {p.request.to.join(", ")}</p>}
@@ -100,7 +116,7 @@ function EmailDelivery({
           </summary>
           <div className="space-y-2 py-2">
             <p>
-              {tNewUi("newUi.k9725535fb80d")}
+              {tNewUi("upgrade1126C02.emailTaskActivity.confirmOutcome")}
             </p>
             <Input
               aria-label={tNewUi("newUi.kc250cfdf994a")}
@@ -126,9 +142,9 @@ function EmailDelivery({
                 {tNewUi("newUi.ke948b4c3c1a3")}
               </Button>
             </div>
-            {resolve.error && (
+            {resolve.isError && ( // query-error-ok: mutation result
               <p role="alert" className="text-destructive">
-                {resolve.error.message}
+                {describeError(resolve.error).body}
               </p>
             )}
           </div>

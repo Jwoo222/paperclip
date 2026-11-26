@@ -1,0 +1,275 @@
+{
+  "upgrade1126A05": {
+    "common": {
+      "notRight": "맞지 않음",
+      "keepIt": "유지",
+      "exampleFundraising": "예: 투자 유치"
+    },
+    "runHistory": {
+      "heading": "최근 실행 기록",
+      "empty": "표시되는 업무에 실패한 실행이 없습니다.",
+      "columnsLabel": "실행 기록 열",
+      "runLog": "실행 로그",
+      "recorded": "기록 시각",
+      "runLogLabel": "{{task}}의 {{agent}} 실행 로그",
+      "showOlder": "이전 실행 더 보기"
+    },
+    "needsYou": {
+      "cardType": {
+        "answerQuestions": "질문에 답하기",
+        "makeChoice": "선택하기",
+        "reviewPlan": "계획 검토",
+        "confirm": "확인 또는 거절",
+        "suggestedTasks": "제안된 업무 수락",
+        "reviewDeliverable": "결과물 검토",
+        "reviewItems": "항목 검토",
+        "boardApproval": "요청 승인",
+        "joinRequest": "참여 요청 검토",
+        "toolAccess": "도구 또는 시크릿 접근 승인",
+        "connectService": "서비스 연결",
+        "reviewTask": "업무 검토",
+        "failedRun": "실패한 실행 해결",
+        "budgetStop": "예산 중지 해결",
+        "blockedTask": "막힌 업무 풀기",
+        "recovery": "실행 복구",
+        "hireAgent": "에이전트 채용 승인",
+        "approveStrategy": "전략 승인",
+        "budgetOverride": "예산 초과 승인",
+        "agentError": "에이전트 오류 해결",
+        "budgetWarning": "예산 경고 검토"
+      },
+      "sections": {
+        "decisions": "결정",
+        "problems": "문제",
+        "updates": "업데이트"
+      },
+      "parts": {
+        "aTeammate": "팀원",
+        "from": "보낸 사람: {{name}}",
+        "whyMe": "왜 내게 왔나요? {{reason}}",
+        "someone": "누군가",
+        "noOwnerYet": "아직 담당자 없음",
+        "claim": "맡기",
+        "claiming": "맡는 중…",
+        "openToAssign": "열어서 배정",
+        "receiptSomeone": "누군가",
+        "viewRequestUpdate": "요청 업데이트 보기",
+        "yourRequest": "내 요청",
+        "viewRequest": "요청 보기"
+      },
+      "bodies": {
+        "assignedTo": "담당: {{name}}",
+        "reviewStalled": "검토 정체됨",
+        "stalledNote": "이 검토를 진행하는 검토자, 승인, 실행이 없습니다.",
+        "blocksTask": "{{task}} 업무를 막고 있습니다",
+        "blocksTaskAndMore": "{{task}} 외 {{count}}개 업무를 막고 있습니다",
+        "blocksOneTask": "업무 1개를 막고 있습니다",
+        "blocksTasks": "업무 {{count}}개를 막고 있습니다",
+        "blocked": "막힘",
+        "openBlockingTask": "막고 있는 업무 열기",
+        "recoveryKind": {
+          "missingDisposition": "다음 단계 미선택",
+          "deliberateWaitWithoutTarget": "대기 대상 없음",
+          "strandedAssignedIssue": "업무 방치됨",
+          "workspaceValidation": "작업공간 사용 불가",
+          "configurationValidation": "설정 누락",
+          "activeRunWatchdog": "실행 응답 없음",
+          "issueGraphLiveness": "업무에 다음 단계 필요"
+        },
+        "recovery": "복구",
+        "recoveryEscalated": "복구 상향 보고됨",
+        "recoveryPaused": "복구 일시 중지됨",
+        "recoveryNote": "업무의 복구 컨트롤에서 해결, 재배정 또는 취소하세요.",
+        "openRecovery": "복구 열기"
+      }
+    },
+    "envVars": {
+      "looksLikeSecretValue": "시크릿 값처럼 보입니다. 여기에는 변수 이름(예: GH_TOKEN)을 넣고 토큰은 값에 저장하세요"
+    },
+    "contextUsage": {
+      "compactionUnavailable": "지금은 컨텍스트 압축을 사용할 수 없습니다.",
+      "compactFailedTitle": "컨텍스트를 압축하지 못했습니다",
+      "tryAgain": "잠시 후 다시 시도하세요.",
+      "loadAction": "컨텍스트 창 불러오기"
+    },
+    "mcpApp": {
+      "widgetFrom": "{{app}} 위젯",
+      "openFullScreenLabel": "{{app}} {{name}} 전체 화면으로 열기",
+      "openFullScreen": "전체 화면으로 열기",
+      "notLoadedYet": "{{label}} (아직 불러오지 않음)",
+      "unsupportedBrowser": "이 브라우저에서는 이 앱의 위젯을 안전하게 표시할 수 없습니다. 도구 결과는 활동 기록에 그대로 있습니다.",
+      "wantsToSendLabel": "{{app}}에서 메시지를 보내려고 합니다",
+      "wantsToSend": "{{app}}에서 보내려는 메시지:",
+      "messageNotSent": "메시지를 보내지 못했습니다.",
+      "viewNotShown": "이 앱의 위젯을 표시할 수 없습니다.",
+      "appFallback": "앱",
+      "appFallbackLower": "앱",
+      "loadingView": "{{app}} 위젯 불러오는 중",
+      "showingFullScreen": "전체 화면으로 표시 중",
+      "backToChat": "채팅으로 돌아가기",
+      "exitFullScreen": "전체 화면 종료",
+      "viewGone": "이 {{app}} 위젯은 더 이상 사용할 수 없습니다.",
+      "viewFailed": "{{app}}에서 이 위젯을 표시하지 못했습니다. 도구 결과는 위 행에 그대로 있습니다."
+    },
+    "addExisting": {
+      "unavailable": {
+        "project": "더 이상 이 프로젝트에 접근할 수 없습니다. 삭제되었거나 비공개로 바뀌었을 수 있습니다.",
+        "task": "더 이상 이 업무에 접근할 수 없습니다. 삭제되었거나 비공개로 바뀌었을 수 있습니다.",
+        "routine": "더 이상 이 루틴에 접근할 수 없습니다. 삭제되었거나 비공개로 바뀌었을 수 있습니다.",
+        "skill": "더 이상 이 스킬에 접근할 수 없습니다. 삭제되었거나 비공개로 바뀌었을 수 있습니다."
+      },
+      "addButton": {
+        "project": "기존 프로젝트 추가",
+        "task": "기존 업무 추가",
+        "routine": "기존 루틴 추가",
+        "skill": "기존 스킬 추가"
+      },
+      "searchPlaceholder": {
+        "project": "프로젝트 검색…",
+        "task": "업무 검색…",
+        "routine": "루틴 검색…",
+        "skill": "스킬 검색…"
+      },
+      "searchLabel": {
+        "project": "프로젝트 검색",
+        "task": "업무 검색",
+        "routine": "루틴 검색",
+        "skill": "스킬 검색"
+      },
+      "loadAction": {
+        "project": "프로젝트 불러오기",
+        "task": "업무 불러오기",
+        "routine": "루틴 불러오기",
+        "skill": "스킬 불러오기"
+      },
+      "allLinked": {
+        "project": "일치하는 프로젝트가 모두 이미 여기에 있습니다.",
+        "task": "일치하는 업무가 모두 이미 여기에 있습니다.",
+        "routine": "일치하는 루틴이 모두 이미 여기에 있습니다.",
+        "skill": "일치하는 스킬이 모두 이미 여기에 있습니다."
+      },
+      "noneFound": {
+        "project": "프로젝트를 찾지 못했습니다.",
+        "task": "업무를 찾지 못했습니다.",
+        "routine": "루틴을 찾지 못했습니다.",
+        "skill": "스킬을 찾지 못했습니다."
+      }
+    },
+    "addResponsibility": {
+      "formIncomplete": "입력하지 않은 항목이 있습니다",
+      "title": "책임 추가",
+      "description": "내가 맡은 일과 성공 기준, 그리고 기준을 충족하는지 보여 주는 숫자입니다.",
+      "whatDoYouOwn": "무엇을 맡고 있나요?",
+      "titlePlaceholder": "예: 투자자 파이프라인",
+      "titleMissing": "맡은 일의 이름을 입력하세요",
+      "area": "영역",
+      "noArea": "영역 없음",
+      "newArea": "새 영역…",
+      "newAreaName": "새 영역 이름",
+      "newAreaMissing": "새 영역의 이름을 입력하세요",
+      "addFailed": "책임을 추가하지 못했습니다. {{detail}}",
+      "submit": "책임 추가"
+    },
+    "agentsWorking": {
+      "noAgentsYet": "아직 맡은 에이전트가 없습니다",
+      "agentsOnThis": "맡은 에이전트: {{names}}",
+      "noAgentWorking": "아직 이 일을 하는 에이전트가 없습니다. 아래에서 에이전트에게 업무, 루틴 또는 프로젝트를 맡기세요."
+    },
+    "areaDialogs": {
+      "addTitle": "영역 추가",
+      "addDescription": "무엇에 관심이 있나요? 영역은 투자 유치나 채용처럼 넓은 범위입니다. 담당자도 마감일도 없으며, 내가 맡은 책임이 그 아래에 놓입니다.",
+      "addFailed": "영역을 추가하지 못했습니다. {{detail}}",
+      "addSubmit": "영역 추가",
+      "renameTitle": "영역 이름 변경",
+      "renameDescription": "회사의 모든 사람에게 새 이름이 표시됩니다.",
+      "renameFailed": "영역 이름을 바꾸지 못했습니다. {{detail}}",
+      "saveName": "이름 저장",
+      "archiveTitle": "{{title}} 영역을 보관할까요?",
+      "archiveBody": "회사의 모든 사람에게 보관 처리되며, 이 영역에는 더 이상 새 항목을 넣을 수 없습니다.",
+      "ownedOne": "이 영역에 있는 내 책임은 다른 영역으로 옮길 때까지 그대로 남습니다.",
+      "ownedMany": "이 영역에 있는 내 책임 {{count}}개는 다른 영역으로 옮길 때까지 그대로 남습니다.",
+      "restoreLater": "나중에 복원할 수 있습니다.",
+      "archiveFailed": "영역을 보관하지 못했습니다. {{detail}}",
+      "archiveSubmit": "영역 보관"
+    },
+    "automationParts": {
+      "copyLabel": "{{label}} 복사",
+      "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+      "securedBearer": "호출할 때마다 시크릿을 bearer 토큰으로 보냅니다: Authorization: Bearer <secret>.",
+      "securedNone": "호출에 서명하지 않습니다. 주소 자체가 시크릿입니다.",
+      "securedSigned": "호출은 시크릿으로 서명됩니다.",
+      "giveAddress": "다른 시스템에 이 주소를 알려 주세요. 호출(POST) 한 번마다 실행이 하나 시작됩니다.",
+      "addressToCall": "호출할 주소",
+      "saveSecretNow": "지금 시크릿을 저장하세요. 이번 한 번만 표시됩니다. {{secured}}",
+      "secretShownOnce": "{{secured}} 시크릿은 설정할 때 한 번만 표시되었습니다.",
+      "newSecretBefore": " ",
+      "newSecretLink": "자동화 페이지",
+      "newSecretAfter": "에서 새 시크릿을 만들 수 있습니다."
+    },
+    "automationProposal": {
+      "noResponsibility": "책임 없음: 이 업무는 어떤 책임에도 속하지 않습니다.",
+      "listAnd": " 및 ",
+      "onSchedule": "일정에 따라: {{label}}",
+      "fromWebhook": "웹훅: 다른 시스템이 호출할 때",
+      "standingCheck": "상시 점검: {{label}}",
+      "calledBy": "호출하는 쪽: {{caller}}",
+      "looksFor": "찾는 것: {{what}}",
+      "whenFound": "찾았을 때: {{action}}",
+      "setUp": "자동화 설정됨:",
+      "settingUp": "자동화를 설정하는 중…",
+      "replaced": "새 제안으로 대체된 자동화 제안: ",
+      "notThis": "채택하지 않은 자동화: ",
+      "cardLabel": "{{title}}에 대한 자동화 제안",
+      "proposedBefore": "{{agent}}이(가) ",
+      "proposedAfter": "에 대한 자동화를 제안했습니다",
+      "eachTime": "매번 할 일",
+      "howItStarts": "시작 방식",
+      "whoRunsIt": "실행 담당",
+      "filedUnder": "소속 책임",
+      "webhookNote": "설정이 끝나면 그 시스템에 전달할 호출 주소와 시크릿을 받습니다.",
+      "whatShouldChange": "무엇을 바꿔야 하나요? (선택)",
+      "reasonPlaceholder": "예: 대신 월요일마다 실행하고, 유료 고객만 대상으로 해 주세요",
+      "setItUp": "설정하기"
+    },
+    "barModule": {
+      "yourAgent": "내 에이전트",
+      "proposes": "{{agent}}의 제안",
+      "keep": "유지",
+      "alwaysKept": "항상 유지",
+      "dropLabel": "“{{title}}” 제외",
+      "drop": "제외",
+      "useThisBar": "이 기준 사용",
+      "optionsFor": "“{{title}}” 옵션",
+      "showAs": "표시 방식",
+      "loadMeasures": "측정 항목 불러오기",
+      "showAsFailed": "표시 방식을 바꾸지 못했습니다. {{detail}}",
+      "removeTitle": "“{{title}}”을(를) 제거할까요?",
+      "readingsKept": "기록된 측정값은 유지됩니다.",
+      "removeFailed": "제거하지 못했습니다. {{detail}}",
+      "anAgent": "에이전트",
+      "yourAgentLower": "내 에이전트",
+      "moreForBar": "기준 옵션 더 보기",
+      "editByHand": "직접 편집",
+      "setByHand": "직접 설정",
+      "recordReading": "측정값 기록",
+      "changeWith": "{{agent}}와(과) 함께 바꾸기",
+      "noBar": "기준이 없습니다.",
+      "howWillYouKnow": "잘 진행되고 있는지 어떻게 알 수 있을까요?",
+      "noAgentFree": "함께 논의할 수 있는 에이전트가 없습니다.",
+      "setWith": "{{agent}}와(과) 함께 설정",
+      "setWithAnAgent": "에이전트와 함께 설정",
+      "heading": "기준",
+      "talkingWith": "{{agent}}와(과) 논의 중입니다.",
+      "openConversation": "대화 열기",
+      "startFailed": "대화를 시작하지 못했습니다. {{detail}}",
+      "loadConversation": "기준 대화 불러오기",
+      "visualization": {
+        "number": "숫자",
+        "percent": "백분율",
+        "yesNo": "예 / 아니요",
+        "trend": "추세",
+        "perWeek": "주별"
+      }
+    }
+  }
+}

@@ -6,10 +6,12 @@ import { AGGREGATOR_APP_CATALOG } from "@paperclipai/shared/aggregator-app-catal
 import { AGGREGATOR_NAMES, type AggregatorAppSnapshot, isAppAggregator } from "@paperclipai/shared/aggregator-apps";
 import { useAccountIdentity } from "@/api/companies-query";
 import { toolsApi } from "@/api/tools";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queryKeys";
 import { AppLogo } from "../AppLogo";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 const catalogBySlug = new Map(AGGREGATOR_APP_CATALOG.map(app => [app.slug, app]));
 
@@ -23,10 +25,10 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
     queryKey,
     queryFn: () => toolsApi.listAggregatorApps(connection.id),
     enabled: settled,
-    retry: false,
     refetchOnWindowFocus: "always",
     refetchInterval: query => query.state.data?.sync.status === "syncing" ? 1500 : 60_000,
   });
+  const queryView = useQueryView(query);
   const refresh = useMutation({
     mutationFn: (_viewingUserId: string | null) => toolsApi.syncAggregatorApps(connection.id, true),
     onSuccess: (result, viewingUserId) => queryClient.setQueryData(queryKeys.tools.aggregatorApps(connection.id, viewingUserId), result),
@@ -36,8 +38,10 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
   const providerName = isAppAggregator(provider) ? AGGREGATOR_NAMES[provider] : t("upgrade1029NewPages.aggregator.provider");
   const waitingForFirstRefresh = settled && data?.discovery.availability === "available" && firstRefreshFor.current !== identityKey;
   const syncing = waitingForFirstRefresh || refresh.isPending || data?.sync.status === "syncing";
-  const loadFailed = query.isError || failed;
-  const syncFailed = refresh.isError || data?.sync.status === "error";
+  const queryPending = query.isLoading || queryView.kind === "reconnecting";
+  // A transient refetch failure (`stale`) keeps the last loaded apps; only a real failure counts.
+  const loadFailed = queryView.kind === "error" || failed;
+  const syncFailed = Boolean(refresh.error) || data?.sync.status === "error";
   const unavailable = data && data.discovery.availability !== "available";
   const apps = useMemo(() => {
     const grouped = new Map<string, AggregatorAppSnapshot[]>();
@@ -57,19 +61,20 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="connected-aggregator-apps-heading" className="text-sm font-semibold">{t("upgrade1029NewPages.connectedApps.title")}</h2>
       <Button variant="outline" size="sm" aria-label={t("upgrade1029NewPages.connectedApps.refreshProvider", { name: providerName })}
-        disabled={!settled || query.isLoading || syncing || Boolean(unavailable)}
+        disabled={!settled || queryPending || syncing || Boolean(unavailable)}
         onClick={() => refresh.mutate(userId)}>
         <RefreshCw className={syncing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
         {syncing ? t("pipelinesExtra.page.refreshing") : t("upgrade1029NewPages.connectedApps.refreshProvider", { name: providerName })}
       </Button>
     </div>
-    {loadFailed || syncFailed ? <p role="alert" className="text-sm text-destructive">
+    {queryView.kind === "error" ? <QueryErrorState error={query.error} action={t("upgrade1126C16.actions.loadProviderApps", { name: providerName })} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
+    {failed || syncFailed ? <p role="alert" className="text-sm text-destructive">
       {t("upgrade1029NewPages.connectedApps.refreshFailed", { name: providerName })}{apps.length ? t("upgrade1029NewPages.connectedApps.lastKnownShown") : t("upgrade1029NewPages.connectedApps.tryRefreshingAgain")}
     </p> : null}
     {syncing ? <p role="status" className="text-sm text-muted-foreground">
       {t("upgrade1029NewPages.connectedApps.refreshingApps")}{data?.sync.total ? t("upgrade1029NewPages.connectedApps.progress", { checked: data.sync.checked, total: data.sync.total }) : ""}
     </p> : refresh.isSuccess && !syncFailed && !unavailable ? <p role="status" className="text-sm text-muted-foreground">{t("upgrade1029NewPages.connectedApps.refreshed")}</p> : null}
-    {(!settled && !failed) || query.isLoading ? <p role="status" className="text-sm text-muted-foreground">{t("upgrade1029NewPages.connectedApps.loading")}</p>
+    {(!settled && !failed) || queryPending ? <p role="status" className="text-sm text-muted-foreground">{t("upgrade1029NewPages.connectedApps.loading")}</p>
       : apps.length ? <ul aria-label={t("upgrade1029NewPages.connectedApps.listLabel", { name: providerName })} tabIndex={0}
         className="max-h-80 overflow-y-auto rounded-lg border border-border divide-y divide-border">
         {apps.map(snapshots => {
@@ -86,7 +91,7 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium" title={app.appName}>{app.appName}</p>
               {accounts.length > 1 ? <p className="text-xs text-muted-foreground">{t("upgrade1029NewPages.connectedApps.accountCount", { number: accounts.length })}</p>
-                : accounts[0]?.alias ? <p className="truncate text-xs text-muted-foreground">{accounts[0].alias}</p> : null}
+                : accounts[0]?.alias ? <p className={`truncate text-xs text-muted-foreground ${ANALYTICS_MASK_CLASS}`}>{accounts[0].alias}</p> : null}
             </div>
             <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
               {connected ? <Check className="size-4 text-(--status-task-done)" aria-hidden="true" /> : null}

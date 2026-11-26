@@ -1,0 +1,101 @@
+{
+  "upgrade1126C19": {
+    "common": {
+      "checkYourAccess": "check your access",
+      "organizationDefault": "Organization default",
+      "advancedToolsGateBody": "This area lets company editors wire up tools that aren't in the gallery. Ask a company editor if you need a new app connected, or head back to",
+      "profilesGateBodyBeforeLink": "Access profiles decide which tools your agents can use. Ask a company editor to set these up, or head back to"
+    },
+    "skillPackagePreview": {
+      "loadPreview": "load the preview"
+    },
+    "tools": {
+      "loadToolsAndAccess": "load Tools & Access"
+    },
+    "setMyUserSecret": {
+      "valueReplacedToast": "Your value was replaced",
+      "valueSavedToast": "Your value was saved",
+      "replaceYourValue": "Replace your value",
+      "replaceYourValueFor": "Replace your value for {{name}}",
+      "setYourValueFor": "Set your value for {{name}}",
+      "description": "Only you provide this value. Agents use it when they work for you.",
+      "externalReferenceLabel": "Where your value is stored",
+      "referencePlaceholder": "Reference or ARN",
+      "externalReferenceHelp": "Points to your own secret in your organization's vault. Paperclip saves the reference, not the value.",
+      "tokenPlaceholder": "Paste your token or key",
+      "encryptedHelp": "Encrypted when saved. After that it can be replaced, never viewed.",
+      "replaceValue": "Replace value"
+    },
+    "userSecretDefinitions": {
+      "loadDefinitions": "load definitions"
+    },
+    "proposalReview": {
+      "accessApproved": "Access approved",
+      "accessFallback": "access",
+      "approveAndSaveSecret": "Approve and save secret",
+      "approveAccess": "Approve access",
+      "approveAccessAndSaveSecret": "Approve access and save secret",
+      "approveSecretDescription": "The value is saved exactly as the agent recorded it. You can rename it or move it to another folder first.",
+      "approveAccessDescription": "Give the agent access to this secret. Access is granted with your permissions.",
+      "savedAs": "Saved as",
+      "storedIn": "Stored in",
+      "saveSameStepAccess": "and save it in the same step. Access can’t be approved without it.",
+      "useRequestsRejected": ". Requests to use this secret are rejected too."
+    },
+    "importSkillsFromProject": {
+      "loadProjects": "load projects",
+      "loadFolder": "load the folder",
+      "noProjects": "This organization has no projects yet.",
+      "importedAsReferencesOne": "{{count}} skill imported as references from {{project}}.",
+      "importedAsReferencesOther": "{{count}} skills imported as references from {{project}}.",
+      "theProject": "the project",
+      "projectFallback": "project",
+      "scanGrantBody": "Your account doesn't have permission to add skills to this organization. Ask an owner to grant the skills permission, then try again.",
+      "noProjectsMatch": "No projects match \"{{filter}}\"."
+    },
+    "auditTab": {
+      "typeLabel": "Type",
+      "filtersAriaLabel": "Tool audit filters",
+      "loadActivity": "load activity",
+      "allTime": "All time",
+      "lifecycleRecorded": "This connection change was recorded in the app's activity history."
+    },
+    "gatewaysTab": {
+      "loadGateways": "load gateways"
+    },
+    "pasteConfig": {
+      "signInWindowClosed": "The sign-in window closed. Try again to finish connecting.",
+      "signInCancelled": "Sign-in was cancelled. Try again when you’re ready.",
+      "signInFailed": "Sign-in failed. Try again to finish connecting.",
+      "manualClientRequired": "This server requires OAuth client details from its provider settings. Continue in setup to add them.",
+      "checkConfig": "check the config",
+      "checkApp": "check the app",
+      "finishSetup": "finish setup",
+      "intro": "Paste the MCP config snippet from the tool's README and we'll turn it into a friendly setup."
+    },
+    "profilesTab": {
+      "checkAgentAccess": "check this agent's access",
+      "loadProfiles": "load profiles",
+      "noProfilesDescription": "Create a profile to group tool selectors, then bind it to the organization or a specific agent."
+    },
+    "connectionDialogs": {
+      "catalogTitlePrefix": "Tool catalog —",
+      "loadToolCatalog": "load the tool catalog",
+      "probeConnection": "probe the connection",
+      "applicationPlaceholder": "e.g. GitHub Triage",
+      "connectionPlaceholder": "e.g. Production GitHub"
+    },
+    "profileDetail": {
+      "loadProfile": "load the profile",
+      "loadNewTools": "load new tools",
+      "chooseWhichOnes": "Choose which ones this profile should allow.",
+      "stayBlockedTitle": "Stay blocked until reviewed",
+      "stayBlockedBody": "New tools do not become available automatically.",
+      "allowedAutomaticallyTitle": "Allowed automatically",
+      "allowedAutomaticallyBody": "New tools from selected apps become available right away.",
+      "removeOrgDefaultDescription": "Removing the organization default changes access for every agent that relies on it.",
+      "removeFromLabel": "Remove this profile from {{label}}.",
+      "organization": "Organization"
+    }
+  }
+}

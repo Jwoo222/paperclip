@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { useDialogActions, useDialogState } from "../context/DialogContext";
 import { DeferredOverlay } from "./DeferredOverlay";
+import { GitHubStarPrompt } from "./GitHubStarPrompt";
 import { NewIssueDialog } from "./NewIssueDialog";
 import { t } from "@/i18n";
 
@@ -16,5 +17,6 @@ export function BoardDialogs() {
     <DeferredOverlay requested={newProjectOpen} title={t("targetedUi.sidebar.newProject")} onClose={closeNewProject}><NewProjectDialog /></DeferredOverlay>
     <DeferredOverlay requested={newGoalOpen} title={t("overview.goals.newGoal")} onClose={closeNewGoal}><NewGoalDialog /></DeferredOverlay>
     <DeferredOverlay requested={newAgentOpen} title={t("agents.newAgent")} onClose={closeNewAgent}><NewAgentDialog /></DeferredOverlay>
+    <GitHubStarPrompt />
   </>;
 }

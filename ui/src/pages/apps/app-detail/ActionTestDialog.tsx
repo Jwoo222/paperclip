@@ -23,9 +23,11 @@ import type {
 } from "@paperclipai/shared";
 import { checkOAuthEndpointUrl } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
 import { queryKeys } from "@/lib/queryKeys";
 import { useCompany } from "@/context/CompanyContext";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -44,6 +46,9 @@ import {
 } from "@/components/JsonSchemaForm";
 import { cn, relativeTime } from "@/lib/utils";
 import { appTabHref } from "../app-tabs";
+import { actionLabel } from "./action-permissions";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { safeExternalHttpUrl } from "@/lib/safe-url";
 
 // ---------------------------------------------------------------------------
 // Small format helpers
@@ -94,6 +99,7 @@ export function ActionTestDialog({
     queryFn: () => toolsApi.listTestAgents(connectionId),
     enabled: open && !!connectionId,
   });
+  const testAgentsView = useQueryView(testAgentsQuery);
   const agents = useMemo(
     () => [...(testAgentsQuery.data?.agents ?? [])].sort(
       (a, b) => a.orgDepth - b.orgDepth || a.name.localeCompare(b.name),
@@ -113,6 +119,7 @@ export function ActionTestDialog({
     gcTime: TEST_ACCESS_GC_TIME_MS,
     refetchOnWindowFocus: false,
   });
+  const accessView = useQueryView(accessQuery);
   const selectedAgent = useMemo<TestAgentWithAccess | null>(() => (
     selectedAgentBase && accessQuery.data
       ? { ...selectedAgentBase, effectiveAccess: accessQuery.data.access }
@@ -124,11 +131,11 @@ export function ActionTestDialog({
     ));
     return tool?.decision ?? "off";
   }, [entry.toolName, selectedAgent]);
-  const title = entry.title ?? entry.toolName;
+  const title = actionLabel(entry);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl">
+      <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
         <DialogHeader>
           <DialogTitle>Test {title}</DialogTitle>
           <DialogDescription>
@@ -136,22 +143,28 @@ export function ActionTestDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {testAgentsQuery.isLoading ? (
+        {testAgentsQuery.isLoading || testAgentsView.kind === "reconnecting" ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground" role="status">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading agents…
           </div>
-        ) : testAgentsQuery.isError ? (
-          <TestLoadError
-            message="We couldn't load the agents available for testing."
-            onRetry={() => { void testAgentsQuery.refetch(); }}
+        ) : testAgentsView.kind === "error" ? (
+          <QueryErrorState
+            className="my-6"
+            error={testAgentsQuery.error}
+            action={t("upgrade1126C16.actions.loadTestAgents")}
+            onRetry={testAgentsView.retry}
+            retrying={testAgentsView.isFetching}
           />
         ) : agents.length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">No agents are available to test as.</p>
-        ) : accessQuery.isError && !accessQuery.data ? (
-          <TestLoadError
-            message={`We couldn't load ${selectedAgentBase?.name ?? "this agent"}'s permissions.`}
-            onRetry={() => { void accessQuery.refetch(); }}
+        ) : accessView.kind === "error" ? (
+          <QueryErrorState
+            className="my-6"
+            error={accessQuery.error}
+            action={t("upgrade1126C16.actions.loadAgentPermissions", { name: selectedAgentBase?.name ?? t("taskDetailExtra.denialThisAgent") })}
+            onRetry={accessView.retry}
+            retrying={accessView.isFetching}
           />
         ) : !selectedAgent ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground" role="status">
@@ -219,17 +232,6 @@ function DecisionBadge({ decision }: { decision: ToolConnectionTestDecision }) {
   );
 }
 
-function TestLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="py-8 text-center">
-      <p className="text-sm font-medium text-foreground">{message}</p>
-      <Button className="mt-3" size="sm" variant="outline" onClick={onRetry}>
-        Try again
-      </Button>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Agent picker
 // ---------------------------------------------------------------------------
@@ -266,7 +268,7 @@ function AgentPicker({
           <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 p-0" disablePortal>
+      <PopoverContent align="start" className={cn("w-80 p-0", ANALYTICS_MASK_CLASS)} disablePortal>
         <div className="border-b border-border p-2">
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -569,9 +571,9 @@ function ActionTester({
         <RunningCard entry={entry} appName={appName} agentName={agent.name} elapsedMs={elapsedMs} onCancel={onCancelRunning} />
       )}
 
-      {run.isError && !running && (
+      {run.error && !running && (
         <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-          {t("appDetail.test.couldntReach", { agent: agent.name })} {run.error instanceof Error ? run.error.message : t("appDetail.errors.tryAgain")}
+          {t("appDetail.test.couldntReach", { agent: agent.name })} {describeError(run.error).body}
         </div>
       )}
 
@@ -642,9 +644,10 @@ function ResultPanel({
     return <AskFirstResult outcome={outcome} entry={entry} appName={appName} connectionId={connectionId} agent={agent} />;
   }
   if (result.decision === "off") {
+    const offMessage = result.error?.message ?? t("appDetail.test.actionOff"); // query-error-ok: the tool call's own result error, not a query or mutation error
     return (
       <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-        {result.error?.message ?? t("appDetail.test.actionOff")}
+        {offMessage}
       </div>
     );
   }
@@ -662,11 +665,12 @@ function ProviderPendingResult({ pending, appName, connectionId, agent }: { pend
   const [resumed, setResumed] = useState<{ outcome: RunOutcome; entry: ToolCatalogEntry; action: "accept" | "decline" | "cancel" } | null>(null);
   const resumeError = resumed && (resumed.outcome.result.error ?? mcpToolError(resumed.outcome.result.result));
   const stoppedByUser = resumed && resumeError?.reasonCode === "tool_error" &&
-    ((resumed.action === "decline" && /request was declined by the user/i.test(resumeError.message)) ||
-      (resumed.action === "cancel" && /request was cancelled by the user/i.test(resumeError.message)));
+    ((resumed.action === "decline" && /request was declined by the user/i.test(resumeError.message)) || // query-error-ok: classifies the tool result, nothing is rendered here
+      (resumed.action === "cancel" && /request was cancelled by the user/i.test(resumeError.message))); // query-error-ok: classifies the tool result, nothing is rendered here
+  const resumeMessage = stoppedByUser ? resumeError.message : null; // query-error-ok: the tool call's own result error, not a query or mutation error
   if (stoppedByUser) return <div role="status" className="space-y-2 rounded-md border border-border bg-muted/40 p-4 text-sm">
     <p className="font-medium">{resumed.action === "decline" ? "Request declined" : "Request cancelled"}</p>
-    <p>{resumeError.message}</p>
+    <p>{resumeMessage}</p>
     <p className="text-muted-foreground">The original call was not repeated.</p>
     {pending.executionId && <p>Execution: <code className="break-all">{pending.executionId}</code></p>}
   </div>;
@@ -697,6 +701,7 @@ function ProviderResumeControls({ pending, connectionId, agent, onResult }: {
   onResult: (result: { outcome: RunOutcome; entry: ToolCatalogEntry; action: "accept" | "decline" | "cancel" }) => void;
 }) {
   const catalog = useQuery({ queryKey: queryKeys.tools.catalog(connectionId), queryFn: () => toolsApi.listCatalog(connectionId) });
+  const catalogView = useQueryView(catalog);
   const entry = catalog.data?.catalog.find((item) => item.toolName === pending.resumeTool && item.status === "active");
   const schema = (pending.requestedSchema ?? { type: "object", properties: {} }) as JsonSchemaNode;
   const [content, setContent] = useState<Record<string, unknown>>(() => getDefaultValues(schema));
@@ -727,8 +732,8 @@ function ProviderResumeControls({ pending, connectionId, agent, onResult }: {
     </div>
     {expired && <p>This provider approval expired. Check the provider before starting a new action.</p>}
     {permission === "off" && <p>Allow the resume action in Permissions before continuing.</p>}
-    {catalog.isError && <p role="alert">Could not load the resume action. Close this test and try again.</p>}
-    {resume.isError && <p role="alert">{resume.error instanceof Error ? resume.error.message : "Could not resume. Check the provider before trying again."}</p>}
+    {catalogView.kind === "error" && <QueryErrorState size="inline" error={catalog.error} action={t("upgrade1126C16.actions.loadResumeAction")} onRetry={catalogView.retry} retrying={catalogView.isFetching} />}
+    {resume.error && <p role="alert">{describeError(resume.error).body}</p>}
   </div>;
 }
 
@@ -861,7 +866,7 @@ function AllowedResult({
   const value = outcome.result.result;
   const preview = resultPreview(value);
   return (
-    <div className="rounded-md border border-emerald-500/40 bg-emerald-500/5 p-4">
+    <div className={cn("rounded-md border border-emerald-500/40 bg-emerald-500/5 p-4", ANALYTICS_MASK_CLASS)}>
       <div className="flex items-center gap-2">
         <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
         <span className="text-sm font-medium text-foreground">{successHeadline(preview.summary, entry, appName)}</span>
@@ -947,7 +952,7 @@ function PrettyPreview({ value }: { value: unknown }) {
     );
   }
   if (typeof value === "string") {
-    return <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background p-3 text-xs text-foreground">{value}</pre>;
+    return <pre className={cn("max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background p-3 text-xs text-foreground", ANALYTICS_MASK_CLASS)}>{value}</pre>;
   }
   if (value && typeof value === "object" && !Array.isArray(value)) {
     return (
@@ -962,7 +967,7 @@ function PrettyPreview({ value }: { value: unknown }) {
     );
   }
   return (
-    <pre className="max-h-64 overflow-auto rounded-md border border-border bg-background p-3 text-xs text-foreground">
+    <pre className={cn("max-h-64 overflow-auto rounded-md border border-border bg-background p-3 text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
       {safeStringify(collapseDeep(value, 2))}
     </pre>
   );
@@ -971,7 +976,7 @@ function PrettyPreview({ value }: { value: unknown }) {
 function PreviewRowCard({ row, index }: { row: Record<string, unknown>; index: number }) {
   const titleKey = ["title", "name", "label"].find((key) => typeof row[key] === "string" && row[key] !== "");
   const summaryKey = ["highlight", "description", "summary"].find((key) => typeof row[key] === "string" && row[key] !== "");
-  const url = typeof row.url === "string" && /^https?:\/\//i.test(row.url) ? row.url : null;
+  const url = safeExternalHttpUrl(row.url);
   const details = Object.entries(row)
     .filter(([key]) => key !== titleKey && key !== summaryKey && (key !== "url" || !url))
     .sort(([left], [right]) => {
@@ -1035,7 +1040,7 @@ function RawResponseDisclosure({ value, initiallyOpen = false }: { value: unknow
         {showRaw ? t("appDetail.test.hideRaw") : t("appDetail.test.showRaw")}
       </button>
       {showRaw && (
-        <pre className="mt-2 max-h-64 overflow-auto rounded-md border border-border bg-background p-3 text-xs text-foreground">
+        <pre className={cn("mt-2 max-h-64 overflow-auto rounded-md border border-border bg-background p-3 text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
           {safeStringify(value)}
         </pre>
       )}
@@ -1056,10 +1061,11 @@ function ErrorResult({
   connectionId: string;
   error: { message: string; reasonCode: string | null };
 }) {
-  const hints = errorHints(error.message, error.reasonCode);
+  const toolErrorMessage = error.message; // query-error-ok: the tool call's own result error, not a query or mutation error
+  const hints = errorHints(toolErrorMessage, error.reasonCode);
   const needsReconnect = isReconnectError(error.reasonCode);
   return (
-    <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
+    <div className={cn("rounded-md border border-amber-500/40 bg-amber-500/5 p-4", ANALYTICS_MASK_CLASS)}>
       <div className="flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <span className="text-sm font-medium text-foreground">{t("appDetail.test.didntWork")}</span>
@@ -1070,7 +1076,7 @@ function ErrorResult({
       </p>
       <div className="mt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("appDetail.test.whatAppSaid", { app: appName })}</p>
-        <p className="mt-1 break-words text-sm text-foreground">{error.message}</p>
+        <p className="mt-1 break-words text-sm text-foreground">{toolErrorMessage}</p>
         {error.reasonCode && <p className="mt-0.5 text-xs text-muted-foreground">{t("appsResidualRound3.code")} {error.reasonCode}</p>}
       </div>
       <div className="mt-3">
@@ -1083,7 +1089,7 @@ function ErrorResult({
       </div>
       {outcome.result.result !== undefined && <RawResponseDisclosure value={outcome.result.result} initiallyOpen />}
       <p className="mt-3 text-xs text-muted-foreground">
-        {needsReconnect ? "After reconnecting, run this action again." : t("appDetail.test.adjustAndRetry")}
+        {needsReconnect ? t("upgrade1126C16.actionTest.afterReconnecting") : t("appDetail.test.adjustAndRetry")}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
         Also visible in the{" "}
@@ -1210,7 +1216,7 @@ function AskFirstResult({
       <dl className="mt-3 space-y-1.5 text-sm">
         <div className="flex gap-3">
           <dt className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("appDetail.test.action")}</dt>
-          <dd className="text-foreground">{entry.title ?? entry.toolName}</dd>
+          <dd className="text-foreground">{actionLabel(entry)}</dd>
         </div>
         {where && (
           <div className="flex gap-3">
@@ -1267,7 +1273,7 @@ function OffExplanation({
   allAgents: ToolConnectionTestAgent[];
   onSelectAgent: (agentId: string) => void;
 }) {
-  const title = entry.title ?? entry.toolName;
+  const title = actionLabel(entry);
   const permHref = `${appTabHref(connectionId, "permissions")}?focus=${encodeURIComponent(entry.id)}`;
 
   // Other agents are intentionally not summarized up front. Selecting one

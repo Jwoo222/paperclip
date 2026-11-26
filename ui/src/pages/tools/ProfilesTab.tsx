@@ -1,3 +1,4 @@
+import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useMemo, useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Layers, Plus, Pencil, Trash2, Link2, ShieldCheck } from "lucide-react";
@@ -14,7 +15,6 @@ import type {
   ToolRiskLevel,
 } from "@paperclipai/shared";
 import { agentsApi } from "@/api/agents";
-import { projectsApi } from "@/api/projects";
 import { routinesApi } from "@/api/routines";
 import {
   toolsApi,
@@ -23,7 +23,6 @@ import {
   type ToolProfileEntryInput,
   type UpdateToolProfileInput,
 } from "@/api/tools";
-import { ApiError } from "@/api/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
 import { t as translate, useTranslation } from "@/i18n";
@@ -52,14 +51,15 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/context/ToastContext";
 import { EmptyState } from "@/components/EmptyState";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import {
   CapabilityBadges,
-  ErrorState,
   LoadingState,
   RelativeTime,
   RiskBadge,
   ToolsPageHeader,
 } from "./shared";
+import { describeError } from "@/api/errors";
 
 const SELECTOR_TYPES: Array<{ value: ToolProfileEntrySelectorType; label: string }> = [
   { value: "tool_name", label: translate("toolsProfiles.profiles.selectorToolName") },
@@ -315,8 +315,7 @@ function useLookupData(companyId: string) {
     queryFn: () => agentsApi.list(companyId),
   });
   const projects = useQuery({
-    queryKey: queryKeys.projects.list(companyId, { includeArchived: true }),
-    queryFn: () => projectsApi.list(companyId, { includeArchived: true }),
+    ...companyProjectsQuery(companyId, { includeArchived: true }),
   });
   const routines = useQuery({
     queryKey: queryKeys.routines.list(companyId),
@@ -483,6 +482,7 @@ export function EffectiveAgentPanel({ companyId, agentOptions }: { companyId: st
     queryFn: () => toolsApi.getEffectiveProfilesForAgent(companyId, agentId),
     enabled: Boolean(agentId),
   });
+  const effectiveView = useQueryView(effective);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -494,10 +494,15 @@ export function EffectiveAgentPanel({ companyId, agentOptions }: { companyId: st
         <div className="rounded-lg border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
           {t("toolsProfilesResidual.pickAgent")}
         </div>
-      ) : effective.isLoading ? (
+      ) : effective.isLoading || effectiveView.kind === "reconnecting" ? (
         <LoadingState label={t("toolsAdvanced.profiles.checkingAccess")} />
-      ) : effective.error ? (
-        <ErrorState error={effective.error} onRetry={() => effective.refetch()} />
+      ) : effectiveView.kind === "error" ? (
+        <QueryErrorState
+          error={effective.error}
+          action={t("upgrade1126C19.profilesTab.checkAgentAccess")}
+          onRetry={effectiveView.retry}
+          retrying={effectiveView.isFetching}
+        />
       ) : (
         <div className="min-h-0 space-y-5 overflow-y-auto pr-1">
           <div className="space-y-2">
@@ -534,7 +539,7 @@ export function EffectiveAgentPanel({ companyId, agentOptions }: { companyId: st
                   <div key={profile.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                     <span className="min-w-0 truncate text-sm font-medium text-foreground">{profile.name}</span>
                     {profile.summary.isCompanyDefault ? (
-                      <Badge variant="secondary">Organization default</Badge>
+                      <Badge variant="secondary">{t("upgrade1126C19.common.organizationDefault")}</Badge>
                     ) : null}
                   </div>
                 ))}
@@ -679,6 +684,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     queryKey: queryKeys.tools.profiles(companyId),
     queryFn: () => toolsApi.listProfiles(companyId),
   });
+  const profilesView = useQueryView(profiles);
 
   const connectionList = lookups.connections.data?.connections ?? [];
   // Company-wide catalog, assembled per connection (there is no aggregate
@@ -739,7 +745,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.createProfileFailed"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -755,7 +761,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.updateProfileFailedToast"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -771,7 +777,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.addEntryFailed"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -784,7 +790,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.removeEntryFailed"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -801,7 +807,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.bindProfileFailed"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -818,13 +824,22 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
     },
     onError: (error) => pushToast({
       title: t("toolsAdvanced.residual.removeBindingFailed"),
-      body: error instanceof ApiError ? error.message : String(error),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
 
-  if (profiles.isLoading) return <LoadingState />;
-  if (profiles.error) return <ErrorState error={profiles.error} onRetry={() => profiles.refetch()} />;
+  if (profiles.isLoading || profilesView.kind === "reconnecting") return <LoadingState />;
+  if (profilesView.kind === "error") {
+    return (
+      <QueryErrorState
+        error={profiles.error}
+        action={t("upgrade1126C19.profilesTab.loadProfiles")}
+        onRetry={profilesView.retry}
+        retrying={profilesView.isFetching}
+      />
+    );
+  }
 
   const list = profiles.data?.profiles ?? [];
   const selected = list.find((p) => p.id === selectedId) ?? list[0] ?? null;
@@ -933,9 +948,9 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
       {list.length === 0 ? (
         <EmptyState
           icon={Layers}
-          message="No access profiles yet"
-          description="Create a profile to group tool selectors, then bind it to the organization or a specific agent."
-          action="New profile"
+          message={t("toolsProfiles.profiles.noProfiles")}
+          description={t("upgrade1126C19.profilesTab.noProfilesDescription")}
+          action={t("toolsProfiles.profiles.newProfile")}
           onAction={() => setCreateOpen(true)}
         />
       ) : (

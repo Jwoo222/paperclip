@@ -1,0 +1,44 @@
+{
+  "upgrade1126C17": {
+    "chatIdentityConfirm": {
+      "loadYourAccount": "계정 불러오기",
+      "loadTheIdentityLink": "ID 링크 불러오기"
+    },
+    "slackToolSettings": {
+      "loadSlackSearchAccess": "Slack 검색 권한 불러오기"
+    },
+    "emailSetup": {
+      "loadEmailSetupProgress": "이메일 설정 진행 상황 불러오기",
+      "setupNotFound": "이 이메일 설정을 찾을 수 없습니다. 연결 앱으로 돌아가 새 연결을 시작하세요.",
+      "loadEmailSetup": "이메일 설정 불러오기",
+      "loadWorkBoundaryOptions": "업무 경계 옵션 불러오기",
+      "loadTheInboxes": "받은편지함 불러오기",
+      "loadTheEmailInbox": "이메일 받은편지함 불러오기"
+    },
+    "githubBotManagement": {
+      "loadRepositories": "저장소 불러오기",
+      "loadTheBotConfiguration": "봇 설정 불러오기",
+      "loadTheReview": "리뷰 불러오기",
+      "loadReviews": "리뷰 목록 불러오기"
+    },
+    "githubChatSetup": {
+      "checkGitHubSetup": "GitHub 설정 확인"
+    },
+    "githubBotConfiguration": {
+      "sponsorSelectionLimit": "회사 소유자, 회사 관리자, 인스턴스 관리자만 다른 사람을 후원자나 책임 구성원으로 선택할 수 있습니다.",
+      "loadMembersLinkedAccountsAndAccess": "구성원, 연결된 계정, 내 접근 권한 불러오기"
+    },
+    "chatEndpointDetail": {
+      "loadTheConnection": "연결 불러오기",
+      "loadConnectionAccess": "연결 접근 권한 불러오기",
+      "loadTheChannels": "채널 불러오기",
+      "loadTheDestinations": "대상 불러오기",
+      "requireAtMentionInChannels": "채널에서 @언급 필수",
+      "requireAtMentionInChannelsDetail": "채널에서는 이 봇과 대화를 시작하려면 @언급이 필요합니다. 기존 스레드의 답글과 직접 메시지에는 @언급이 필요 없습니다. 직접 메시지는 위에서 허용해야 합니다.",
+      "loadPeople": "사람 목록 불러오기",
+      "loadingConversations": "대화 불러오는 중…",
+      "loadTheConversations": "대화 불러오기",
+      "loadTheConnectionActivity": "연결 활동 불러오기"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -208,10 +208,16 @@ export function ScheduleEditor({
   value,
   onChange,
   onValidityChange,
+  inline = false,
+  trailing,
 }: {
   value: string;
   onChange: (cron: string) => void;
   onValidityChange?: (valid: boolean) => void;
+  /** Lay the frequency and its time controls out on one wrapping line. */
+  inline?: boolean;
+  /** Extra control placed after the time controls, such as a time zone picker. */
+  trailing?: ReactNode;
 }) {
   const parsed = useMemo(() => parseCronToPreset(value), [value]);
   const [preset, setPreset] = useState<SchedulePreset>(parsed.preset);
@@ -258,9 +264,9 @@ export function ScheduleEditor({
   };
 
   return (
-    <div className="space-y-3">
+    <div className={inline ? "flex flex-wrap items-center gap-2" : "space-y-3"}>
       <Select value={preset} onValueChange={(v) => handlePresetChange(v as SchedulePreset)}>
-        <SelectTrigger className="w-full" aria-label={t("routinesExtra.schedule.frequency", { defaultValue: "Schedule frequency" })}>
+        <SelectTrigger className={inline ? "w-36" : "w-full"} aria-label={t("routinesExtra.schedule.frequency", { defaultValue: "Schedule frequency" })}>
           <SelectValue placeholder={t("routinesExtra.schedule.chooseFrequency", { defaultValue: "Choose frequency..." })} />
         </SelectTrigger>
         <SelectContent>
@@ -273,7 +279,7 @@ export function ScheduleEditor({
       </Select>
 
       {preset === "custom" ? (
-        <div className="space-y-1.5">
+        <div className={inline ? "min-w-48 flex-1 space-y-1.5" : "space-y-1.5"}>
           <Input
             value={customCron}
             onChange={(e) => {
@@ -308,7 +314,7 @@ export function ScheduleEditor({
           </p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={inline ? "contents" : "flex flex-wrap items-center gap-2"}>
           {preset !== "every_minute" && preset !== "every_hour" && (
             <>
               <span className="text-sm text-muted-foreground">{t("routinesExtra.schedule.at", { defaultValue: "at" })}</span>
@@ -425,6 +431,7 @@ export function ScheduleEditor({
           )}
         </div>
       )}
+      {trailing}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { ENVIRONMENT_LEASE_POLICIES, WORKSPACE_SOURCE_VERIFICATION_REASONS } fro
 import { issuesApi } from "../api/issues";
 import { Button } from "./ui/button";
 import { formatDateTime } from "../lib/utils";
+import { WorkspaceExportRecovery } from "./WorkspaceExportRecovery";
 
 function recordedFailure(evidence: Record<string, unknown>): string {
   const recovery = evidence.systemRecovery;
@@ -20,7 +21,7 @@ function recordedFailure(evidence: Record<string, unknown>): string {
   return [failure.code, detail.reason, ...(allowedPolicy ? [t("upgrade1029NewComponents.runWorkspaceSourceInspection.leasePolicy", { policy })] : [])].join(" · ");
 }
 
-export function RunWorkspaceSourceInspection({ issueId, runId }: { issueId: string; runId: string }) {
+export function RunWorkspaceSourceInspection({ issueId, runId, companyId }: { issueId: string; runId: string; companyId: string }) {
   const listing = useMutation({ mutationFn: () => issuesApi.recoveryActions(issueId, { runId }) });
   const inspection = useMutation({ mutationFn: (actionId: string) => issuesApi.recoveryActions(issueId, { runId, actionId }) });
   const pending = listing.isPending || inspection.isPending;
@@ -42,6 +43,8 @@ export function RunWorkspaceSourceInspection({ issueId, runId }: { issueId: stri
           <Button variant="ghost" size="sm" disabled={pending} onClick={() => inspection.mutate(action.id)}>
             {t("upgrade1029NewComponents.runWorkspaceSourceInspection.inspectCurrent")}
           </Button>
+          {action.evidence.runId === runId ? <WorkspaceExportRecovery action={action}
+            issueId={issueId} companyId={companyId} showStatus={false} /> : null}
         </div>
       ))}
       {current ? <div className="space-y-2 text-xs" role="status">
@@ -49,7 +52,7 @@ export function RunWorkspaceSourceInspection({ issueId, runId }: { issueId: stri
         <p className="font-mono text-muted-foreground">{t("upgrade1029NewComponents.runWorkspaceSourceInspection.actionId", { id: current.actionId })}</p>
         <p className="text-muted-foreground">{t("upgrade1029NewComponents.runWorkspaceSourceInspection.readOnlyNote")}</p>
         {current.status === "verified" ? <p>{t("upgrade1029NewComponents.runWorkspaceSourceInspection.verified")}</p>
-          : current.status === "not_inspected" ? <p>{t("upgrade1029NewComponents.runWorkspaceSourceInspection.notInspected")}</p>
+          : current.status === "not_inspected" ? <p>{t("upgrade1126C05.runWorkspaceSourceInspection.notInspected")}</p>
           : <p>{t("newUi.k3e75b48427ec")} <code className="font-mono">{current.sourceVerification?.reason ?? current.failureCode}</code>
             {current.sourceVerification?.observedLeasePolicy ? <> · {t("upgrade1029NewComponents.runWorkspaceSourceInspection.leasePolicyLabel")} <code className="font-mono">{current.sourceVerification.observedLeasePolicy}</code></> : null}</p>}
         <p className="font-mono text-muted-foreground">{t("upgrade1029NewComponents.runWorkspaceSourceInspection.observedAt", { time: formatDateTime(current.observedAt) })}</p>

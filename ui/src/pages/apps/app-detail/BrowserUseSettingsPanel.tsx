@@ -5,6 +5,8 @@ import type {
   ToolConnection,
 } from "@paperclipai/shared";
 import { browserUseApi } from "@/api/browser-use";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,8 +27,9 @@ function CredentialSettings({
   const profiles = useQuery({
     queryKey: ["browser-use-cloud-profiles", grantId],
     queryFn: () => browserUseApi.profiles(companyId, grantId),
-    retry: false,
   });
+  const savedView = useQueryView(saved);
+  const profilesView = useQueryView(profiles);
   const [allowed, setAllowed] = useState<string[]>([]);
   const [limit, setLimit] = useState("");
   useEffect(() => {
@@ -49,7 +52,7 @@ function CredentialSettings({
     <div className="space-y-3">
       <div className="space-y-2">
         <Label htmlFor={`${id}-limit`}>
-          Maximum cost per browser run (USD)
+          {t("upgrade1126A14.browserUse.maxCost")}
         </Label>
         <Input
           id={`${id}-limit`}
@@ -57,19 +60,17 @@ function CredentialSettings({
           min="0"
           step="0.01"
           value={limit}
-          placeholder="Use the remaining Paperclip budget"
+          placeholder={t("upgrade1126A14.browserUse.maxCostPlaceholder")}
           onChange={(e) => setLimit(e.target.value)}
         />
         <p className="text-sm text-muted-foreground">
-          The agent can choose a lower limit. Paperclip also applies any
-          remaining hard budget limit.
+          {t("upgrade1126A14.browserUse.maxCostHelp")}
         </p>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Allowed saved profiles</legend>
+        <legend className="text-sm font-medium">{t("upgrade1126A14.browserUse.allowedProfiles")}</legend>
         <p className="text-sm text-muted-foreground">
-          Fresh browsers are the default. Selected profiles let agents use their
-          saved website logins. Manage profiles in{" "}
+          {t("upgrade1126A14.browserUse.profilesHelpBefore")}{" "}
           <a
             href="https://cloud.browser-use.com"
             target="_blank"
@@ -78,7 +79,7 @@ function CredentialSettings({
           >
             Browser Use Cloud
           </a>
-          .
+          {t("upgrade1126A14.browserUse.profilesHelpAfter")}
         </p>
         {profiles.data?.map((p) => (
           <Label key={p.id} className="flex items-center gap-2">
@@ -96,33 +97,37 @@ function CredentialSettings({
           </Label>
         ))}
         {profiles.data?.length === 0 && (
-          <p className="text-sm text-muted-foreground">No saved profiles.</p>
+          <p className="text-sm text-muted-foreground">{t("upgrade1126A14.browserUse.noProfiles")}</p>
         )}
-        {profiles.isLoading && (
-          <p className="text-sm text-muted-foreground">Loading profiles…</p>
+        {(profiles.isLoading || profilesView.kind === "reconnecting") && (
+          <p className="text-sm text-muted-foreground">{t("toolsAdvanced.residual.loadingProfiles")}</p>
         )}
-        {profiles.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            Could not load profiles.{" "}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void profiles.refetch()}
-            >
-              Retry
-            </Button>
-          </p>
+        {profilesView.kind === "error" && (
+          <QueryErrorState
+            size="inline"
+            error={profiles.error}
+            action={t("upgrade1126A14.browserUse.loadProfilesAction")}
+            onRetry={profilesView.retry}
+            retrying={profilesView.isFetching}
+          />
         )}
       </fieldset>
-      {saved.isError || save.isError ? (
+      {savedView.kind === "error" ? (
+        <QueryErrorState
+          error={saved.error}
+          action={t("upgrade1126A14.browserUse.loadSettingsAction")}
+          onRetry={savedView.retry}
+          retrying={savedView.isFetching}
+        />
+      ) : null}
+      {save.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Could not save or load browser settings. Check your credential access
-          and try again.
+          {t("upgrade1126A14.browserUse.saveFailed")}
         </p>
       ) : null}
       {save.isSuccess && (
         <p role="status" className="text-sm text-muted-foreground">
-          Browser settings saved.
+          {t("upgrade1126A14.browserUse.saved")}
         </p>
       )}
       <div className="flex justify-end">
@@ -137,7 +142,7 @@ function CredentialSettings({
           }
           onClick={() => save.mutate()}
         >
-          Save browser settings
+          {t("upgrade1126A14.browserUse.save")}
         </Button>
       </div>
     </div>
@@ -162,10 +167,10 @@ export function BrowserUseSettingsPanel({
   const grantId = selected || eligible[0]?.id;
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Browser settings</h2>
+      <h2 className="text-lg font-semibold">{t("upgrade1126A14.browserUse.title")}</h2>
       {eligible.length > 1 && (
         <Label className="flex flex-col gap-2">
-          Credential
+          {t("upgrade1126A14.browserUse.credential")}
           <select
             value={grantId}
             onChange={(e) => setSelected(e.target.value)}
@@ -173,7 +178,9 @@ export function BrowserUseSettingsPanel({
           >
             {eligible.map((g, i) => (
               <option key={g.id} value={g.id}>
-                {g.kind === "user" ? "Personal" : "Shared"} credential {i + 1}
+                {g.kind === "user"
+                  ? t("upgrade1126A14.browserUse.personalCredential", { number: i + 1 })
+                  : t("upgrade1126A14.browserUse.sharedCredential", { number: i + 1 })}
               </option>
             ))}
           </select>
@@ -187,8 +194,7 @@ export function BrowserUseSettingsPanel({
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          The credential owner or a shared connection manager can configure
-          saved profiles and cost limits.
+          {t("upgrade1126A14.browserUse.noAccess")}
         </p>
       )}
     </section>

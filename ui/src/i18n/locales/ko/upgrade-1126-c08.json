@@ -1,0 +1,141 @@
+{
+  "upgrade1126C08": {
+    "primaryAgent": {
+      "loadFailedRetry": "주 에이전트를 불러오지 못했습니다. 선택하면 다시 시도합니다.",
+      "loadingYourPrimary": "주 에이전트를 불러오는 중…"
+    },
+    "questionForm": {
+      "decisionPlaceholder": "에이전트에게 전할 맥락을 추가하세요…"
+    },
+    "interactionCard": {
+      "kind": {
+        "routineOffer": "루틴 제안",
+        "proposedBar": "제안된 기준",
+        "bar": "기준",
+        "proposedAutomation": "제안된 자동화",
+        "proposedDashboardChanges": "제안된 대시보드 변경"
+      },
+      "planReview": {
+        "thePlan": "계획",
+        "planVersion": "계획 v{{revision}}",
+        "approved": "{{plan}} 승인함",
+        "requestedChanges": "{{plan}} 변경 요청함",
+        "requestedChangesWithReason": "{{plan}} 변경 요청함: {{reason}}"
+      },
+      "receipt": {
+        "repeatRoutine": "{{title}} 반복: {{cadence}}.",
+        "dashboardChangeOne": "대시보드 변경 1건.",
+        "dashboardChangeMany": "대시보드 변경 {{count}}건."
+      },
+      "toolAction": {
+        "arguments": "인수"
+      },
+      "suggestedTasks": {
+        "selectedCount": "{{total}}개 중 {{selected}}개 선택됨",
+        "reviseEllipsis": "수정…",
+        "suggestedTask": "제안된 업무"
+      }
+    },
+    "composer": {
+      "workWith": "{{agent}}와(과) 함께 작업",
+      "planCommandDescription": "실행 전에 계획을 세웁니다. 계획을 수락하기 전에는 아무것도 바뀌지 않습니다.",
+      "swarm": {
+        "createTaskFirst": "먼저 업무를 만든 다음, 그 업무의 댓글로 /swarm을 보내세요.",
+        "missingRequest": "/swarm 뒤에 스웜이 할 일을 적으세요.",
+        "tooLong": "스웜 요청이 너무 깁니다. /swarm 뒤의 내용을 {{max}}자 이내로 줄이세요.",
+        "keepAssignee": "담당자를 바꾸지 않은 채로 /swarm을 보내세요.",
+        "hint": "스웜으로 보냅니다. 도우미들이 업무 폴더에서 함께 작업합니다."
+      },
+      "retryAttachment": "{{name}} 다시 시도"
+    },
+    "protocolCard": {
+      "planProposal": {
+        "proposedPlan": "계획 제안 · "
+      },
+      "workspaceChange": {
+        "fileOne": "파일 1개",
+        "fileMany": "파일 {{count}}개",
+        "changed": "{{files}} 변경됨",
+        "soFar": "지금까지 {{files}}",
+        "titleComplete": "이번 턴에서 변경됨",
+        "titleRunning": "파일 변경 중",
+        "showMoreFiles": "파일 {{count}}개 더 보기",
+        "omittedOne": "파일 1개가 더 변경되었습니다. 변경 내용이 너무 커서 여기에 모두 표시할 수 없습니다.",
+        "omittedMany": "파일 {{count}}개가 더 변경되었습니다. 변경 내용이 너무 커서 여기에 모두 표시할 수 없습니다.",
+        "patchTooLarge": "이 패치는 너무 커서 여기에 표시할 수 없습니다.",
+        "binary": "바이너리",
+        "operation": {
+          "create": "새 파일",
+          "delete": "삭제됨",
+          "rename": "이름 변경됨",
+          "modeChange": "모드 변경"
+        }
+      }
+    },
+    "queuedMessages": {
+      "savedResponse": "저장된 응답",
+      "queuedImages": "대기 중인 이미지",
+      "sendingIn": "{{seconds}}초 후 전송",
+      "editBeforeSent": "전송되기 전에 편집",
+      "keepInQueue": "이 메시지를 대기열에 유지",
+      "autoSteerAnnouncement": "대기 중인 메시지가 몇 초 후 진행 중인 턴으로 전송됩니다. 대기열에 두려면 편집 또는 취소를 누르세요."
+    },
+    "runnerActivity": {
+      "blockedReason": "차단됨: {{reason}}",
+      "readFiles": "파일 {{count}}개 읽음",
+      "filesRead": "읽은 파일"
+    },
+    "turnPlan": {
+      "stepDone": "단계 완료",
+      "allStepsDone": "{{count}}단계 모두 완료",
+      "upNext": "다음: {{label}}",
+      "stepStatus": {
+        "notStarted": "시작 전",
+        "failed": "실패"
+      },
+      "filesChangedOne": "파일 1개 변경됨",
+      "filesChangedMany": "파일 {{count}}개 변경됨",
+      "earlierOne": "이전 단계 1개",
+      "earlierMany": "이전 단계 {{count}}개",
+      "earlierOneDone": "이전 단계 1개 완료",
+      "earlierManyDone": "이전 단계 {{count}}개 완료",
+      "moreOne": "+1단계 더",
+      "moreMany": "+{{count}}단계 더",
+      "stepsDoneOf": "{{total}}단계 중 {{completed}}단계 완료",
+      "agentPlan": "에이전트 계획",
+      "planProgress": "계획 진행률",
+      "showFewer": "간략히 보기"
+    },
+    "protocolSurfaces": {
+      "runtimeActivityRecorded": "활성화된 플러그인 보기가 업무 사이드 패널에 표시됩니다."
+    },
+    "activitySummary": {
+      "ranChecks": "검사 실행",
+      "autoReviewedActions": "작업 자동 검토",
+      "checkFailed": "검사 실패",
+      "skippedChecks": "검사 건너뜀"
+    },
+    "activity": {
+      "pageSearchDetail": "{{url}}에서 {{pattern}}",
+      "planProposal": {
+        "running": "계획 작성 중",
+        "completed": "계획 제안함",
+        "failed": "계획 제안 실패",
+        "interrupted": "계획 제안 중지됨"
+      },
+      "wait": {
+        "waitingFor": "{{duration}} 대기 중",
+        "waitedFor": "{{duration}} 대기함",
+        "stoppedAfter": "{{duration}} 후 대기 중지됨"
+      },
+      "verification": {
+        "running": "검사 실행 중",
+        "passed": "검사 통과",
+        "notRun": "검사 실행 안 됨"
+      }
+    },
+    "attachmentPanel": {
+      "patchFor": "{{title}} 패치"
+    }
+  }
+}

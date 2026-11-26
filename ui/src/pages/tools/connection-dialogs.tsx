@@ -9,7 +9,7 @@ import type {
 import { queryKeys } from "@/lib/queryKeys";
 import { toolsApi, type CreateToolConnectionInput } from "@/api/tools";
 import { secretsApi } from "@/api/secrets";
-import { ApiError } from "@/api/client";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,12 +33,13 @@ import { redactUrlSecrets } from "@/lib/redact-url-secrets";
 import { useTranslation } from "@/i18n";
 import {
   LoadingState,
-  ErrorState,
   HealthBadge,
   RiskBadge,
   CapabilityBadges,
   QuarantineBadge,
 } from "./shared";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export const TRANSPORT_LABEL: Record<string, string> = {
   mcp_remote: "remote http",
@@ -75,16 +76,22 @@ export function CatalogDialog({ connection, onClose }: { connection: ToolConnect
     queryKey: queryKeys.tools.catalog(connection.id),
     queryFn: () => toolsApi.listCatalog(connection.id),
   });
+  const catalogView = useQueryView(catalog);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-        <DialogTitle>{t("toolsAdvanced.connection.catalogTitle", { name: connection.name })}</DialogTitle>
+          <DialogTitle>{t("upgrade1126C19.connectionDialogs.catalogTitlePrefix")} <span className={ANALYTICS_MASK_CLASS}>{connection.name}</span></DialogTitle>
         </DialogHeader>
-        {catalog.isLoading ? (
+        {catalog.isLoading || catalogView.kind === "reconnecting" ? (
           <LoadingState />
-        ) : catalog.error ? (
-          <ErrorState error={catalog.error} onRetry={() => catalog.refetch()} />
+        ) : catalogView.kind === "error" ? (
+          <QueryErrorState
+            error={catalog.error}
+            action={t("upgrade1126C19.connectionDialogs.loadToolCatalog")}
+            onRetry={catalogView.retry}
+            retrying={catalogView.isFetching}
+          />
         ) : (catalog.data?.catalog ?? []).length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">
             {t("toolsAdvanced.connection.noTools")}
@@ -230,7 +237,7 @@ export function AddConnectionDialog({
     onError: (err) =>
       pushToast({
         title: t("toolsAdvanced.residual.connectionCreateFailed"),
-        body: err instanceof ApiError ? err.message : String(err),
+        body: describeError(err).body,
         tone: "error",
       }),
   });
@@ -244,7 +251,7 @@ export function AddConnectionDialog({
     onError: (err) =>
       pushToast({
         title: t("toolsAdvanced.residual.probeFailed"),
-        body: err instanceof ApiError ? err.message : String(err),
+        body: describeError(err).body,
         tone: "error",
       }),
   });
@@ -260,7 +267,7 @@ export function AddConnectionDialog({
     onError: (err) =>
       pushToast({
         title: t("toolsAdvanced.residual.activationFailed"),
-        body: err instanceof ApiError ? err.message : String(err),
+        body: describeError(err).body,
         tone: "error",
       }),
   });
@@ -333,7 +340,7 @@ export function AddConnectionDialog({
                     id="app-name"
                     value={applicationName}
                     onChange={(e) => setApplicationName(e.target.value)}
-                    placeholder={t("toolsAdvanced.residual.applicationPlaceholder")}
+                    placeholder={t("upgrade1126C19.connectionDialogs.applicationPlaceholder")}
                   />
                   <p className="text-xs text-muted-foreground">
                     {t("toolsResidualRound2.applicationTypeInferred")}
@@ -357,7 +364,7 @@ export function AddConnectionDialog({
                   id="conn-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t("toolsAdvanced.residual.connectionPlaceholder")}
+                  placeholder={t("upgrade1126C19.connectionDialogs.connectionPlaceholder")}
                   disabled={locked}
                 />
               </div>
@@ -487,8 +494,12 @@ export function AddConnectionDialog({
               <div className="rounded-md border border-border bg-muted/40 p-3">
                 <LoadingState label={t("toolsAdvanced.residual.probingConnection")} />
               </div>
-            ) : probe.isError ? (
-              <ErrorState error={probe.error} onRetry={() => draft && probe.mutate(draft.id)} />
+            ) : probe.error ? (
+              <QueryErrorState
+                error={probe.error}
+                action={t("upgrade1126C19.connectionDialogs.probeConnection")}
+                onRetry={() => draft && probe.mutate(draft.id)}
+              />
             ) : probeResult ? (
               <div className="rounded-md border border-border bg-muted/40 p-3">
                 <div className="flex items-center gap-2 text-sm">

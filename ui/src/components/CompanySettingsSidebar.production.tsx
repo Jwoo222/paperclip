@@ -74,7 +74,6 @@ export function CompanySettingsSidebar() {
       }
     },
     enabled: !!selectedCompanyId,
-    retry: false,
     refetchInterval: 15_000,
   });
   const { data: plugins } = useQuery({
@@ -136,7 +135,7 @@ export function CompanySettingsSidebar() {
             <SidebarNavItem to="/company/settings/invites" label={t("settingsSecurity.invites")} icon={MailPlus} end />
           )}
           {showPage("company.secrets") && (
-            <SidebarNavItem to="/company/settings/secrets" label={tNewUi("newUi.kd8707d411d99")} icon={KeyRound} end />
+            <SidebarNavItem to="/company/settings/secrets" label={t("upgrade1126C02.companySettingsSidebar.secrets")} icon={KeyRound} end />
           )}
           {showPage("instance.environments") && (
             <SidebarNavItem
@@ -179,7 +178,7 @@ export function CompanySettingsSidebar() {
           {showPlugins && (
             <SidebarNavItem
               to={`${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`}
-              label={t("pluginsSettings.plugins")}
+              label={t("upgrade1126C02.companySettingsSidebar.systemPlugins")}
               icon={Puzzle}
             />
           )}

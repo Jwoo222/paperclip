@@ -1,0 +1,73 @@
+{
+  "upgrade1126C04": {
+    "orgSwitcher": {
+      "loading": "회사 불러오는 중"
+    },
+    "projectsToolbar": {
+      "createProject": "프로젝트 만들기"
+    },
+    "reportsToPicker": {
+      "chooseManager": "관리자 선택",
+      "reportingLoop": "보고 관계가 순환됩니다",
+      "missingManager": "저장된 관리자가 이 회사에 없습니다. 새 관리자를 선택하거나 지우세요."
+    },
+    "routineList": {
+      "unavailableUser": "사용할 수 없는 사용자",
+      "noResponsibleUser": "담당 사용자 없음",
+      "runningRoutine": "{{title}} 실행 중",
+      "runNowRoutine": "지금 실행: {{title}}"
+    },
+    "markdownBody": {
+      "openImage": "이미지 열기: {{name}}",
+      "untitledImage": "제목 없는 이미지"
+    },
+    "routineHistory": {
+      "heartbeatTrigger": "깨어날 때마다 상시 점검"
+    },
+    "projectProperties": {
+      "decisionOwner": "결정 담당자",
+      "decisionOwnerHelp": "이 프로젝트 업무의 '확인 필요' 카드에 지정된 사람이 없으면 이 사용자의 '나에게' 목록으로 전달됩니다.",
+      "availableIn": "사용 가능한 환경",
+      "storagePluginUnavailable": "스토리지 플러그인을 사용할 수 없습니다",
+      "loadingEnvironments": "환경 불러오는 중…",
+      "noAvailableEnvironments": "사용 가능한 환경이 없습니다",
+      "storageFixed": "{{name}} 작업공간 스토리지는 이 프로젝트를 만들 때 선택되었으며 바뀌지 않습니다."
+    },
+    "issuesList": {
+      "statusMonitoring": "모니터링 중",
+      "subtaskCountOne": "하위 업무 {{number}}개",
+      "subtaskCountMany": "하위 업무 {{number}}개"
+    },
+    "newIssue": {
+      "stagedFilesMissingOne": "이 페이지에 이 업무용으로 준비한 파일({{names}})이 더 이상 없습니다. 파일을 다시 첨부한 뒤 업무를 만드세요.",
+      "stagedFilesMissingMany": "이 페이지에 이 업무용으로 준비한 파일 {{fileCount}}개({{names}})가 더 이상 없습니다. 파일을 다시 첨부한 뒤 업무를 만드세요.",
+      "backgroundSaveFailedTitle": "업무를 저장하지 못했습니다",
+      "backgroundSaveFailedBody": "새 업무를 열어 저장된 요청을 복구하세요.",
+      "savedRequestNeedsAttention": "저장된 요청을 확인해야 합니다",
+      "savedRequestUnavailable": "저장된 요청을 사용할 수 없습니다. 다른 업무를 만들기 전에 취소하세요.",
+      "attachOriginalFiles": "원래 파일을 다시 첨부하세요: {{names}}.",
+      "restoreOriginalFields": "다시 시도하기 전에 저장된 업무의 원래 항목을 복원하거나, 저장된 요청을 취소하고 다른 업무를 시작하세요.",
+      "waitingToBeSaved": "이 업무는 저장을 기다리고 있습니다.",
+      "retrySavedTask": "저장된 업무 다시 시도: {{title}}",
+      "cancelSavedRequest": "저장된 요청 취소"
+    },
+    "onboarding": {
+      "starterApprovalReason": "온보딩 시작 크레딧 설정 중 승인됨.",
+      "couldNotStartRightAway": "바로 시작하지 못했습니다",
+      "retrySignIn": "로그인 다시 시도",
+      "waitingForAuth": "인증을 기다리는 중…",
+      "waitingForCode": "코드를 기다리는 중…",
+      "testingConnection": "연결 테스트 중…",
+      "openChatFailed": "채팅을 열지 못했습니다. 다시 시도하세요.",
+      "chooseSubscriptionAccount": "연결에서 구독 계정을 선택한 뒤 설정을 다시 시도하세요.",
+      "platformQualificationUnconfirmed": "이 환경의 플랫폼 적격성을 확인하지 못했습니다. 연결 점검을 다시 시도하세요.",
+      "chooseConnectedApiAccount": "계속하기 전에 연결된 API 계정을 선택하세요.",
+      "replaceConnectedAccount": "이 에이전트에 연결된 계정을 바꾸려면 연결된 API 계정을 선택하거나 새 API 키를 입력하세요.",
+      "startRightAway": "바로 시작하기",
+      "tryWithoutAccount": "계정을 연결하지 않고 Paperclip을 바로 사용해 보세요. 계속 진행할 때가 되면 모델 제공자 연결을 요청합니다.",
+      "startFree": "무료로 시작",
+      "noRecommendedAdapters": "이 인스턴스에서는 Claude와 Codex를 사용할 수 없습니다. 관리자에게 둘 중 하나를 활성화해 달라고 요청하거나, 설정을 나가 에이전트 페이지에서 새 에이전트를 선택해 다른 제공자를 사용하세요.",
+      "defaultAccountDescription": "이 계정이 기본 {{provider}} 계정이 됩니다."
+    }
+  }
+}

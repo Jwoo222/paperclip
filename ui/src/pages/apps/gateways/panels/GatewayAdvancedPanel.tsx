@@ -10,6 +10,9 @@ import { useToast } from "@/context/ToastContext";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { gatewaysQueryKey } from "../NewGatewayDialog";
 import { useTranslation } from "@/i18n";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 /**
  * Advanced tab — raw protocol/transport details, config JSON and the archive
@@ -60,7 +63,7 @@ export function GatewayAdvancedPanel({
     onError: (error) =>
       pushToast({
         title: t("appsBrowserGateway.gateway.advanced.archiveFailed"),
-        body: error instanceof Error ? error.message : String(error),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
@@ -103,7 +106,7 @@ export function GatewayAdvancedPanel({
             {t("appsBrowserGateway.gateway.copyJson")}
           </Button>
         </div>
-        <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground">
+        <pre className={cn("max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
           {rawConfig}
         </pre>
       </section>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "@/i18n";
+import type { TaskStatusPresentationInput } from "../lib/task-status-presentation";
 import { cn } from "../lib/utils";
 import {
   statusBadge,
@@ -11,6 +12,7 @@ import {
   taskStatusVarDefault,
 } from "../lib/status-colors";
 import { StatusGlyph } from "./StatusGlyph";
+import { resolveLocalizedTaskStatusPresentation } from "./StatusIcon";
 
 /** Inline `--sc` local var pointing a status helper at a base-hue CSS var. */
 function scStyle(cssVar: string): CSSProperties {
@@ -95,19 +97,20 @@ export function AgentStatusCapsule({ status }: { status: string }) {
  * Distinct from the generic {@link StatusBadge} so run/goal/approval badges are
  * unaffected.
  */
-export function IssueStatusBadge({ status: taskStatus, externalConversationState }: { status: string; externalConversationState?: "active" | "waiting" | null }) {
-  const status = taskStatus === "in_review" && externalConversationState === "waiting" ? "idle" : taskStatus;
-  const cssVar = taskStatusVar[status] ?? taskStatusVarDefault;
+export function IssueStatusBadge(props: TaskStatusPresentationInput) {
+  const { glyphStatus, label, ariaLabel } = resolveLocalizedTaskStatusPresentation(props);
+  const cssVar = taskStatusVar[glyphStatus] ?? taskStatusVarDefault;
   return (
     <span
       className={cn(
         "status-chip inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-normal leading-none whitespace-nowrap shrink-0",
-        status === "cancelled" && "line-through"
+        glyphStatus === "cancelled" && "line-through"
       )}
       style={scStyle(cssVar)}
+      title={ariaLabel === label ? undefined : ariaLabel}
     >
-      <StatusGlyph status={status} size="sm" />
-      {sentenceCaseStatus(status)}
+      <StatusGlyph status={glyphStatus} size="sm" />
+      {sentenceCaseStatus(label.toLowerCase())}
     </span>
   );
 }

@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Fingerprint, KeyRound, Link2, ShieldAlert, Variable, ServerCog } from "lucide-react";
 import type {
+  ApproveSecretProposalInput,
   CompanySecretProviderConfig,
   SecretProposalAgentRef,
   SecretProposalView,
@@ -24,7 +25,6 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToastActions } from "../../context/ToastContext";
 import { secretsApi } from "../../api/secrets";
-import { ApiError } from "../../api/client";
 import { queryKeys } from "../../lib/queryKeys";
 import {
   aliasFromConfigPath,
@@ -35,6 +35,7 @@ import { cn } from "../../lib/utils";
 import { copyTextToClipboard } from "../../lib/clipboard";
 import { SecretPathName } from "./SecretPathName";
 import { t } from "../../i18n";
+import { describeError } from "@/api/errors";
 
 /* -------------------------------------------------------------------------- */
 /* Presentation helpers (shared by the tab + agent-settings surfaces)         */
@@ -103,10 +104,29 @@ export function FingerprintChip({
 export function ProposalJustification({
   justification,
   className,
+  variant = "captioned",
 }: {
   justification: string;
   className?: string;
+  /**
+   * `captioned` (default) shows the "Reason given by the agent" caption above
+   * the quote. `quote` is one quiet quoted line with the caption kept for
+   * screen readers, for surfaces whose heading already names the agent.
+   */
+  variant?: "captioned" | "quote";
 }) {
+  if (variant === "quote") {
+    return (
+      <p
+        className={cn(
+          "whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-sm text-muted-foreground",
+          className,
+        )}
+      >
+        <span className="sr-only">{t("secretsSupport.reasonGivenByAgent")}: </span>“{justification}”
+      </p>
+    );
+  }
   return (
     <div className={cn("space-y-0.5", className)}>
       <p className="text-(length:--text-micro) text-muted-foreground">{t("secretsSupport.reasonGivenByAgent")}</p>
@@ -187,9 +207,7 @@ export function bindingSecretLabel(proposal: SecretProposalView): {
 }
 
 function readableError(error: unknown): string {
-  if (error instanceof ApiError) return error.message || `Request failed: ${error.status}`;
-  if (error instanceof Error) return error.message;
-  return t("secretsSupport.somethingWentWrong");
+  return describeError(error).body;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -218,22 +236,33 @@ export interface UseProposalReview {
   dialogs: React.ReactNode;
 }
 
+export interface UseProposalDecision {
+  /** Approve a proposal, optionally with edits (secret) or a cascade (access). */
+  approve: (proposal: SecretProposalView, input?: ApproveSecretProposalInput) => void;
+  /** Reject a proposal. The API requires a non-empty reason. */
+  reject: (proposal: SecretProposalView, reason: string) => void;
+  approving: boolean;
+  rejecting: boolean;
+  /** True while an approve/reject request is in flight. */
+  isBusy: boolean;
+  /** Readable message from the last failed request, if any. */
+  error: string | null;
+  clearError: () => void;
+}
+
 /**
- * Shared approve/reject workflow for secret & binding proposals. Both the
- * board Proposals tab and the agent-settings "Proposed" rows use this so the
- * confirm/reject affordances behave identically everywhere.
+ * Approve/reject requests for one review surface: API calls, toasts, cache
+ * invalidation and the last error. Surfaces own their presentation — dialogs
+ * (`useProposalReview`) or inline rows (the Secrets page Proposals tab).
  */
-export function useProposalReview(
+export function useProposalDecision(
   companyId: string | null,
-  providerConfigs: CompanySecretProviderConfig[] = [],
-): UseProposalReview {
+  callbacks: { onApproved?: () => void; onRejected?: () => void } = {},
+): UseProposalDecision {
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
-
-  const [approveDraft, setApproveDraft] = useState<ApproveDraft | null>(null);
-  const [rejectTarget, setRejectTarget] = useState<SecretProposalView | null>(null);
-  const [rejectReason, setRejectReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { onApproved, onRejected } = callbacks;
 
   const invalidate = useCallback(() => {
     if (!companyId) return;
@@ -242,35 +271,19 @@ export function useProposalReview(
   }, [companyId, queryClient]);
 
   const approveMutation = useMutation({
-    mutationFn: (draft: ApproveDraft) => {
-      const { proposal } = draft;
-      if (proposal.kind === "secret") {
-        const name = draft.folder.trim()
-          ? `${draft.folder.trim().replace(/\/+$/, "")}/${draft.leaf.trim()}`
-          : draft.leaf.trim();
-        return secretsApi.approveProposal(companyId!, proposal.id, {
-          overrides: {
-            name,
-            description: draft.description.trim() || null,
-            providerConfigId: draft.providerConfigId || null,
-          },
-        });
-      }
-      return secretsApi.approveProposal(companyId!, proposal.id, {
-        cascade: draft.cascade || undefined,
-      });
-    },
+    mutationFn: ({ proposal, input }: { proposal: SecretProposalView; input: ApproveSecretProposalInput }) =>
+      secretsApi.approveProposal(companyId!, proposal.id, input),
     onSuccess: (result) => {
       pushToast({
-        title: result.kind === "secret" ? t("secretsSupport.secretApproved") : t("secretsSupport.bindingApproved"),
+        title: result.kind === "secret" ? t("secretsSupport.secretApproved") : t("upgrade1126C19.proposalReview.accessApproved"),
         body:
           result.kind === "secret"
             ? (result.proposedName ?? t("secretsSupport.secretCreated"))
-            : `${result.target?.name ?? t("secretsSupport.agent")} · ${bindingEnvKey(result) || t("secretsSupport.binding")}`,
+            : `${result.target?.name ?? t("secretsSupport.agent")} · ${bindingEnvKey(result) || t("upgrade1126C19.proposalReview.accessFallback")}`,
         tone: "success",
       });
-      setApproveDraft(null);
       setError(null);
+      onApproved?.();
       invalidate();
     },
     onError: (err) => setError(readableError(err)),
@@ -285,17 +298,77 @@ export function useProposalReview(
         body: result.kind === "secret" ? (result.proposedName ?? undefined) : undefined,
         tone: "info",
       });
-      setRejectTarget(null);
-      setRejectReason("");
       setError(null);
+      onRejected?.();
       invalidate();
     },
     onError: (err) => setError(readableError(err)),
   });
 
+  const { mutate: mutateApprove } = approveMutation;
+  const { mutate: mutateReject } = rejectMutation;
+  const approve = useCallback(
+    (proposal: SecretProposalView, input: ApproveSecretProposalInput = {}) =>
+      mutateApprove({ proposal, input }),
+    [mutateApprove],
+  );
+  const reject = useCallback(
+    (proposal: SecretProposalView, reason: string) => mutateReject({ proposal, reason }),
+    [mutateReject],
+  );
+  const clearError = useCallback(() => setError(null), []);
+
+  return {
+    approve,
+    reject,
+    approving: approveMutation.isPending,
+    rejecting: rejectMutation.isPending,
+    isBusy: approveMutation.isPending || rejectMutation.isPending,
+    error,
+    clearError,
+  };
+}
+
+function approveInputFromDraft(draft: ApproveDraft): ApproveSecretProposalInput {
+  if (draft.proposal.kind === "secret") {
+    const name = draft.folder.trim()
+      ? `${draft.folder.trim().replace(/\/+$/, "")}/${draft.leaf.trim()}`
+      : draft.leaf.trim();
+    return {
+      overrides: {
+        name,
+        description: draft.description.trim() || null,
+        providerConfigId: draft.providerConfigId || null,
+      },
+    };
+  }
+  return { cascade: draft.cascade || undefined };
+}
+
+/**
+ * Shared approve/reject dialogs for secret & access proposals, used where a
+ * proposal is reviewed among other rows (the agent-settings "Proposed" rows).
+ */
+export function useProposalReview(
+  companyId: string | null,
+  providerConfigs: CompanySecretProviderConfig[] = [],
+): UseProposalReview {
+  const [approveDraft, setApproveDraft] = useState<ApproveDraft | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<SecretProposalView | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const decision = useProposalDecision(companyId, {
+    onApproved: () => setApproveDraft(null),
+    onRejected: () => {
+      setRejectTarget(null);
+      setRejectReason("");
+    },
+  });
+  const { error, clearError } = decision;
+
   const requestApprove = useCallback(
     (proposal: SecretProposalView) => {
-      setError(null);
+      clearError();
       const segments = (proposal.proposedName ?? "").split("/");
       const leaf = segments.pop() ?? "";
       setApproveDraft({
@@ -312,42 +385,42 @@ export function useProposalReview(
         cascade: Boolean(proposal.secretProposalId),
       });
     },
-    [providerConfigs],
+    [providerConfigs, clearError],
   );
 
   const requestReject = useCallback((proposal: SecretProposalView) => {
-    setError(null);
+    clearError();
     setRejectReason("");
     setRejectTarget(proposal);
-  }, []);
+  }, [clearError]);
 
   const dialogs = (
     <>
       <ApproveDialog
         draft={approveDraft}
         error={error}
-        pending={approveMutation.isPending}
+        pending={decision.approving}
         providerConfigs={providerConfigs}
         onChange={setApproveDraft}
         onCancel={() => {
           setApproveDraft(null);
-          setError(null);
+          clearError();
         }}
-        onConfirm={() => approveDraft && approveMutation.mutate(approveDraft)}
+        onConfirm={() => approveDraft && decision.approve(approveDraft.proposal, approveInputFromDraft(approveDraft))}
       />
       <RejectDialog
         proposal={rejectTarget}
         reason={rejectReason}
         error={error}
-        pending={rejectMutation.isPending}
+        pending={decision.rejecting}
         onReasonChange={setRejectReason}
         onCancel={() => {
           setRejectTarget(null);
           setRejectReason("");
-          setError(null);
+          clearError();
         }}
         onConfirm={() =>
-          rejectTarget && rejectMutation.mutate({ proposal: rejectTarget, reason: rejectReason })
+          rejectTarget && decision.reject(rejectTarget, rejectReason)
         }
       />
     </>
@@ -356,7 +429,7 @@ export function useProposalReview(
   return {
     requestApprove,
     requestReject,
-    isBusy: approveMutation.isPending || rejectMutation.isPending,
+    isBusy: decision.isBusy,
     dialogs,
   };
 }
@@ -398,12 +471,12 @@ function ApproveDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                {isSecret ? t("secretsSupport.approveCreateSecret") : t("secretsSupport.approveBinding")}
+                {isSecret ? t("upgrade1126C19.proposalReview.approveAndSaveSecret") : t("upgrade1126C19.proposalReview.approveAccess")}
               </DialogTitle>
               <DialogDescription>
                 {isSecret
-                  ? t("secretsSupport.approveSecretDescription")
-                  : t("secretsSupport.approveBindingDescription")}
+                  ? t("upgrade1126C19.proposalReview.approveSecretDescription")
+                  : t("upgrade1126C19.proposalReview.approveAccessDescription")}
               </DialogDescription>
             </DialogHeader>
 
@@ -443,7 +516,7 @@ function ApproveDialog({
                   </div>
                 </div>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  {t("secretsSupport.landsAs")} {" "}
+                  {t("upgrade1126C19.proposalReview.savedAs")}{" "}
                   {previewName ? (
                     <SecretPathName name={previewName} className="font-mono" />
                   ) : (
@@ -463,7 +536,7 @@ function ApproveDialog({
 
                 {localConfigs.length > 0 ? (
                   <div className="space-y-1">
-                    <Label htmlFor="approve-provider-config">{t("secretsMain.labels.providerVault")}</Label>
+                    <Label htmlFor="approve-provider-config">{t("upgrade1126C19.proposalReview.storedIn")}</Label>
                     <select
                       id="approve-provider-config"
                       value={draft.providerConfigId}
@@ -472,7 +545,7 @@ function ApproveDialog({
                       }
                       className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      <option value="">{t("secretsMain.vault.deploymentDefault")}</option>
+                      <option value="">{t("secretsMain.vault.default")}</option>
                       {localConfigs.map((config) => (
                         <option key={config.id} value={config.id}>
                           {config.displayName}
@@ -507,10 +580,10 @@ function ApproveDialog({
                 {pending
                   ? t("secretsSupport.approving")
                   : isSecret
-                    ? t("secretsSupport.approveCreate")
+                    ? t("upgrade1126C19.proposalReview.approveAndSaveSecret")
                     : draft.cascade
-                      ? t("secretsSupport.approveSecretBind")
-                      : t("secretsSupport.approveBinding")}
+                      ? t("upgrade1126C19.proposalReview.approveAccessAndSaveSecret")
+                      : t("upgrade1126C19.proposalReview.approveAccess")}
               </Button>
             </DialogFooter>
           </>
@@ -534,7 +607,7 @@ function BindingApproveBody({
     <div className="space-y-3 text-sm">
       <div className="space-y-2 rounded-md border border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">{t("secretsSupport.targetAgent")}</span>
+          <span className="text-xs text-muted-foreground">{t("secretsSupport.agent")}</span>
           {proposal.target ? (
             <AgentRefChip agent={proposal.target} className="text-sm font-medium" />
           ) : (
@@ -569,7 +642,7 @@ function BindingApproveBody({
           />
           <span className="text-foreground/90">
                 {t("secretsSupport.alsoApproveProposedSecret")} {" "}
-            <span className="font-medium">{secret.name}</span> {t("workResidualRound3.createSameStepBinding")}
+            <span className="font-medium">{secret.name}</span> {t("upgrade1126C19.proposalReview.saveSameStepAccess")}
           </span>
         </label>
       ) : null}
@@ -608,7 +681,7 @@ function RejectDialog({
             <DialogTitle>{t("secretsSupport.rejectProposal")}</DialogTitle>
               <DialogDescription>
                 {t("secretsSupport.rejectDescription")} {" "}
-                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" /> {t("workResidualRound3.dependentBindingsRejected")}
+                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" />{t("upgrade1126C19.proposalReview.useRequestsRejected")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1">

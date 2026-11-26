@@ -1,0 +1,128 @@
+{
+  "upgrade1126C12": {
+    "issues": {
+      "signInToViewArchived": "Sign in to view archived tasks.",
+      "loadingArchived": "Loading archived tasks…"
+    },
+    "actions": {
+      "loadTasks": "load tasks",
+      "loadJoinRequests": "load join requests",
+      "loadUsers": "load users",
+      "loadUserAccess": "load user access",
+      "loadOrganizations": "load organizations",
+      "loadOrgChart": "load the org chart",
+      "loadRunningTasks": "load running tasks",
+      "loadTaskTitles": "load task titles",
+      "loadConnectionRequest": "load this connection request",
+      "checkPairingCode": "check this pairing code",
+      "loadAssistantConnections": "load assistant connections",
+      "loadGeneralSettings": "load general settings",
+      "loadExperimentalSettings": "load experimental settings",
+      "loadWorkspaceRoutines": "load workspace routines",
+      "loadWorkspaceOperations": "load workspace operations",
+      "loadWorkspaceTasks": "load workspace tasks",
+      "postComment": "post the comment"
+    },
+    "joinRequests": {
+      "noPermission": "You do not have permission to review join requests for this organization."
+    },
+    "pluginPage": {
+      "systemPlugins": "System plugins"
+    },
+    "orgChart": {
+      "tasks": "Tasks",
+      "openOverview": "Open {{name}} overview",
+      "taskUpdatesPaused": "Task updates paused while reconnecting…",
+      "loadingRunningTasks": "Loading running tasks…",
+      "runningTaskOne": "{{count}} running task",
+      "runningTaskOther": "{{count}} running tasks",
+      "showingFirstRuns": " · showing first 100 runs",
+      "noRunningTasks": "No running tasks",
+      "taskFallback": "Task",
+      "taskLabelTitle": "{{task}} · {{title}} · Working: {{agents}}",
+      "agentFallback": "Agent"
+    },
+    "mcpConnect": {
+      "checkingPairingCode": "Checking pairing code…"
+    },
+    "inviteLanding": {
+      "noAdaptersForInvite": "No adapters are available for this invite.",
+      "noAvailableAdapter": "No available adapter"
+    },
+    "experimental": {
+      "responsibilities": {
+        "title": "Areas & Responsibilities dashboard",
+        "description": "Replace the classic dashboard with one built around the areas you care about and the responsibilities you own in each. An agent can interview you to create it, and you can undo any change.",
+        "footnote": "Turning this off brings back the classic dashboard. Your areas and responsibilities are kept.",
+        "ariaLabel": "Toggle Areas & Responsibilities dashboard experimental setting"
+      },
+      "chatConnectors": {
+        "footnote": "Turning this off hides experimental chat setup and connected-task controls. Existing chat connections keep running. AgentMail, GitHub review bots, and tool connectors are unaffected."
+      },
+      "cloudTrialInference": {
+        "title": "Cloud starter inference",
+        "description": "Lets new Cloud workspaces start their first agent right away (OpenCode / GPT-6 Luna via server proxy) before asking the user to connect a model provider.",
+        "ariaLabel": "Toggle Cloud starter inference experimental setting"
+      },
+      "combinedInboxTasks": {
+        "description": "In the Classic workspace, fold Inbox into Tasks. One Tasks row carries the unread badge, and a Views menu reaches every personal and organization task view.",
+        "footnote": "Coordinator always includes personal views in Tasks. For Classic, turning this off restores its separate Inbox. No data changes."
+      },
+      "legacyComposerSubmit": {
+        "title": "Command/Ctrl+Enter to Submit",
+        "description": "Restore the previous keyboard shortcut for task replies and new tasks: Command/Ctrl+Enter submits, and Enter adds a new line.",
+        "footnote": "Off by default: Enter submits, and Shift+Enter adds a new line.",
+        "ariaLabel": "Toggle Command/Ctrl+Enter to submit"
+      },
+      "mcpTasks": {
+        "title": "Durable app actions (MCP Tasks)",
+        "description": "Let connected apps run long actions, such as CI runs or deploys, as tasks Paperclip keeps track of. If an action outlasts a call, a restart, or a deploy, the agent collects the result later and the work is never started twice.",
+        "footnote": "Applies to apps that support MCP Tasks. Turning this off stops new tasks; apps then answer as before.",
+        "ariaLabel": "Toggle durable app actions experimental setting"
+      },
+      "antigravitySwarm": {
+        "title": "Google Antigravity swarm",
+        "description": "Start a comment on a Google Antigravity agent's task with /swarm to run its native swarm: a coordinator, helpers and a checker that work together in the task folder.",
+        "footnote": "Local computers with a Google sign-in only. Helper actions are approved automatically. Paperclip does not sandbox the helpers: their shell commands can write outside the task folder, for example in temp directories.",
+        "ariaLabel": "Toggle Google Antigravity swarm experimental setting"
+      },
+      "googleWorkspaceConnector": {
+        "title": "Google Workspace connector (Paperclip)",
+        "description": "Show the built-in Google Workspace connector for Gmail, Drive, and Calendar while Google verification is pending.",
+        "footnote": "Off by default. While off, Google apps are offered through Composio and Arcade instead, and the built-in connector cannot be set up or run.",
+        "ariaLabel": "Toggle Paperclip Google Workspace connector experimental setting"
+      },
+      "grokBot": {
+        "footnote": "Requires Paperclip Runner and authenticated public HTTPS. Usage is not reported. Turning this off blocks Grok calls and new dispatch."
+      },
+      "openAiDot": {
+        "footnote": "Requires an authenticated instance with a public HTTPS URL. Turning this off blocks Dot calls and new work; saved connections are kept."
+      }
+    },
+    "pluginManager": {
+      "installSystemPlugin": "Install system plugin",
+      "alphaTitle": "System plugins are alpha.",
+      "availableSystemPlugins": "Available system plugins",
+      "installedSystemPlugins": "Installed system plugins",
+      "noSystemPluginsInstalled": "No system plugins installed",
+      "pluginDisabled": "Plugin disabled"
+    },
+    "issueDetail": {
+      "loadingConversation": "Loading conversation",
+      "someSubtasksNotCanceled": "Some subtasks could not be canceled",
+      "couldNotLoadCreatedTasks": "Could not load created tasks."
+    },
+    "inbox": {
+      "waitQuestion": "Respond to the pending question",
+      "waitProviderBilling": "Review provider billing and usage",
+      "waitConfirmOwnerStop": "Confirm the previous server stopped",
+      "waitConfirmRunStopped": "Confirm the previous run stopped",
+      "waitUnblock": "The agent needs your help",
+      "taskArchived": "Task archived",
+      "accountChanged": "Your account changed. Refresh the inbox."
+    },
+    "executionWorkspace": {
+      "commandsHint": "Legacy `services` arrays still work, but `commands` supports both services and jobs."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import type { AvatarAgent } from "@/components/AgentAvatar";
 import { IssueReferencePill } from "@/components/IssueReferencePill";
 import { IssueStatusBadge } from "@/components/StatusBadge";
 import { PropertyRow } from "@/components/issue-properties/primitives";
+import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { t } from "@/i18n";
 
 export type CaseAgentMap = ReadonlyMap<string, AvatarAgent & { status?: string }>;
@@ -35,7 +36,7 @@ export function CaseWorkSummary({ caseData, pendingHandoff, agents }: {
         <PropertyRow label={t("newUi.k2e2d5c5649b7")}><span className="text-sm">{caseData.workflow?.name ?? t("upgrade1029NewComponents.caseHandoffHistory.caseInstructions")}</span></PropertyRow>
         {caseData.phase && <PropertyRow label={t("upgrade1029NewComponents.caseListControls.column.phase")}><span className="text-sm">{caseData.phase}</span></PropertyRow>}
         <PropertyRow label={t("auditRuntime.audit.agent")}>{assignee ? <AgentIdentity agent={assignee} size="xs" /> : <span className="text-sm text-muted-foreground">{t("issueDetailResidual.unassigned")}</span>}</PropertyRow>
-        <PropertyRow label={t("upgrade1029NewComponents.caseWorkSummary.taskStatus")}><IssueStatusBadge status={task.status} /></PropertyRow>
+        <PropertyRow label={t("upgrade1029NewComponents.caseWorkSummary.taskStatus")}><IssueStatusBadge {...taskStatusIconProps(task)} /></PropertyRow>
       </div> : <p className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.caseWorkSummary.primaryUnavailable")}</p>}
       {pending && pending.state !== "delivered" && pending.state !== "completed" && pending.state !== "cancelled" && <div className="flex items-start gap-2 text-sm">
         <Clock3 aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

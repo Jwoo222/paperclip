@@ -1,0 +1,199 @@
+{
+  "upgrade1126A01": {
+    "heartbeats": {
+      "stopRunChanged": "실행이 바뀌어 중지 요청이 받아들여지지 않았습니다."
+    },
+    "rateLimitGauge": {
+      "resets": "{{time}} 초기화",
+      "usingCreditsNote": "한도에 도달했습니다. 업무는 계정 크레딧으로 계속 진행됩니다.",
+      "unlimitedCredits": "무제한 크레딧",
+      "noCredits": "남은 크레딧 없음",
+      "creditBalance": "크레딧 {{balance}}",
+      "limitedResets": "제한됨 · {{time}} 초기화",
+      "limited": "제한됨",
+      "windowUsingCredits": "{{window}} {{percent}}% · 크레딧 사용 중",
+      "windowResets": "{{window}} {{percent}}% · {{time}} 초기화",
+      "ariaLabel": "제공자 사용 한도: {{label}}",
+      "usageLimits": "{{provider}} 사용 한도",
+      "reported": "보고 시각 {{time}}"
+    },
+    "agentSetupProgress": {
+      "accountUnknown": "Paperclip에서 로그인한 사용자를 확인하지 못했습니다.",
+      "headingDone": "에이전트가 {{subject}} 설정을 마쳤습니다",
+      "headingFailed": "에이전트가 {{subject}} 설정을 끝내지 못했습니다",
+      "headingWorking": "에이전트가 {{subject}} 설정을 진행하는 중입니다",
+      "expiredTitle": "이 설정 프롬프트가 만료되었습니다",
+      "expiredBody": "에이전트가 끝내기 전에 진행 상황 링크가 만료되었습니다. 다시 시작해 새 프롬프트를 받은 뒤 에이전트에게 전달하세요.",
+      "waitingBody": "프롬프트를 에이전트에 붙여 넣으세요. 에이전트가 진행하는 단계가 여기에 표시됩니다.",
+      "allDone": "모든 단계를 마쳤습니다.",
+      "keepRunning": "에이전트를 계속 실행해 두세요. 단계가 여기에서 업데이트됩니다.",
+      "notStarted": "시작 전",
+      "lastUpdate": "마지막 업데이트 {{time}}",
+      "refreshFailed": "에이전트 진행 상황을 새로 고치지 못했습니다: {{error}}",
+      "fixThenRestart": "중단된 원인을 해결한 뒤 다시 시작해 새 프롬프트를 받으세요.",
+      "startAgain": "다시 시작"
+    },
+    "analyticsConsent": {
+      "ariaLabel": "분석 수집 선택",
+      "withRecordings": "Paperclip은 제품 개선을 위해 분석과 세션 녹화를 사용합니다. 녹화에서는 입력 내용, 메시지, 문서, 연결된 계정이 가려지지만 업무 제목 같은 페이지 이름은 보일 수 있습니다.",
+      "analyticsOnly": "Paperclip은 제품 개선을 위해 분석을 사용합니다.",
+      "privacyPolicy": "개인정보 처리방침",
+      "accept": "동의"
+    },
+    "approvalCardPanel": {
+      "kinds": {
+        "boardApproval": "이사회 승인 요청",
+        "strategyApproval": "전략 승인",
+        "budgetOverride": "예산 한도 초과 요청"
+      },
+      "reportsTo": "{{name}}에게 보고",
+      "roleLabel": "{{role}} 역할",
+      "monthlyBudget": "{{name}} · 월 {{amount}}",
+      "viewConfiguration": "구성 보기",
+      "createsWithLimit": "승인하면 이 월 지출 한도로 에이전트가 생성됩니다.",
+      "createsAgent": "승인하면 에이전트가 생성됩니다.",
+      "approvalRequest": "승인 요청",
+      "onApproval": "승인 시: {{next}}"
+    },
+    "attention": {
+      "forUser": "@{{name}} 대상"
+    },
+    "attentionCloseMenu": {
+      "close": "닫기…",
+      "withdrawRequestMenu": "요청 철회…",
+      "restoreNow": "지금 복원",
+      "archiveForMe": "내 목록에서 보관",
+      "changeSnoozeTime": "다시 알림 시간 변경",
+      "transferTo": "넘기기…",
+      "transferDescription": "카드가 @{{from}}의 목록에서 빠지고 @{{to}}에게 갑니다. 넘긴 기록은 이력에 남습니다.",
+      "transferToUser": "@{{name}}에게 넘기기",
+      "withdrawTitle": "이 요청을 철회할까요?",
+      "withdrawDescription": "모든 사람에게서 요청이 닫히고, 에이전트에게 요청이 더 이상 유효하지 않다고 알립니다. 승인이 아닙니다. 되돌릴 수 없습니다.",
+      "withdrawReasonPlaceholder": "왜 더 이상 유효하지 않나요? (선택 사항, 이력과 에이전트에게 표시됨)",
+      "withdrawReasonLabel": "철회 사유",
+      "withdrawRequest": "요청 철회",
+      "snoozeForMe": "나에게만 다시 알림",
+      "snoozeUntilLabel": "다시 알림 시각",
+      "staleChip": "오래됨 · {{text}}",
+      "snoozedCards": "다시 알림 예정 카드",
+      "snoozedGroup": "다시 알림 예정 ({{n}})",
+      "staleCards": "오래된 카드",
+      "staleGroup": "오래됨 ({{n}})",
+      "withdrawing": "철회 중…",
+      "withdrawAllStale": "오래된 요청 모두 철회",
+      "withdrawStaleTitleOne": "오래된 요청 {{n}}건을 철회할까요?",
+      "withdrawStaleTitleMany": "오래된 요청 {{n}}건을 철회할까요?",
+      "withdrawStaleDescription": "각 요청이 모든 사람에게서 닫히고, 해당 에이전트에게 더 이상 유효하지 않다고 알립니다. 어느 것도 승인으로 처리되지 않습니다. 되돌릴 수 없습니다.",
+      "forOthersMany": "이 중 {{n}}건은 다른 사람의 요청입니다. 계속할까요?",
+      "listWithdrawn": "철회 대상",
+      "listRequired": "열린 채 유지: 필수 요청이므로 하나씩 철회하세요",
+      "listKept": "열린 채 유지: 철회할 요청 없음",
+      "staleReasonPlaceholder": "왜 더 이상 유효하지 않나요? (선택 사항, 이력과 에이전트들에게 표시됨)",
+      "staleReasonLabel": "오래된 요청 철회 사유",
+      "withdrawCountOne": "요청 {{n}}건 철회",
+      "withdrawCountMany": "요청 {{n}}건 철회"
+    },
+    "attentionInlineVerbs": {
+      "limitTooLow": "새 한도는 현재 지출보다 커야 합니다.",
+      "raiseLimit": "한도 올리기",
+      "raiseLimitResume": "한도 올리고 재개",
+      "runFailed": "실행이 실패했습니다",
+      "retryNotStarted": "재시도가 시작되지 않았습니다",
+      "retryFailed": "이 실행을 재시도하지 못했습니다",
+      "retryStartsNewRun": "재시도하면 새 실행이 시작됩니다.",
+      "retryRun": "실행 재시도",
+      "warningDismissed": "경고를 닫았습니다",
+      "keptPaused": "일시 중지를 유지했습니다",
+      "limitRaised": "한도를 올렸습니다",
+      "budgetUpdateFailed": "예산을 업데이트하지 못했습니다",
+      "newLimitLabel": "새 한도 (USD)",
+      "spentOf": "{{limit}} 중 {{spent}} 사용",
+      "percentUsed": "{{percent}}% 사용",
+      "budgetUsed": "예산 사용량",
+      "scopeLimitOther": "{{scope}} 한도",
+      "limit": "한도",
+      "workContinues": "한도에 도달할 때까지 업무가 계속됩니다",
+      "newRunsPaused": "새 실행이 일시 중지되었습니다",
+      "increaseLimit": "한도 늘리기…",
+      "spendIs": "지출이 한도 {{limit}} 중 {{spent}}입니다.",
+      "warningNoPause": "이 경고로 업무가 일시 중지되지는 않습니다.",
+      "scopePaused": "이 범위의 업무가 일시 중지되었습니다.",
+      "scopeLimit": {
+        "company": "회사 한도",
+        "agent": "에이전트 한도",
+        "project": "프로젝트 한도"
+      }
+    },
+    "attentionObligationEvidence": {
+      "ariaLabel": "이 요청에 포함된 항목"
+    },
+    "attentionViews": {
+      "decisionViews": "의사결정 보기",
+      "openUnassigned": "미배정 열기",
+      "whyMe": "왜 나에게 왔나요?",
+      "someone": "누군가",
+      "anotherPerson": "다른 사람",
+      "openToAssign": "열어서 배정",
+      "claiming": "맡는 중…",
+      "claim": "맡기",
+      "receipts": "처리 알림",
+      "reason": "사유: {{reason}}",
+      "dismissReceipt": "알림 닫기"
+    },
+    "classicWorkspace": {
+      "title": "클래식 작업공간",
+      "description": "표준 코디네이터 작업공간 대신 이전 작업공간을 사용합니다. 이 인스턴스의 모든 회사에서 내 화면이 바뀝니다.",
+      "hint": "기본값은 꺼짐입니다. 끄면 코디네이터로 돌아갑니다. 내 업무와 팀원의 설정은 바뀌지 않습니다.",
+      "localBoard": "이 로컬 인스턴스는 공유 로컬 보드 ID를 사용합니다.",
+      "enable": "클래식 작업공간 사용",
+      "saving": "작업공간 설정을 저장하는 중…",
+      "loading": "설정을 불러오는 중…"
+    },
+    "cloudTrialExhausted": {
+      "titleDone": "모델 제공자가 연결되었습니다",
+      "titleConnect": "계속하려면 모델 제공자를 연결하세요",
+      "bodyDone": "연결한 모델 제공자를 사용하도록 에이전트를 업데이트했습니다.",
+      "bodyNeedsAdmin": "이 에이전트들이 계속 실행되려면 회사 관리자가 모델 제공자를 연결해야 합니다.",
+      "bodyConnect": "계속하려면 모델 제공자를 연결해야 합니다. 연결하면 {{target}}의 설정을 자동으로 업데이트하고 중단한 지점부터 이어서 진행합니다.",
+      "yourAgent": "내 에이전트",
+      "allAgents": "에이전트 {{n}}개 모두",
+      "yourAgents": "내 에이전트",
+      "willUpdate": "업데이트 대상:",
+      "waitingOnProvider": "제공자 연결 대기 중:",
+      "readOnly": "이 회사의 에이전트 모델 설정에 읽기 전용 권한만 있습니다. 일시 중지된 에이전트 업무가 재개되도록 관리자에게 모델 제공자 연결을 요청하세요.",
+      "submit": "연결하고 에이전트 업데이트",
+      "migrating": "에이전트를 모델 제공자로 업데이트하는 중…",
+      "migratingHint": "하네스를 전환하고 일시 중지된 업무를 재개하는 중입니다.",
+      "errorTitle": "에이전트 업데이트를 마치지 못했습니다",
+      "errorFallback": "에이전트를 업데이트하는 중 예기치 않은 오류가 발생했습니다.",
+      "chooseAnother": "다른 제공자 선택",
+      "retryUpdate": "업데이트 다시 시도",
+      "resumed": "일시 중지된 업무가 자동으로 재개되었습니다.",
+      "continueToWorkspace": "작업공간으로 계속"
+    },
+    "companySettingsSidebar": {
+      "systemPlugins": "시스템 플러그인"
+    },
+    "contextUsage": {
+      "compacting": "압축 중…",
+      "compactNow": "지금 압축",
+      "pendingHint": "에이전트가 대화를 요약하는 중입니다. 보통 1분 안에 끝납니다.",
+      "availableHint": "지금까지의 대화를 요약해 에이전트가 계속 작업할 여유 공간을 만듭니다.",
+      "contextWindow": "컨텍스트 창",
+      "tokensOf": "{{total}} 토큰 중 {{used}}",
+      "updated": "{{time}} 업데이트",
+      "autoCompactNear": "{{tokens}} 근처에서 자동으로 압축됩니다.",
+      "closeToFull": "거의 가득 찼습니다. 에이전트가 곧 컨텍스트를 압축합니다.",
+      "inputCached": "{{input}} · 캐시 {{cached}}",
+      "lastRequest": "마지막 요청",
+      "inOut": "입력 {{input}} · 출력 {{output}}",
+      "compactions": "압축 횟수",
+      "ariaLabel": "컨텍스트 창: {{window}} 토큰 중 {{percent}}% 사용",
+      "ofWindow": "/ {{window}}"
+    },
+    "coordinatorAgentSwitcher": {
+      "ariaLabel": "에이전트 전환. 현재 {{name}}",
+      "title": "에이전트 전환"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { type ComponentType, useEffect, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bot,
@@ -40,6 +40,8 @@ import {
   tokenStatus,
 } from "./gateway-helpers";
 import { gatewaysQueryKey } from "./NewGatewayDialog";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 type PanelKey = string;
 type ClientIcon = ComponentType<{ className?: string }>;
@@ -92,7 +94,7 @@ export function ConnectClientDialog({
   );
   const tokenGroups = useMemo<SearchableSelectGroup<string, TokenOption>[]>(() => [{
     id: "tokens",
-    label: "Available this session",
+    label: t("upgrade1126C18.connectClient.availableThisSession"),
     options: availableTokens.map((token) => ({
       key: token.id,
       value: token.id,
@@ -130,15 +132,15 @@ export function ConnectClientDialog({
       onTokenCreated(token);
       setSelectedTokenId(token.id);
       pushToast({
-        title: "Token issued",
-        body: "The copy buttons now include its full Authorization header.",
+        title: t("upgrade1126C18.tokens.issued"),
+        body: t("upgrade1126C18.connectClient.issuedBody"),
         tone: "success",
       });
       await queryClient.invalidateQueries({ queryKey: gatewaysQueryKey(gateway.companyId) });
     },
     onError: (error) => pushToast({
-      title: "Token was not issued",
-      body: error instanceof Error ? error.message : String(error),
+      title: t("upgrade1126C18.tokens.notIssued"),
+      body: describeError(error).body,
       tone: "error",
     }),
   });
@@ -150,7 +152,7 @@ export function ConnectClientDialog({
     } catch (error) {
       pushToast({
         title: t("appsBrowserGateway.gateway.copyFailed"),
-        body: error instanceof Error ? error.message : t("appsBrowserGateway.gateway.clipboardUnavailable"),
+        body: describeError(error).body,
         tone: "error",
       });
     }
@@ -178,40 +180,39 @@ export function ConnectClientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Client snippets
+            {t("upgrade1126C18.gateways.clientSnippets")}
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="button" aria-label="About client snippets" className="text-muted-foreground hover:text-foreground">
+                <button type="button" aria-label={t("upgrade1126C18.connectClient.aboutAria")} className="text-muted-foreground hover:text-foreground">
                   <HelpCircle className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent className="max-w-xs text-xs">
-                Give this MCP gateway configuration to your tool. It does not give it access to Paperclip or
-                skills; it only gateways calls between the client and the tools exposed here.
+              <TooltipContent className={cn("max-w-xs text-xs", ANALYTICS_MASK_CLASS)}>
+                {t("upgrade1126C18.connectClient.aboutTooltip")}
               </TooltipContent>
             </Tooltip>
           </DialogTitle>
           <DialogDescription>
-            Choose a client and copy a complete, authenticated configuration.
+            {t("upgrade1126C18.connectClient.description")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-          <span className="text-xs font-medium text-muted-foreground">Authorization</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("upgrade1126C18.connectClient.authorization")}</span>
           {availableTokens.length > 0 ? (
             <SearchableSelect<string, TokenOption>
               value={selectedTokenId}
               groups={tokenGroups}
               onValueChange={setSelectedTokenId}
-              placeholder="Issue a token"
-              searchPlaceholder="Search tokens…"
-              emptyMessage="No copyable tokens."
+              placeholder={t("upgrade1126C18.connectClient.issueToken")}
+              searchPlaceholder={t("upgrade1126C18.connectClient.searchTokens")}
+              emptyMessage={t("upgrade1126C18.connectClient.noCopyableTokens")}
               contentWidth="auto"
               triggerClassName="h-8 w-auto max-w-xs rounded-full px-3"
-              renderValue={(option) => option ? `${option.label} · ${maskedTokenLabel(option.token)}` : "Issue a token"}
+              renderValue={(option) => option ? `${option.label} · ${maskedTokenLabel(option.token)}` : t("upgrade1126C18.connectClient.issueToken")}
               renderOption={(option) => (
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate">{option.label}</span>
@@ -221,7 +222,7 @@ export function ConnectClientDialog({
                 </span>
               )}
               createItem={{
-                render: () => <span>+ Issue a new token</span>,
+                render: () => <span>{t("upgrade1126C18.connectClient.issueNewToken")}</span>,
                 onSelect: issueToken,
               }}
             />
@@ -234,7 +235,7 @@ export function ConnectClientDialog({
               disabled={issueTokenMutation.isPending}
               onClick={issueToken}
             >
-              {issueTokenMutation.isPending ? "Issuing…" : "Issue a token"}
+              {issueTokenMutation.isPending ? t("upgrade1126C18.tokens.issuing") : t("upgrade1126C18.connectClient.issueToken")}
             </Button>
           )}
           {selectedToken ? (
@@ -242,24 +243,24 @@ export function ConnectClientDialog({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void copyText(`Authorization: Bearer ${selectedToken.token}`, "Authorization header")}
+              onClick={() => void copyText(`Authorization: Bearer ${selectedToken.token}`, t("upgrade1126C18.connectClient.authorizationHeader"))}
             >
               <Copy className="mr-1 h-3.5 w-3.5" />
-              Copy header
+              {t("upgrade1126C18.connectClient.copyHeader")}
             </Button>
           ) : null}
         </div>
 
         {!selectedToken ? (
           <p className="text-xs text-muted-foreground">
-            Issue a token before copying a snippet; the full <code>Authorization: Bearer …</code> header is
-            required. Existing token secrets cannot be retrieved again, so only tokens issued in this page
-            session can fill a snippet.
+            {t("upgrade1126C18.connectClient.issueBeforeCopy", { interpolation: { skipOnVariables: true } })
+              .split("{{header}}")
+              .flatMap<ReactNode>((part, index) => (index === 0 ? [part] : [<code key={index}>Authorization: Bearer …</code>, part]))}
           </p>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-(--gtc-10)">
-          <nav className="flex gap-1 overflow-x-auto sm:flex-col" aria-label="Clients">
+          <nav className="flex gap-1 overflow-x-auto sm:flex-col" aria-label={t("upgrade1126C18.connectClient.clientsAria")}>
             {snippets.map((snippet) => {
               const Icon = CLIENT_ICONS[snippet.client];
               return (
@@ -290,7 +291,7 @@ export function ConnectClientDialog({
               )}
             >
               <LinkIcon className="h-4 w-4 shrink-0" />
-              Raw URL
+              {t("upgrade1126C18.connectClient.rawUrl")}
             </button>
           </nav>
 
@@ -298,19 +299,19 @@ export function ConnectClientDialog({
             {active === "raw_url" ? (
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-foreground">Endpoint URL</div>
+                  <div className="text-sm font-medium text-foreground">{t("upgrade1126C18.connectClient.endpointUrl")}</div>
                   <div className="flex items-center gap-2">
                     <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
                       {endpoint}
                     </code>
-                    <Button variant="outline" size="sm" onClick={() => void copyText(endpoint, "Endpoint URL")}>
+                    <Button variant="outline" size="sm" onClick={() => void copyText(endpoint, t("upgrade1126C18.connectClient.endpointUrl"))}>
                       <Copy className="mr-1 h-3.5 w-3.5" />
-                      Copy
+                      {t("appsResidualRound3.copy")}
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-foreground">Authorization header</div>
+                  <div className="text-sm font-medium text-foreground">{t("upgrade1126C18.connectClient.authorizationHeader")}</div>
                   <code className="block truncate rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
                     {selectedToken ? `Authorization: Bearer ${maskedTokenLabel(selectedToken)}` : "Authorization: Bearer pcgw_•••"}
                   </code>
@@ -324,7 +325,7 @@ export function ConnectClientDialog({
                     variant="outline"
                     size="sm"
                     disabled={!copyConfigText}
-                    onClick={() => copyConfigText && void copyText(copyConfigText, `${activeSnippet.label} config`)}
+                    onClick={() => copyConfigText && void copyText(copyConfigText, t("upgrade1126C18.connectClient.configLabel", { client: activeSnippet.label }))}
                   >
                     <Copy className="mr-1 h-3.5 w-3.5" />
                     {t("appsResidualRound3.copy")}
@@ -344,8 +345,7 @@ export function ConnectClientDialog({
             )}
 
             <p className="text-xs text-muted-foreground">
-              Treat the token like a password. Anyone holding it can call the tools this gateway allows. Revoke
-              it if it leaks.
+              {t("upgrade1126C18.connectClient.treatLikePassword")}
             </p>
           </div>
         </div>

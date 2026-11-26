@@ -1,0 +1,275 @@
+{
+  "upgrade1126A05": {
+    "common": {
+      "notRight": "Not right",
+      "keepIt": "Keep it",
+      "exampleFundraising": "e.g. Fundraising"
+    },
+    "runHistory": {
+      "heading": "Recent run history",
+      "empty": "No failed runs on visible tasks.",
+      "columnsLabel": "Run history columns",
+      "runLog": "Run log",
+      "recorded": "Recorded",
+      "runLogLabel": "{{agent}} run log for {{task}}",
+      "showOlder": "Show older runs"
+    },
+    "needsYou": {
+      "cardType": {
+        "answerQuestions": "Answer questions",
+        "makeChoice": "Make a choice",
+        "reviewPlan": "Review a plan",
+        "confirm": "Confirm or decline",
+        "suggestedTasks": "Accept suggested tasks",
+        "reviewDeliverable": "Review a deliverable",
+        "reviewItems": "Review items",
+        "boardApproval": "Approve a request",
+        "joinRequest": "Review a join request",
+        "toolAccess": "Approve tool or secret access",
+        "connectService": "Connect a service",
+        "reviewTask": "Review a task",
+        "failedRun": "Fix a failed run",
+        "budgetStop": "Resolve a budget stop",
+        "blockedTask": "Unblock a task",
+        "recovery": "Recover a run",
+        "hireAgent": "Approve an agent hire",
+        "approveStrategy": "Approve a strategy",
+        "budgetOverride": "Approve a budget override",
+        "agentError": "Fix an agent error",
+        "budgetWarning": "Review a budget warning"
+      },
+      "sections": {
+        "decisions": "Decisions",
+        "problems": "Problems",
+        "updates": "Updates"
+      },
+      "parts": {
+        "aTeammate": "A teammate",
+        "from": "from {{name}}",
+        "whyMe": "Why me? {{reason}}",
+        "someone": "someone",
+        "noOwnerYet": "No owner yet",
+        "claim": "Claim",
+        "claiming": "Claiming…",
+        "openToAssign": "Open to assign",
+        "receiptSomeone": "Someone",
+        "viewRequestUpdate": "View a request update",
+        "yourRequest": "Your request",
+        "viewRequest": "View request"
+      },
+      "bodies": {
+        "assignedTo": "Assigned to {{name}}",
+        "reviewStalled": "Review stalled",
+        "stalledNote": "No reviewer, approval or run is moving this review.",
+        "blocksTask": "Blocks {{task}}",
+        "blocksTaskAndMore": "Blocks {{task}} and {{count}} more",
+        "blocksOneTask": "Blocks 1 task",
+        "blocksTasks": "Blocks {{count}} tasks",
+        "blocked": "Blocked",
+        "openBlockingTask": "Open blocking task",
+        "recoveryKind": {
+          "missingDisposition": "No next step chosen",
+          "deliberateWaitWithoutTarget": "Waiting on nothing",
+          "strandedAssignedIssue": "Task stranded",
+          "workspaceValidation": "Workspace unavailable",
+          "configurationValidation": "Configuration missing",
+          "activeRunWatchdog": "Run gone quiet",
+          "issueGraphLiveness": "Task needs a next step"
+        },
+        "recovery": "Recovery",
+        "recoveryEscalated": "Recovery escalated",
+        "recoveryPaused": "Recovery paused",
+        "recoveryNote": "Resolve, reassign or cancel it in the recovery control on the task.",
+        "openRecovery": "Open recovery"
+      }
+    },
+    "envVars": {
+      "looksLikeSecretValue": "Looks like a secret value — put the variable name here (e.g. GH_TOKEN) and store the token in Value"
+    },
+    "contextUsage": {
+      "compactionUnavailable": "Compaction is unavailable right now.",
+      "compactFailedTitle": "Could not compact the context",
+      "tryAgain": "Try again in a moment.",
+      "loadAction": "load the context window"
+    },
+    "mcpApp": {
+      "widgetFrom": "Widget from {{app}}",
+      "openFullScreenLabel": "Open {{app}} {{name}} full screen",
+      "openFullScreen": "Open full screen",
+      "notLoadedYet": "{{label}} (not loaded yet)",
+      "unsupportedBrowser": "This browser can't show this app's widget safely. The tool result is still in the activity.",
+      "wantsToSendLabel": "{{app}} wants to send a message",
+      "wantsToSend": "{{app}} wants to send:",
+      "messageNotSent": "The message could not be sent.",
+      "viewNotShown": "This app's view could not be shown.",
+      "appFallback": "App",
+      "appFallbackLower": "app",
+      "loadingView": "Loading {{app}} view",
+      "showingFullScreen": "Showing full screen",
+      "backToChat": "Back to chat",
+      "exitFullScreen": "Exit full screen",
+      "viewGone": "This {{app}} view is no longer available.",
+      "viewFailed": "{{app}} could not show this view. The tool result is still in the row above."
+    },
+    "addExisting": {
+      "unavailable": {
+        "project": "That project is no longer available to you. It may have been deleted or made private.",
+        "task": "That task is no longer available to you. It may have been deleted or made private.",
+        "routine": "That routine is no longer available to you. It may have been deleted or made private.",
+        "skill": "That skill is no longer available to you. It may have been deleted or made private."
+      },
+      "addButton": {
+        "project": "Add existing project",
+        "task": "Add existing task",
+        "routine": "Add existing routine",
+        "skill": "Add existing skill"
+      },
+      "searchPlaceholder": {
+        "project": "Search projects…",
+        "task": "Search tasks…",
+        "routine": "Search routines…",
+        "skill": "Search skills…"
+      },
+      "searchLabel": {
+        "project": "Search projects",
+        "task": "Search tasks",
+        "routine": "Search routines",
+        "skill": "Search skills"
+      },
+      "loadAction": {
+        "project": "load projects",
+        "task": "load tasks",
+        "routine": "load routines",
+        "skill": "load skills"
+      },
+      "allLinked": {
+        "project": "Every matching project is already here.",
+        "task": "Every matching task is already here.",
+        "routine": "Every matching routine is already here.",
+        "skill": "Every matching skill is already here."
+      },
+      "noneFound": {
+        "project": "No projects found.",
+        "task": "No tasks found.",
+        "routine": "No routines found.",
+        "skill": "No skills found."
+      }
+    },
+    "addResponsibility": {
+      "formIncomplete": "The form is incomplete",
+      "title": "Add a responsibility",
+      "description": "Something you own, with a bar for success and a number that shows whether you are meeting it.",
+      "whatDoYouOwn": "What do you own?",
+      "titlePlaceholder": "e.g. Investor pipeline",
+      "titleMissing": "Name what you own",
+      "area": "Area",
+      "noArea": "No area",
+      "newArea": "New area…",
+      "newAreaName": "New area name",
+      "newAreaMissing": "Name the new area",
+      "addFailed": "Couldn’t add the responsibility. {{detail}}",
+      "submit": "Add responsibility"
+    },
+    "agentsWorking": {
+      "noAgentsYet": "No agents on this yet",
+      "agentsOnThis": "Agents on this: {{names}}",
+      "noAgentWorking": "No agent is working on this yet. Give one a task, a routine or a project below."
+    },
+    "areaDialogs": {
+      "addTitle": "Add an area",
+      "addDescription": "What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no deadline; the responsibilities you own sit under it.",
+      "addFailed": "Couldn’t add the area. {{detail}}",
+      "addSubmit": "Add area",
+      "renameTitle": "Rename area",
+      "renameDescription": "Everyone in the company sees the new name.",
+      "renameFailed": "Couldn’t rename the area. {{detail}}",
+      "saveName": "Save name",
+      "archiveTitle": "Archive {{title}}?",
+      "archiveBody": "It is archived for everyone in the company, and nothing new can be filed under it.",
+      "ownedOne": "Your responsibility in it stays there until you move it to another area.",
+      "ownedMany": "Your {{count}} responsibilities in it stay there until you move them to another area.",
+      "restoreLater": "You can restore it later.",
+      "archiveFailed": "Couldn’t archive the area. {{detail}}",
+      "archiveSubmit": "Archive area"
+    },
+    "automationParts": {
+      "copyLabel": "Copy {{label}}",
+      "copyFailed": "Couldn’t copy; select the text and copy it.",
+      "securedBearer": "Each call sends the secret as a bearer token: Authorization: Bearer <secret>.",
+      "securedNone": "Calls are not signed: the address itself is the secret.",
+      "securedSigned": "Calls are signed with the secret.",
+      "giveAddress": "Give the other system this address. Each call (POST) starts one run.",
+      "addressToCall": "Address to call",
+      "saveSecretNow": "Save the secret now: it is shown only this once. {{secured}}",
+      "secretShownOnce": "{{secured}} The secret was shown once, when it was set up.",
+      "newSecretBefore": " You can make a new one from ",
+      "newSecretLink": "the automation’s page",
+      "newSecretAfter": "."
+    },
+    "automationProposal": {
+      "noResponsibility": "No responsibility: the task is not filed under one.",
+      "listAnd": " and ",
+      "onSchedule": "On a schedule: {{label}}",
+      "fromWebhook": "From a webhook, when another system calls it",
+      "standingCheck": "A standing check: {{label}}",
+      "calledBy": "Called by: {{caller}}",
+      "looksFor": "Looks for: {{what}}",
+      "whenFound": "When it finds it: {{action}}",
+      "setUp": "Automation set up:",
+      "settingUp": "Setting up the automation…",
+      "replaced": "Proposed automation, replaced by a newer one: ",
+      "notThis": "Not this automation: ",
+      "cardLabel": "Proposed automation for {{title}}",
+      "proposedBefore": "{{agent}} proposed an automation for ",
+      "proposedAfter": "",
+      "eachTime": "Each time",
+      "howItStarts": "How it starts",
+      "whoRunsIt": "Who runs it",
+      "filedUnder": "Filed under",
+      "webhookNote": "Once it is set up, you get the address to call and its secret to give that system.",
+      "whatShouldChange": "What should change? (optional)",
+      "reasonPlaceholder": "e.g. Run it on Mondays instead, and only for paying customers",
+      "setItUp": "Set it up"
+    },
+    "barModule": {
+      "yourAgent": "Your agent",
+      "proposes": "{{agent}} proposes",
+      "keep": "Keep",
+      "alwaysKept": "Always kept",
+      "dropLabel": "Drop “{{title}}”",
+      "drop": "Drop",
+      "useThisBar": "Use this bar",
+      "optionsFor": "Options for “{{title}}”",
+      "showAs": "Show as",
+      "loadMeasures": "load the measures",
+      "showAsFailed": "Couldn’t change how it is shown. {{detail}}",
+      "removeTitle": "Remove “{{title}}”?",
+      "readingsKept": "Its readings are kept.",
+      "removeFailed": "Couldn’t remove it. {{detail}}",
+      "anAgent": "an agent",
+      "yourAgentLower": "your agent",
+      "moreForBar": "More for the bar",
+      "editByHand": "Edit by hand",
+      "setByHand": "Set it by hand",
+      "recordReading": "Record a reading",
+      "changeWith": "Change it with {{agent}}",
+      "noBar": "No bar.",
+      "howWillYouKnow": "How will you know this is going well?",
+      "noAgentFree": "No agent is free to talk it through.",
+      "setWith": "Set it with {{agent}}",
+      "setWithAnAgent": "Set it with an agent",
+      "heading": "The bar",
+      "talkingWith": "Talking it through with {{agent}}.",
+      "openConversation": "Open the conversation",
+      "startFailed": "Couldn’t start the conversation. {{detail}}",
+      "loadConversation": "load the bar conversation",
+      "visualization": {
+        "number": "Number",
+        "percent": "Percent",
+        "yesNo": "Yes / No",
+        "trend": "Trend",
+        "perWeek": "Per week"
+      }
+    }
+  }
+}

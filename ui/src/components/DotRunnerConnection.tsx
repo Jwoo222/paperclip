@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
+import { describeError } from "../api/errors";
 import { Button } from "./ui/button";
 import { buildDotSetupPrompt } from "../lib/dot-setup-prompt";
 import { AgentSetupPrompt } from "./AgentSetupPrompt";
 import { t } from "@/i18n";
+import { QueryErrorState, useQueryView } from "./QueryView";
 
 interface Connection {
   enabled: boolean;
   resourceUrl: string | null;
-  binding: { id: string; status: string; connected: boolean; subscriptionVerified: boolean; hasPendingChallenge: boolean;
+  binding: { id: string; status: string; connected: boolean; subscriptionVerified: boolean; subscriptionExpired?: boolean; hasPendingChallenge: boolean;
     assignment?: { status: string; attentionRequired: boolean } | null } | null;
 }
 
@@ -26,6 +28,10 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
     refetchInterval: query => query.state.data?.binding?.status === "pairing" ||
       (query.state.data?.binding?.connected && !query.state.data.binding.subscriptionVerified) ||
       query.state.data?.binding?.hasPendingChallenge || query.state.data?.binding?.assignment ? 5000 : false });
+  // Read the connection state through the shared view: cached data stays
+  // visible while a transient refetch fails,and a no-data failure shows
+  // readable copy with Retry.
+  const stateView = useQueryView(state);
   const pair = useMutation({ mutationFn: () => api.post<{ bindingId: string; pairingCode: string; expiresAt: string }>(path, {}),
     onSuccess: result => { setPairing(result); onBinding(result.bindingId); void client.invalidateQueries({ queryKey: key }); } });
   const test = useMutation({ mutationFn: () => api.post(path + "/event-test", {}),
@@ -47,16 +53,17 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
     if (existingBindingId && existingBindingId !== bindingId && !revoke.isPending) onBinding(existingBindingId);
   }, [existingBindingId, bindingId, onBinding, revoke.isPending]);
   if (!agentId) return <p className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.dotRunnerConnection.saveAgentFirst")}</p>;
-  const error = state.error ?? pair.error ?? test.error ?? revoke.error;
+  const mutationError = pair.error ?? test.error ?? revoke.error;
   const b = state.data?.binding;
   const setupPrompt = pairing && state.data?.resourceUrl && companyId && agentId
     ? buildDotSetupPrompt({ companyId, agentId, resourceUrl: state.data.resourceUrl, ...pairing })
     : "";
   return <div className="space-y-3">
     <p className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.dotRunnerConnection.intro")}</p>
-    {state.data && !state.data.enabled && <p className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.dotRunnerConnection.enableInExperimental")}</p>}
+    {state.data && !state.data.enabled && <p className="text-sm text-muted-foreground">{t("upgrade1126C02.dotRunnerConnection.enableInExperimental")}</p>}
     {state.data?.resourceUrl && <p className="text-sm break-all">{t("upgrade1029NewComponents.dotRunnerConnection.privateMcpUrl")} <code>{state.data.resourceUrl}</code></p>}
-    {b && <p className="text-sm">{t("upgrade1029NewComponents.dotRunnerConnection.connectionStatus", { status: b.status, subscription: b.subscriptionVerified ? t("upgrade1029NewComponents.dotRunnerConnection.verified") : t("upgrade1029NewComponents.dotRunnerConnection.required") })}</p>}
+    {b && <p className="text-sm">{t("upgrade1029NewComponents.dotRunnerConnection.connectionStatus", { status: b.status, subscription: b.subscriptionVerified ? t("upgrade1029NewComponents.dotRunnerConnection.verified") : b.subscriptionExpired ? t("upgrade1126C02.dotRunnerConnection.expired") : t("upgrade1029NewComponents.dotRunnerConnection.required") })}</p>}
+    {b?.subscriptionExpired && <p className="text-sm text-muted-foreground">{t("upgrade1126C02.dotRunnerConnection.subscriptionExpiredHelp")}</p>}
     {b?.assignment && <p className="text-sm">{t("upgrade1029NewComponents.dotRunnerConnection.assignment", { state: b.assignment.status === "offered" ? t("upgrade1029NewComponents.dotRunnerConnection.waitingForAccept") : t("upgrade1029NewComponents.dotRunnerConnection.acceptedByDot") })}</p>}
     {b?.assignment?.attentionRequired && <p className="text-sm text-destructive" role="alert">{t("upgrade1029NewComponents.dotRunnerConnection.attentionRequired")}</p>}
     {pairing && setupPrompt && b?.status === "pairing" && <div className="space-y-2">
@@ -78,6 +85,15 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
       {b && <Button type="button" variant="outline" disabled={revoke.isPending} onClick={() => revoke.mutate()}>{t("upgrade1029NewComponents.dotRunnerConnection.revokeConnection")}</Button>}
     </div>
     {b?.hasPendingChallenge && <p className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.dotRunnerConnection.waitingForChallenge")}</p>}
-    {error && <p className="text-sm text-destructive" role="alert">{error instanceof Error ? error.message : t("environmentsExtra.terminalConnectionFailed")}</p>}
+    {stateView.kind === "error" && (
+      <QueryErrorState
+        size="inline"
+        error={stateView.error}
+        action={t("upgrade1126C02.dotRunnerConnection.loadAction")}
+        onRetry={stateView.retry}
+        retrying={stateView.isFetching}
+      />
+    )}
+    {mutationError && <p role="alert" className="text-sm text-destructive">{describeError(mutationError).body}</p>}
   </div>;
 }

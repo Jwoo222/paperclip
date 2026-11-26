@@ -1,0 +1,153 @@
+{
+  "upgrade1126A11": {
+    "genericMcp": {
+      "authOptions": {
+        "auto": {
+          "title": "Paperclip이 확인",
+          "description": "Paperclip이 서버에 필요한 것을 묻고 단계별로 안내합니다."
+        },
+        "bearer": {
+          "description": "Paperclip이 키를 Authorization 헤더로 보냅니다."
+        },
+        "oauth": {
+          "description": "제공자 화면에서 로그인합니다."
+        },
+        "customHeaders": {
+          "description": "자체 헤더 이름을 쓰는 서버용입니다."
+        },
+        "none": {
+          "description": "주소만 알면 누구나 서버에 접속할 수 있습니다."
+        }
+      },
+      "summary": {
+        "none": "로그인하지 않습니다. 주소만 알면 누구나 서버에 접속할 수 있습니다.",
+        "bearer": "키 또는 토큰으로 로그인합니다.",
+        "customHeaders": "맞춤 헤더로 로그인합니다.",
+        "customHeadersOne": "맞춤 헤더 {{count}}개로 로그인합니다.",
+        "customHeadersMany": "맞춤 헤더 {{count}}개로 로그인합니다.",
+        "oauthOwnClient": "직접 등록한 클라이언트 ID로 제공자 화면에서 로그인합니다.",
+        "oauth": "제공자 화면에서 로그인합니다.",
+        "auto": "Paperclip이 서버에 로그인 방법을 묻습니다."
+      },
+      "keyPlaceholder": "키 또는 토큰을 붙여 넣으세요",
+      "keyHint": "에이전트에게 필요한 범위만큼 이 키에 권한을 주세요. Paperclip은 키의 권한을 늘릴 수 없습니다.",
+      "valueFor": "{{name}} 값",
+      "removeNamed": "{{name}} 삭제",
+      "removeHeader": "헤더 삭제",
+      "headerSecretsNote": "값은 시크릿으로 저장되며 다시 읽을 수 없습니다.",
+      "useOwnClientId": "직접 등록한 클라이언트 ID 사용",
+      "ownClientHint": "서버가 허용하면 Paperclip이 로그인 설정을 자동으로 합니다. 서버 문서에서 Paperclip을 먼저 직접 등록하라고 할 때만 입력하세요.",
+      "clientSecret": "클라이언트 시크릿",
+      "guidedSetup": "Paperclip에 {{name}} 안내 설정이 있습니다.",
+      "useEntry": "{{name}} 사용",
+      "howSignIn": "이 서버는 어떻게 로그인하나요?",
+      "signInGroupLabel": "이 서버의 로그인 방식",
+      "machineTitle": "머신 로그인",
+      "machineDescription": "회사의 자동화가 자체 등록 클라이언트로 로그인합니다. 사람이 로그인하지 않습니다."
+    },
+    "machineSignIn": {
+      "methods": {
+        "paperclipKey": {
+          "label": "Paperclip 키(권장)",
+          "hint": "Paperclip이 키를 만들고 개인 키는 직접 보관합니다. 제공자에는 공개 키만 등록하므로 비밀 정보를 복사하지 않습니다."
+        },
+        "clientSecret": {
+          "hint": "시크릿만 발급하는 제공자용입니다. Paperclip이 안전하게 저장하며 다시 보여 주지 않습니다."
+        }
+      },
+      "intro": "회사가 소유한 자동화용입니다. 에이전트는 특정 사람이 아니라, Paperclip용으로 설정한 제공자 클라이언트로 이 연결을 사용합니다. 공유 연결만 머신 로그인을 쓸 수 있습니다.",
+      "errorTitle": "머신 로그인에 실패했습니다",
+      "methodGroupLabel": "Paperclip의 신원 증명 방식",
+      "signInService": "로그인 서비스",
+      "signInServiceHint": "비워 두면 Paperclip이 {{host}}에 로그인할 곳을 묻습니다. 아니면 제공자 문서에 있는 주소나 토큰 URL을 입력하세요.",
+      "foundAutomatically": "자동으로 찾음",
+      "clientIdAfterKeyHint": "키를 등록한 뒤에 입력해도 됩니다.",
+      "scopes": "범위(scope)",
+      "scopesHint": "선택 사항입니다. 제공자 문서에 적힌 대로 공백으로 구분하세요.",
+      "registerPublicKey": "이 공개 키를 제공자의 Paperclip 클라이언트에 등록하세요. 비밀 정보가 아니므로 제공자 콘솔에 붙여 넣거나 관리자에게 보내도 됩니다.",
+      "publicKeyPem": "공개 키(PEM)",
+      "publicKeyJson": "공개 키(JSON)",
+      "clientIdConfirmHint": "제공자가 Paperclip 클라이언트에 표시하는 ID입니다.",
+      "clientSecretSavedHint": "저장되어 있습니다. 바꿀 때만 새 값을 입력하세요.",
+      "scopesShortHint": "선택 사항입니다. 공백으로 구분하세요.",
+      "creatingKey": "키 만드는 중…",
+      "createKey": "키 만들기"
+    },
+    "googleAccess": {
+      "contentDeletionNotice": "그다음 Paperclip은 에이전트가 이 연결로 Google에서 읽은 내용, 곧 저장된 도구 결과와 이 연결을 쓴 실행의 기록을 삭제합니다. 삭제는 바로 시작됩니다. 아직 진행 중인 실행은 끝날 때까지 기다리며, 모든 단계가 성공할 때까지 계속 시도합니다. 에이전트가 업무에 남긴 댓글·문서·파일은 그대로 남습니다.",
+      "openConnections": "Google 계정 연결 열기",
+      "ended": "이 Google 계정에 대한 Paperclip의 접근 권한도 Google에서 해제되었습니다.",
+      "endedUnconfirmed": "Paperclip의 접근 권한이 Google에서 해제되었습니다. 여기에 Google 계정을 두 개 이상 연결했다면 Google 계정의 서드파티 연결에서 한 번 더 확인하세요.",
+      "otherConnectionsRemain": "다른 Paperclip 연결이 아직 이 Google 계정을 쓰고 있어, 그 연결도 삭제할 때까지 Google은 Paperclip의 접근 권한을 유지합니다.",
+      "retrying": "Google이 아직 Paperclip의 접근 권한 해제를 확인하지 않았습니다. Paperclip이 자동으로 계속 시도합니다.",
+      "notEndedConnection": "Paperclip이 연결을 삭제했지만 Google에서 접근 권한을 해제하지 못했습니다. Google 계정의 서드파티 연결에서 Paperclip을 직접 삭제할 수 있습니다.",
+      "notEndedCredentials": "Paperclip이 자격 증명을 삭제했지만 Google에서 접근 권한을 해제하지 못했습니다. Google 계정의 서드파티 연결에서 Paperclip을 직접 삭제할 수 있습니다.",
+      "signInNotDeleted": "Paperclip이 저장된 Google 로그인을 삭제하지 못했습니다. 다시 연결 해제해 재시도하세요.",
+      "signInKeptShared": "다른 연결이 아직 이 저장된 Google 로그인을 쓰고 있어 Paperclip이 그대로 두었습니다.",
+      "signInDeleted": "Paperclip이 저장된 Google 로그인을 삭제했습니다.",
+      "signInStaysValid": "Google 계정의 서드파티 연결에서 삭제하기 전까지 이 로그인은 Google에서 계속 유효합니다. 그곳에서 삭제하면 모든 곳의 Antigravity에서도 이 Google 계정이 로그아웃됩니다.",
+      "retryEnded": "Google이 이 Google 계정에 대한 Paperclip의 접근 권한 해제를 확인했습니다",
+      "retryOtherConnectionsRemain": "다른 Paperclip 연결이 이 Google 계정을 쓰고 있어 Google이 Paperclip의 접근 권한을 유지했습니다",
+      "retryGaveUp": "Paperclip이 확인을 받지 못한 채 Google 접근 권한 해제 시도를 멈췄습니다"
+    },
+    "agentChat": {
+      "chooseAgentFromCompany": "이 회사의 에이전트를 선택하세요.",
+      "markReadFailed": "이 채팅을 읽음으로 표시하지 못했습니다."
+    },
+    "attention": {
+      "claimed": "가져왔습니다",
+      "claimedBody": "{{title}} 항목이 이제 '나에게'에 있습니다.",
+      "claimedBodyGeneric": "카드가 이제 '나에게'에 있습니다.",
+      "claimFailed": "이 카드를 가져오지 못했습니다",
+      "dismissReceiptFailed": "이 알림을 닫지 못했습니다",
+      "closeToast": {
+        "withdraw": "요청을 철회했습니다",
+        "archive": "내 목록에서 보관했습니다",
+        "snooze": "내 목록에서 나중에 다시 표시합니다"
+      },
+      "restored": "복원했습니다",
+      "restoreFailed": "이 카드를 복원하지 못했습니다",
+      "snoozedUntil": "{{time}}에 다시 표시됩니다.",
+      "withdrawFailed": "이 요청을 철회하지 못했습니다",
+      "hideFailed": "이 카드를 숨기지 못했습니다",
+      "transferred": "@{{name}}에게 넘겼습니다",
+      "transferFailed": "이 카드를 넘기지 못했습니다",
+      "alreadyAnswered": "{{count}}건은 이미 다른 사람이 답했습니다.",
+      "couldNotWithdraw": "{{count}}건은 철회하지 못했습니다.",
+      "withdrewOne": "오래된 요청 1건을 철회했습니다",
+      "withdrewMany": "오래된 요청 {{count}}건을 철회했습니다"
+    },
+    "authorizationWindow": {
+      "allowWindow": "로그인 창을 허용한 뒤 다시 시도해 계정을 새로 고치세요."
+    },
+    "coordinatorWorkspace": {
+      "accountChanged": "계정이 바뀌었습니다. 작업공간 설정을 다시 불러온 뒤 다시 시도하세요.",
+      "signInFirst": "작업공간을 바꾸려면 먼저 로그인하세요."
+    },
+    "autosave": {
+      "offline": "다시 연결되면 저장합니다",
+      "paused": "자동 저장이 일시 중지되었습니다",
+      "failedWithReason": "저장하지 못했습니다({{reason}})",
+      "failed": "저장하지 못했습니다"
+    },
+    "pinnedNavigation": {
+      "saveFailed": "고정 항목을 저장하지 못했습니다. 브라우저 저장소를 허용한 뒤 다시 시도하세요."
+    },
+    "stagedFiles": {
+      "restoreFailed": "저장된 파일을 복원하지 못했습니다. 업무를 만들기 전에 다시 첨부하세요.",
+      "saveFailed": "이 브라우저에 파일을 저장하지 못했습니다. 업무를 만들 때까지 이 페이지를 열어 두세요."
+    },
+    "taskArchive": {
+      "restoreFailed": "복원 실패",
+      "taskArchived": "업무를 보관했습니다"
+    },
+    "taskCancellation": {
+      "unavailable": "지금은 업무를 취소할 수 없습니다. 새로 고친 뒤 다시 시도하세요.",
+      "subtasksRefreshFailed": "업무는 취소했지만 하위 업무를 새로 고치지 못했습니다. 하위 업무를 다시 취소해 보세요.",
+      "subtasksFailed": "업무는 취소했지만 다음 하위 업무는 취소하지 못했습니다: {{list}}. 다시 취소해 보세요."
+    },
+    "updateIssue": {
+      "someSubtasksNotCanceled": "일부 하위 업무를 취소하지 못했습니다"
+    }
+  }
+}

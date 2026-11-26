@@ -8,6 +8,7 @@ import { agentsApi } from "@/api/agents";
 import { heartbeatsApi } from "@/api/heartbeats";
 import { routinesApi } from "@/api/routines";
 import { EmptyState } from "@/components/EmptyState";
+import { QueryErrorState, useQueryView, type QueryViewState } from "@/components/QueryView";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,21 +46,19 @@ function readableSource(source: string) {
 }
 
 function routineRunTitle(run: RoutineRunSummary) {
-  return run.linkedIssue?.title ?? run.trigger?.label ?? tNewUi("newUi.kdda37a7a9c9f");
+  return run.linkedIssue?.title ?? run.trigger?.label ?? tNewUi("upgrade1126C18.runs.routineRunFallback");
 }
 
 function RoutineScopedRuns({
   runs,
-  isLoading,
-  error,
-  onRetry,
+  view,
 }: {
   runs: RoutineRunSummary[];
-  isLoading: boolean;
-  error: Error | null;
-  onRetry: () => void;
+  view: QueryViewState<RoutineRunSummary[]>;
 }) {
-  if (isLoading) {
+  // A loaded list stays on screen through a failed refetch; an outage before
+  // the first load reads as loading, and only a real failure shows copy.
+  if (view.kind === "loading" || view.kind === "reconnecting") {
     return (
       <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
         {tNewUi("newUi.k7a7812b78692")}
@@ -67,12 +66,14 @@ function RoutineScopedRuns({
     );
   }
 
-  if (error) {
+  if (view.kind === "error") {
     return (
-      <div className="flex flex-col items-center gap-3 border-y border-border py-14 text-center">
-        <p className="text-sm text-muted-foreground">{error.message}</p>
-        <Button variant="outline" size="sm" onClick={onRetry}>{tNewUi("newUi.kd8b8392e2c54")}</Button>
-      </div>
+      <QueryErrorState
+        error={view.error}
+        action={tNewUi("upgrade1126C18.actions.loadRoutineRuns")}
+        onRetry={view.retry}
+        retrying={view.isFetching}
+      />
     );
   }
 
@@ -85,7 +86,7 @@ function RoutineScopedRuns({
       <div>
         <h2 className="text-lg font-semibold text-foreground">{tNewUi("newUi.k567cf1c7f451")}</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {tNewUi("newUi.k1cf14f843ed3")}
+          {tNewUi("upgrade1126C18.runs.routineRunsDescription")}
         </p>
       </div>
       <ul className="divide-y divide-border border-y border-border" aria-label={tNewUi("newUi.k567cf1c7f451")}>
@@ -123,14 +124,25 @@ function RoutineScopedRuns({
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">{tNewUi("newUi.k55fa9981994c")} {RUN_LIMIT} {tNewUi("newUi.ke2c4b2398f5f")}</p>
+      <p className="text-xs text-muted-foreground">{tNewUi("upgrade1126C18.runs.showingRoutineRuns", { limit: RUN_LIMIT })}</p>
     </div>
   );
 }
 
-export function AuditRuns({ companyId, routineId }: { companyId: string; routineId?: string }) {
+export function AuditRuns({
+  companyId,
+  routineId,
+  lockedAgentId,
+  hideHeader = false,
+}: {
+  companyId: string;
+  routineId?: string;
+  /** Pin the list to one agent and hide the agent filter (the agent page's Runs). */
+  lockedAgentId?: string;
+  hideHeader?: boolean;
+}) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const agentId = searchParams.get("agentId") ?? ALL;
+  const agentId = lockedAgentId ?? searchParams.get("agentId") ?? ALL;
   const status = searchParams.get("runStatus") ?? ALL;
   const agents = useQuery({
     queryKey: queryKeys.agents.list(companyId),
@@ -152,6 +164,8 @@ export function AuditRuns({ companyId, routineId }: { companyId: string; routine
     enabled: Boolean(routineId),
     refetchInterval: 15_000,
   });
+  const runsView = useQueryView(runs);
+  const routineRunsView = useQueryView(routineRuns);
   const agentById = useMemo(
     () => new Map((agents.data ?? []).map((agent) => [agent.id, agent])),
     [agents.data],
@@ -193,24 +207,24 @@ export function AuditRuns({ companyId, routineId }: { companyId: string; routine
     return (
       <RoutineScopedRuns
         runs={routineRuns.data ?? []}
-        isLoading={routineRuns.isLoading}
-        error={routineRuns.error instanceof Error ? routineRuns.error : null}
-        onRetry={() => void routineRuns.refetch()}
+        view={routineRunsView}
       />
     );
   }
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{tNewUi("newUi.k848f54e89660")}</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {tNewUi("newUi.k8096ddc4e9e6")}
-        </p>
-      </div>
+      {hideHeader ? null : (
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">{tNewUi("newUi.k848f54e89660")}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            {tNewUi("upgrade1126C18.runs.runsDescription")}
+          </p>
+        </div>
+      )}
 
-      <div className="flex flex-wrap items-end gap-3 border-y border-border py-3">
-        <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
+      <div data-canonical-toolbar="audit-runs" role="toolbar" aria-label={t("upgrade1126C18.audit.filters")} className="flex flex-wrap items-end gap-3 border-y border-border py-3">
+        {lockedAgentId ? null : <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
           <span>{t("taskDetail.agent")}</span>
           <Select value={agentId} onValueChange={(value) => updateFilter("agentId", value)}>
             <SelectTrigger className="w-48">
@@ -225,7 +239,7 @@ export function AuditRuns({ companyId, routineId }: { companyId: string; routine
               ))}
             </SelectContent>
           </Select>
-        </label>
+        </label>}
         <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
           <span>{tNewUi("newUi.k920e413c7d41")}</span>
           <Select value={status} onValueChange={(value) => updateFilter("runStatus", value)}>
@@ -242,26 +256,24 @@ export function AuditRuns({ companyId, routineId }: { companyId: string; routine
             </SelectContent>
           </Select>
         </label>
-        {agentId !== ALL || status !== ALL ? (
+        {(!lockedAgentId && agentId !== ALL) || status !== ALL ? (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
             {t("companySkills.clearFilters")}
           </Button>
         ) : null}
       </div>
 
-      {runs.isLoading ? (
+      {runsView.kind === "loading" || runsView.kind === "reconnecting" ? (
         <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
           {t("skillStudio.loadingRuns")}
         </div>
-      ) : runs.error ? (
-        <div className="flex flex-col items-center gap-3 border-y border-border py-14 text-center">
-          <p className="text-sm text-muted-foreground">
-            {runs.error instanceof Error ? runs.error.message : tNewUi("newUi.kfeb60871020d")}
-          </p>
-          <Button variant="outline" size="sm" onClick={() => runs.refetch()}>
-            {tNewUi("newUi.kd8b8392e2c54")}
-          </Button>
-        </div>
+      ) : runsView.kind === "error" ? (
+        <QueryErrorState
+          error={runsView.error}
+          action={t("upgrade1126C18.actions.loadRuns")}
+          onRetry={runsView.retry}
+          retrying={runsView.isFetching}
+        />
       ) : visibleRuns.length === 0 ? (
         <EmptyState
           icon={agentId !== ALL || status !== ALL ? CircleDotDashed : Activity}
@@ -307,7 +319,7 @@ export function AuditRuns({ companyId, routineId }: { companyId: string; routine
         </ul>
       )}
 
-      <p className="text-xs text-muted-foreground">{tNewUi("newUi.k55fa9981994c")} {RUN_LIMIT} {tNewUi("newUi.k386bb765d1f7")}</p>
+      <p className="text-xs text-muted-foreground">{tNewUi("upgrade1126C18.runs.showingRuns", { limit: RUN_LIMIT })}</p>
     </div>
   );
 }

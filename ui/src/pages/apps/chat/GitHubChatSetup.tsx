@@ -1,7 +1,9 @@
+import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { t as tNewUi } from "@/i18n";
 import { t } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ExternalLink, Loader2 } from "lucide-react";
 import type { GitHubAppWizardState } from "@paperclipai/shared";
 import { agentsApi } from "@/api/agents";
@@ -26,6 +28,9 @@ import { buildPermissionsForTrustPreset } from "@/lib/trust-policy-ui";
 import { queryKeys } from "@/lib/queryKeys";
 import { GITHUB_APP_CREDENTIAL_FIELDS, GitHubAppRecovery } from "./GitHubConnectionRecovery";
 import type { GitHubConnectionCompleteLocationState } from "./GitHubConnectionComplete";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 /** Restrict native manifest submission to GitHub registration endpoints. */
 export function gitHubAppManifestAction(
@@ -115,6 +120,7 @@ export function GitHubChatSetup() {
     enabled: !!resume,
     refetchInterval: 3000,
   });
+  const currentView = useQueryView(current);
   const bot = current.data;
   const progress = useQuery({
     queryKey: ["github-wizard", resume],
@@ -126,13 +132,14 @@ export function GitHubChatSetup() {
       )
         ? false
         : 5000,
-    retry: false,
   });
+  const progressView = useQueryView(progress);
   const accounts = useQuery({
     queryKey: ["github-personal-connections", resume],
     queryFn: () => githubChatApi.personalConnections(resume!),
     enabled: !!bot && (identityOnly || progress.data?.state === "identity"),
   });
+  const accountsView = useQueryView(accounts);
   const selectedAgent = agents.data?.find(
     (agent) => agent.id === (bot?.assignedAgentId ?? agentId),
   );
@@ -144,12 +151,16 @@ export function GitHubChatSetup() {
     enabled: !!selectedCompanyId && choosingAccount,
     staleTime: 30_000,
   });
+  const repositoriesView = useQueryView(repositories);
   const connectedBots = useQuery({
     queryKey: queryKeys.chatEndpoints.list(selectedCompanyId!),
     queryFn: () => chatEndpointsApi.list(selectedCompanyId!),
     enabled: !!selectedCompanyId && choosingAccount,
     staleTime: 30_000,
   });
+  const connectedBotsView = useQueryView(connectedBots);
+  const setupReadFailure = accountsView.kind === "error" ? accountsView
+    : !identityOnly && progressView.kind === "error" ? progressView : null;
   const organizations = new Map<string, string>();
   for (const repository of repositories.data?.repositories ?? []) {
     if (repository.ownerType !== "organization") continue;
@@ -189,7 +200,7 @@ export function GitHubChatSetup() {
   }, [connected, bot, selectedAgent, state, queryClient, navigate]);
   useEffect(() => {
     setBreadcrumbs([
-      { label: tNewUi("newUi.kc3d2e79ebdd0"), href: "/apps" },
+      { label: t("appsResidualRound3.pluginBreadcrumb"), href: "/apps" },
       { label: "GitHub Code Review Bot" },
     ]);
     return () => setBreadcrumbs([]);
@@ -209,16 +220,16 @@ export function GitHubChatSetup() {
     bot?.setup?.github?.ownerLogin,
     bot?.setup?.github?.appName,
   ]);
+  const authorization = useAuthorizationWindow();
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError("");
     try {
       await action();
     } catch (error) {
+      authorization.cancel();
       setError(
-        error instanceof Error
-          ? error.message
-          : t("upgrade1029ConflictsE.couldNotConnectGithub"),
+        describeError(error).body,
       );
     } finally {
       setBusy(false);
@@ -273,7 +284,7 @@ export function GitHubChatSetup() {
     return (
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
         <h1 className="text-2xl font-semibold">{t("upgrade1029ConflictsE.resumeGithubSetup")}</h1>
-        {current.error ? (
+        {currentView.kind === "error" ? (
           <p role="alert" className="text-sm text-destructive">
             {t("upgrade1029ConflictsE.couldNotLoadDraft")}
           </p>
@@ -282,7 +293,7 @@ export function GitHubChatSetup() {
             {t("upgrade1029ConflictsE.loadingDraft")}
           </p>
         )}
-        {footer(current.error ? tNewUi("newUi.kd8b8392e2c54") : undefined, async () => {
+        {footer(currentView.kind === "error" ? tNewUi("newUi.kd8b8392e2c54") : undefined, async () => {
           await current.refetch();
         })}
       </div>
@@ -290,6 +301,7 @@ export function GitHubChatSetup() {
   if (connected) return null;
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
+      {authorization.fallback}
       {!identityOnly && (
         <SetupWizardNavigation
           labels={reconnect ? [t("upgrade1029ConflictsE.reconnectGithub")] : [tNewUi("newUi.kf7c0bf69c3cf"), tNewUi("newUi.k4027e5b24418")]}
@@ -307,17 +319,20 @@ export function GitHubChatSetup() {
               ? tNewUi("newUi.k24fa20ced6cc")
               : reconnect && existing ? t("upgrade1029ConflictsE.reconnectGithub") : tNewUi("newUi.k4027e5b24418")}
       </h1>
-      {(error || (!identityOnly && !existing && progress.error) || accounts.error) && (
+      <div className={cn("space-y-6", ANALYTICS_MASK_CLASS)}>
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error ||
-            (accounts.error instanceof Error
-              ? accounts.error.message
-              : undefined) ||
-            (progress.error instanceof Error
-              ? progress.error.message
-              : t("upgrade1029ConflictsE.couldNotCheckGithubSetup"))}
+          {error}
         </p>
-      )}
+      ) : setupReadFailure ? (
+        <QueryErrorState
+          size="inline"
+          error={setupReadFailure.error}
+          action={t("upgrade1126C17.githubChatSetup.checkGitHubSetup")}
+          onRetry={setupReadFailure.retry}
+          retrying={setupReadFailure.isFetching}
+        />
+      ) : null}
       {!bot ? (
         <>
           <AgentSelect
@@ -372,7 +387,7 @@ export function GitHubChatSetup() {
             !agentId || !selectedCompanyId,
           )}
         </>
-      ) : !identityOnly && !existing && progress.isPending ? (
+      ) : !identityOnly && !existing && (progress.isPending || progressView.kind === "reconnecting") ? (
         <>
           <p role="status" className="text-sm text-muted-foreground">
             {t("upgrade1029ConflictsE.checkingGithubConnection")}
@@ -412,7 +427,7 @@ export function GitHubChatSetup() {
           {identityOnly && identityLinked ? (
             <>
               <p role="status" className="text-sm">
-                {tNewUi("newUi.kd686f873a566")} <strong>{legacyIdentity?.login}</strong>{" "}
+                {tNewUi("newUi.kd686f873a566")} <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity?.login}</strong>{" "}
                 {t("upgrade1029ConflictsE.githubAccountConnectedAfter")}
               </p>
               {footer()}
@@ -420,7 +435,7 @@ export function GitHubChatSetup() {
           ) : state?.identity ? (
             <>
               <p className="text-sm">
-                {t("upgrade1029ConflictsE.connectGithubAccountBefore")} <strong>{state.identity.login}</strong>{" "}
+                {t("upgrade1029ConflictsE.connectGithubAccountBefore")} <strong className={ANALYTICS_MASK_CLASS}>{state.identity.login}</strong>{" "}
                 {t("upgrade1029ConflictsE.connectGithubAccountAfter")}
               </p>
               {footer(t("upgrade1029ConflictsE.confirmMyAccount"), async () => {
@@ -443,7 +458,7 @@ export function GitHubChatSetup() {
                   </Label>
                   <select
                     id="github-personal-account"
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm", ANALYTICS_MASK_CLASS)}
                     value={legacyAccount}
                     onChange={(event) => {
                       setLegacyAccount(event.target.value);
@@ -468,7 +483,7 @@ export function GitHubChatSetup() {
                   </select>
                   {legacyIdentity && (
                     <p className="text-sm">
-                      {t("upgrade1029ConflictsE.githubAccountLabel")} <strong>{legacyIdentity.login}</strong>
+                      {t("upgrade1029ConflictsE.githubAccountLabel")} <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity.login}</strong>
                     </p>
                   )}
                 </>
@@ -500,8 +515,9 @@ export function GitHubChatSetup() {
                       await refresh();
                     }
                   } else {
+                    authorization.reserve();
                     const result = await githubChatApi.startIdentity(bot.id);
-                    window.location.assign(result.authorizationUrl);
+                    await authorization.open(result.authorizationUrl);
                   }
                 },
                 existingIdentityMethod && !legacyAccount,
@@ -517,7 +533,7 @@ export function GitHubChatSetup() {
           {state.installationUrl && (
             <a
               className="inline-flex items-center gap-1 text-sm underline"
-              href={state.installationUrl}
+              href={state.installationUrl} target="_blank" rel="noopener noreferrer"
             >
               {t("upgrade1029ConflictsE.continueInstallationOnGithub")}
               <ExternalLink className="size-3" />
@@ -531,6 +547,7 @@ export function GitHubChatSetup() {
             {t("upgrade1029ConflictsE.paperclipCloudRelay")}
           </p>
           {footer(t("upgrade1029ConflictsE.connectPaperclipCloud"), async () => {
+            authorization.reserve();
             const result = await toolsApi.startCloudConnectorEnrollment(
               selectedCompanyId!,
               undefined,
@@ -538,7 +555,7 @@ export function GitHubChatSetup() {
             );
             if (!result.verificationUrl)
               throw new Error(t("upgrade1029ConflictsE.cloudEnrollmentFailed"));
-            window.location.assign(result.verificationUrl);
+            await authorization.open(result.verificationUrl);
           })}
         </>
       ) : state?.state === "recovery" ? (
@@ -597,7 +614,7 @@ export function GitHubChatSetup() {
             <Label htmlFor="github-owner-type">{tNewUi("newUi.kd686f873a566")}</Label>
             <select
               id="github-owner-type"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm", ANALYTICS_MASK_CLASS)}
               value={accountChoice}
               disabled={busy || !!state?.registration}
               onChange={(event) => {
@@ -614,7 +631,7 @@ export function GitHubChatSetup() {
               ))}
               <option value="organization">{t("upgrade1029ConflictsE.anotherOrganization")}</option>
             </select>
-            {(repositories.isError || connectedBots.isError) && (
+            {(repositoriesView.kind === "error" || connectedBotsView.kind === "error") && (
               <p role="alert" className="text-sm text-destructive">
                 {t("upgrade1029ConflictsE.couldNotLoadSomeAccounts")}
               </p>
@@ -667,6 +684,7 @@ export function GitHubChatSetup() {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

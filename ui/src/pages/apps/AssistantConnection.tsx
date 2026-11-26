@@ -3,7 +3,7 @@ import { assistantClientNames, mcpAuthorizationHandoffInstructions, mcpInvitatio
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, ExternalLink, Globe, Paperclip, Plug, Terminal } from "lucide-react";
 import { publicMcpApi } from "@/api/publicMcp";
-import { ApiError } from "@/api/client";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useCompany } from "@/context/CompanyContext";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { Link } from "@/lib/router";
@@ -16,6 +16,9 @@ import { CompanyPatternIcon } from "@/components/CompanyPatternIcon";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
+import { PluginTile } from "./PluginMarketplace";
 
 export const ASSISTANT_CONNECTION_PATH = "/apps/assistant-connection";
 const connectionsKey = ["mcp-connections"];
@@ -32,18 +35,25 @@ function AssistantIcon({ assistant }: { assistant: Assistant }) {
 export function useAssistantConnections(poll = false) {
   const { selectedCompanyId } = useCompany();
   const query = useQuery({
-    queryKey: connectionsKey, queryFn: publicMcpApi.connections, retry: false,
+    queryKey: connectionsKey, queryFn: publicMcpApi.connections,
     enabled: Boolean(selectedCompanyId), refetchInterval: poll ? 5000 : false,
   });
-  return { ...query, rows: (query.data ?? []).filter(row => row.companyId === selectedCompanyId && !row.revokedAt && !row.scopes.includes("paperclip:agent")) };
+  const view = useQueryView(query);
+  return {
+    ...query,
+    view,
+    /** Loaded rows are shown through a transient refetch failure (`stale`) as well as `ready`. */
+    loaded: view.kind === "ready" || view.kind === "stale",
+    rows: (query.data ?? []).filter(row => row.companyId === selectedCompanyId && !row.revokedAt && !row.scopes.includes("paperclip:agent")),
+  };
 }
 
 /** Inbound assistant access belongs beside the existing outbound connectors. */
 export function AssistantConnectionCard({ onNavigate }: { onNavigate: (href: string) => void }) {
   const connections = useAssistantConnections();
   const active = connections.rows;
-  const action = !connections.isSuccess ? t("adapterImport.skillsReview.open") : active.length ? t("newUi.k5a23444828db") : t("agentManagement.actions.setUp");
-  return <div role="listitem" data-app-slug="assistant-connection" data-connected={connections.isSuccess ? String(active.length > 0) : undefined} className="overflow-hidden rounded-xl border border-border">
+  const action = !connections.loaded ? t("adapterImport.skillsReview.open") : active.length ? t("newUi.k5a23444828db") : t("agentManagement.actions.setUp");
+  return <div role="listitem" data-app-slug="assistant-connection" data-connected={connections.loaded ? String(active.length > 0) : undefined} className="overflow-hidden rounded-xl border border-border">
     <div className="flex flex-wrap items-center gap-3 px-4 py-4">
       <Paperclip className="size-9 shrink-0 p-1 text-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
@@ -52,15 +62,31 @@ export function AssistantConnectionCard({ onNavigate }: { onNavigate: (href: str
       </div>
       <Button type="button" size="sm" variant="outline" onClick={() => onNavigate(ASSISTANT_CONNECTION_PATH)} aria-label={t("upgrade1029NewPages.assistant.actionAria", { action })}>{action}</Button>
     </div>
-    {connections.isPending && <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{t("upgrade1029NewPages.assistant.checkingStatus")}</p>}
-    {connections.isError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-      <p className="text-xs text-destructive">{t("upgrade1029NewPages.assistant.statusLoadFailed")}</p>
-      <Button size="sm" variant="ghost" disabled={connections.isFetching} onClick={() => void connections.refetch()}>{t("adapterImport.skills.tryAgain")}</Button>
+    {(connections.isPending || connections.view.kind === "reconnecting") && <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{t("upgrade1029NewPages.assistant.checkingStatus")}</p>}
+    {connections.view.kind === "error" && <div className="border-t border-border px-4 py-3">
+      <QueryErrorState error={connections.error} action={t("upgrade1126C15.assistant.loadConnectionStatusAction")} onRetry={connections.view.retry} retrying={connections.view.isFetching} />
     </div>}
-    {connections.isSuccess && active.length > 0 && <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm">
+    {connections.loaded && active.length > 0 && <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm">
       {active.map(row => <Identity key={row.id} name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} size="sm" />)}
     </div>}
   </div>;
+}
+
+/** The same entry as a marketplace tile, for the Installed grid. Opening it shows the accounts and any load failure in full. */
+export function AssistantConnectionTile({ onNavigate }: { onNavigate: (href: string) => void }) {
+  const connections = useAssistantConnections();
+  const failed = connections.view.kind === "error";
+  return <PluginTile
+    slug="assistant-connection"
+    name={t("upgrade1029NewPages.assistant.title")}
+    description={failed ? t("upgrade1126C15.assistant.tileLoadFailed") : t("upgrade1029NewPages.assistant.cardDescription")}
+    brandKey="paperclip"
+    icon={<Paperclip className="size-8 shrink-0 p-1 text-foreground" aria-hidden="true" />}
+    state={failed ? "attention" : connections.loaded && connections.rows.length > 0 ? "connected" : "available"}
+    statusLabel={failed ? t("appDetail.status.needsAttention") : t("appDetail.status.connected")}
+    action={null}
+    onOpen={() => onNavigate(ASSISTANT_CONNECTION_PATH)}
+  />;
 }
 
 /** Only copy user-visible, non-secret setup values. Never execute them here. */
@@ -70,7 +96,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
   useEffect(() => { setCopied(false); setError(false); }, [value]);
   return <div className="space-y-2">
     <div className="flex items-start gap-3 rounded-md border border-border bg-muted/30 p-3">
-      <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">{value}</pre>
+      <pre className={cn("min-w-0 flex-1 overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed", ANALYTICS_MASK_CLASS)}>{value}</pre>
       <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t("upgrade1029NewPages.assistant.copyLabel", { label })} onClick={async () => {
         try { await copyTextToClipboard(value); setCopied(true); setError(false); }
         catch { setError(true); }
@@ -80,10 +106,10 @@ function CopyValue({ value, label }: { value: string; label: string }) {
   </div>;
 }
 
-function setupError(error: Error): string {
-  if (error instanceof ApiError && error.status === 401) return t("upgrade1029NewPages.assistant.signInRequired");
-  if (error instanceof ApiError && error.status === 404) return t("upgrade1029NewPages.assistant.publicUrlRequired");
-  return t("upgrade1029NewPages.assistant.setupLoadFailed");
+/** Setup copy that depends on the instance, not on the request: signed out, or no public URL configured. */
+function setupUnavailableCopy(errorKind: "auth" | "not_found"): string {
+  if (errorKind === "auth") return t("upgrade1029NewPages.assistant.signInRequired");
+  return t("upgrade1029NewPages.assistant.publicUrlRequired");
 }
 
 export function AssistantConnection({ initialAssistant = "codex" }: { initialAssistant?: Assistant } = {}) {
@@ -91,14 +117,15 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
   const { setBreadcrumbs } = useBreadcrumbs();
   const client = useQueryClient();
   const [assistant, setAssistant] = useState<Assistant>(initialAssistant);
-  const setup = useQuery({ queryKey: ["mcp-setup"], queryFn: publicMcpApi.setup, retry: false, refetchOnWindowFocus: "always", refetchOnMount: "always" });
-  const connections = useAssistantConnections(setup.data?.enabled === true);
+  const setup = useQuery({ queryKey: ["mcp-setup"], queryFn: publicMcpApi.setup, refetchOnWindowFocus: "always", refetchOnMount: "always" });
+  const setupView = useQueryView(setup);
+  const connections = useAssistantConnections(setup.isSuccess);
   const revoke = useMutation({ mutationFn: publicMcpApi.revoke, onSuccess: (_, id) => {
     client.setQueryData<McpConnection[]>(connectionsKey, rows => rows?.filter(row => row.id !== id));
     return client.invalidateQueries({ queryKey: connectionsKey });
   } });
   useEffect(() => {
-    setBreadcrumbs([{ label: t("newUi.kc3d2e79ebdd0"), href: "/apps" }, { label: t("upgrade1029NewPages.assistant.title") }]);
+    setBreadcrumbs([{ label: t("appsResidualRound3.pluginBreadcrumb"), href: "/apps" }, { label: t("upgrade1029NewPages.assistant.title") }]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
   if (!selectedCompanyId || !selectedCompany) return <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.selectOrganization")}</p>;
@@ -112,14 +139,11 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
         <div className="space-y-1"><p className="font-medium">{selectedCompany.name}</p><p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.headerDescription")}</p></div>
       </div>
     </header>
-    {setup.isPending && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.loadingSetup")}</p>}
-    {setup.error && <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{setupError(setup.error)}</p><Button variant="outline" onClick={() => void setup.refetch()}>{t("adapterImport.skills.tryAgain")}</Button></div>}
-    {setup.data && !setup.data.enabled && <section className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
-      <h2 className="text-sm font-semibold">{t("upgrade1029NewPages.assistant.enableTitle")}</h2>
-      <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.enableDescription")}</p>
-      <Button variant="outline" asChild><Link to="/company/settings/instance/experimental">{t("upgrade1029NewPages.assistant.openExperimental")}</Link></Button>
-    </section>}
-    {setup.data?.enabled && <>
+    {(setup.isPending || setupView.kind === "reconnecting") && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.loadingSetup")}</p>}
+    {setupView.kind === "error" && (setupView.errorKind === "auth" || setupView.errorKind === "not_found"
+      ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{setupUnavailableCopy(setupView.errorKind)}</p><Button variant="outline" disabled={setupView.isFetching} onClick={setupView.retry}>{t("adapterImport.skills.tryAgain")}</Button></div>
+      : <QueryErrorState error={setup.error} action={t("upgrade1126C15.assistant.loadSetupAction")} onRetry={setupView.retry} retrying={setupView.isFetching} />)}
+    {setup.data && <>
       <section className="space-y-4" aria-label={t("upgrade1029NewPages.assistant.inviteYourAssistant")}>
         <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.inviteDescription")}</p>
         <div className="flex justify-end">
@@ -140,9 +164,10 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
     </>}
     <section className="space-y-3" aria-labelledby="connected-assistants">
       <h2 id="connected-assistants" className="text-sm font-semibold">{t("upgrade1029NewPages.assistant.yourConnected")}</h2>
-      {connections.isPending && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.mcp.loadingConnections")}</p>}
-      {(connections.error || revoke.error) && <p role="alert" className="text-sm text-destructive">{revoke.error ? t("upgrade1029NewPages.assistant.revokeFailed") : t("upgrade1029NewPages.assistant.loadConnectionsFailed")} <button type="button" className="underline" onClick={() => void connections.refetch()}>{t("commonControls.refresh")}</button></p>}
-      {connections.isSuccess && connections.rows.length === 0 && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.noneConnected", { name: selectedCompany.name })}</p>}
+      {(connections.isPending || connections.view.kind === "reconnecting") && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.mcp.loadingConnections")}</p>}
+      {revoke.error && <p role="alert" className="text-sm text-destructive">{t("upgrade1029NewPages.assistant.revokeFailed")} <button type="button" className="underline" onClick={() => void connections.refetch()}>{t("commonControls.refresh")}</button></p>}
+      {connections.view.kind === "error" && <QueryErrorState error={connections.error} action={t("upgrade1126C15.assistant.loadConnectionsAction")} onRetry={connections.view.retry} retrying={connections.view.isFetching} />}
+      {connections.loaded && connections.rows.length === 0 && <p className="text-sm text-muted-foreground">{t("upgrade1029NewPages.assistant.noneConnected", { name: selectedCompany.name })}</p>}
       <div className="divide-y divide-border">{connections.rows.map(row => <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
         <div className="min-w-0 flex-1 space-y-1"><Identity name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} className="font-medium" /><p className="text-xs text-muted-foreground">{`${t("upgrade1029NewPages.assistant.connectedAsYou")} · ${row.scopes.includes("paperclip:write") ? t("upgrade1029NewPages.assistant.readAndWrite") : t("appDetail.permissions.readOnly")}${row.scopes.includes("paperclip:configure") ? ` · ${t("upgrade1029NewPages.mcp.configureAgents")}` : ""}`}</p></div>
         <Button variant="outline" size="sm" disabled={revoke.isPending} onClick={() => revoke.mutate(row.id)} aria-label={t("upgrade1029NewPages.assistant.revokeAria", { name: assistantConnectionDisplayName(row) })}>{t("upgrade1029NewPages.assistant.revokeLabel")}</Button>

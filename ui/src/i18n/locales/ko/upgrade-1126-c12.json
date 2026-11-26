@@ -1,0 +1,128 @@
+{
+  "upgrade1126C12": {
+    "issues": {
+      "signInToViewArchived": "보관된 업무를 보려면 로그인하세요.",
+      "loadingArchived": "보관된 업무를 불러오는 중…"
+    },
+    "actions": {
+      "loadTasks": "업무 불러오기",
+      "loadJoinRequests": "가입 요청 불러오기",
+      "loadUsers": "사용자 불러오기",
+      "loadUserAccess": "사용자 접근 권한 불러오기",
+      "loadOrganizations": "회사 불러오기",
+      "loadOrgChart": "조직도 불러오기",
+      "loadRunningTasks": "실행 중인 업무 불러오기",
+      "loadTaskTitles": "업무 제목 불러오기",
+      "loadConnectionRequest": "이 연결 요청 불러오기",
+      "checkPairingCode": "이 페어링 코드 확인",
+      "loadAssistantConnections": "어시스턴트 연결 불러오기",
+      "loadGeneralSettings": "일반 설정 불러오기",
+      "loadExperimentalSettings": "실험 기능 설정 불러오기",
+      "loadWorkspaceRoutines": "작업공간 루틴 불러오기",
+      "loadWorkspaceOperations": "작업공간 작업 불러오기",
+      "loadWorkspaceTasks": "작업공간 업무 불러오기",
+      "postComment": "댓글 게시"
+    },
+    "joinRequests": {
+      "noPermission": "이 회사의 가입 요청을 검토할 권한이 없습니다."
+    },
+    "pluginPage": {
+      "systemPlugins": "시스템 플러그인"
+    },
+    "orgChart": {
+      "tasks": "업무",
+      "openOverview": "{{name}} 개요 열기",
+      "taskUpdatesPaused": "다시 연결하는 동안 업무 업데이트가 일시 중지되었습니다…",
+      "loadingRunningTasks": "실행 중인 업무를 불러오는 중…",
+      "runningTaskOne": "실행 중인 업무 {{count}}개",
+      "runningTaskOther": "실행 중인 업무 {{count}}개",
+      "showingFirstRuns": " · 처음 100개 실행만 표시",
+      "noRunningTasks": "실행 중인 업무 없음",
+      "taskFallback": "업무",
+      "taskLabelTitle": "{{task}} · {{title}} · 작업 중: {{agents}}",
+      "agentFallback": "에이전트"
+    },
+    "mcpConnect": {
+      "checkingPairingCode": "페어링 코드를 확인하는 중…"
+    },
+    "inviteLanding": {
+      "noAdaptersForInvite": "이 초대에서 사용할 수 있는 어댑터가 없습니다.",
+      "noAvailableAdapter": "사용 가능한 어댑터 없음"
+    },
+    "experimental": {
+      "responsibilities": {
+        "title": "영역·책임 대시보드",
+        "description": "기본 대시보드를 관심 영역과 영역별로 맡은 책임을 중심으로 한 대시보드로 바꿉니다. 에이전트가 인터뷰로 대시보드를 만들어 줄 수 있으며, 어떤 변경이든 되돌릴 수 있습니다.",
+        "footnote": "끄면 기본 대시보드로 돌아갑니다. 영역과 책임은 그대로 유지됩니다.",
+        "ariaLabel": "영역·책임 대시보드 실험 설정 전환"
+      },
+      "chatConnectors": {
+        "footnote": "끄면 실험용 채팅 설정과 연결된 업무 제어가 숨겨집니다. 기존 채팅 연결은 계속 동작합니다. AgentMail, GitHub 리뷰 봇, 도구 연결에는 영향이 없습니다."
+      },
+      "cloudTrialInference": {
+        "title": "Cloud 시작용 추론",
+        "description": "새 Cloud 작업공간이 모델 제공자 연결을 요청하기 전에 첫 에이전트를 바로 시작할 수 있게 합니다(서버 프록시를 거친 OpenCode / GPT-6 Luna).",
+        "ariaLabel": "Cloud 시작용 추론 실험 설정 전환"
+      },
+      "combinedInboxTasks": {
+        "description": "클래식 작업공간에서 받은 편지함을 업무 목록 안으로 합칩니다. 업무 목록 한 줄에 읽지 않음 배지가 붙고, 보기 메뉴에서 모든 개인 및 회사 업무 보기로 갈 수 있습니다.",
+        "footnote": "코디네이터에서는 업무 목록에 항상 개인 보기가 포함됩니다. 클래식에서는 끄면 별도의 받은 편지함이 돌아옵니다. 데이터는 바뀌지 않습니다."
+      },
+      "legacyComposerSubmit": {
+        "title": "Command/Ctrl+Enter로 보내기",
+        "description": "업무 답글과 새 업무에 이전 단축키를 되돌립니다. Command/Ctrl+Enter로 보내고, Enter로 줄을 바꿉니다.",
+        "footnote": "기본값은 꺼짐입니다. Enter로 보내고, Shift+Enter로 줄을 바꿉니다.",
+        "ariaLabel": "Command/Ctrl+Enter로 보내기 전환"
+      },
+      "mcpTasks": {
+        "title": "오래 걸리는 앱 동작(MCP Tasks)",
+        "description": "연결된 앱이 CI 실행이나 배포처럼 오래 걸리는 동작을 Paperclip이 추적하는 작업으로 실행하게 합니다. 동작이 호출, 재시작, 배포보다 오래 걸려도 에이전트가 나중에 결과를 받아 오며, 같은 일이 두 번 시작되지 않습니다.",
+        "footnote": "MCP Tasks를 지원하는 앱에만 적용됩니다. 끄면 새 작업이 멈추고, 앱은 이전처럼 응답합니다.",
+        "ariaLabel": "오래 걸리는 앱 동작 실험 설정 전환"
+      },
+      "antigravitySwarm": {
+        "title": "Google Antigravity 스웜",
+        "description": "Google Antigravity 에이전트의 업무에 /swarm으로 시작하는 댓글을 달면 기본 스웜이 실행됩니다. 코디네이터, 도우미, 검사자가 업무 폴더에서 함께 일합니다.",
+        "footnote": "Google에 로그인한 로컬 컴퓨터에서만 쓸 수 있습니다. 도우미의 동작은 자동으로 승인됩니다. Paperclip은 도우미를 샌드박스로 격리하지 않으므로, 도우미의 셸 명령이 임시 폴더처럼 업무 폴더 밖에 쓸 수 있습니다.",
+        "ariaLabel": "Google Antigravity 스웜 실험 설정 전환"
+      },
+      "googleWorkspaceConnector": {
+        "title": "Google Workspace 커넥터(Paperclip)",
+        "description": "Google 인증을 기다리는 동안 Gmail, Drive, Calendar용 기본 제공 Google Workspace 커넥터를 표시합니다.",
+        "footnote": "기본값은 꺼짐입니다. 꺼져 있으면 Google 앱은 Composio와 Arcade를 통해 제공되며, 기본 제공 커넥터는 설정하거나 실행할 수 없습니다.",
+        "ariaLabel": "Paperclip Google Workspace 커넥터 실험 설정 전환"
+      },
+      "grokBot": {
+        "footnote": "Paperclip Runner와 인증된 공개 HTTPS가 필요합니다. 사용량은 보고되지 않습니다. 끄면 Grok 호출과 새 작업 배정이 막힙니다."
+      },
+      "openAiDot": {
+        "footnote": "공개 HTTPS URL이 있는 인증 인스턴스가 필요합니다. 끄면 Dot 호출과 새 작업이 막히며 저장된 연결은 유지됩니다."
+      }
+    },
+    "pluginManager": {
+      "installSystemPlugin": "시스템 플러그인 설치",
+      "alphaTitle": "시스템 플러그인은 알파 단계입니다.",
+      "availableSystemPlugins": "사용 가능한 시스템 플러그인",
+      "installedSystemPlugins": "설치된 시스템 플러그인",
+      "noSystemPluginsInstalled": "설치된 시스템 플러그인이 없습니다",
+      "pluginDisabled": "플러그인을 비활성화했습니다"
+    },
+    "issueDetail": {
+      "loadingConversation": "대화를 불러오는 중",
+      "someSubtasksNotCanceled": "일부 하위 업무를 취소하지 못했습니다",
+      "couldNotLoadCreatedTasks": "생성된 업무를 불러오지 못했습니다."
+    },
+    "inbox": {
+      "waitQuestion": "대기 중인 질문에 응답 필요",
+      "waitProviderBilling": "제공자 결제와 사용량 확인 필요",
+      "waitConfirmOwnerStop": "이전 서버가 멈췄는지 확인 필요",
+      "waitConfirmRunStopped": "이전 실행이 멈췄는지 확인 필요",
+      "waitUnblock": "에이전트에게 도움이 필요합니다",
+      "taskArchived": "업무를 보관했습니다",
+      "accountChanged": "계정이 바뀌었습니다. 받은 편지함을 새로고침하세요."
+    },
+    "executionWorkspace": {
+      "commandsHint": "기존 `services` 배열도 계속 사용할 수 있지만, `commands`는 서비스와 작업을 모두 지원합니다."
+    }
+  }
+}

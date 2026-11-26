@@ -3,11 +3,13 @@ import type { ExecutionWorkspace } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 import { Loader2 } from "lucide-react";
 import { executionWorkspacesApi } from "../api/execution-workspaces";
+import { describeError } from "../api/errors";
 import { useToastActions } from "../context/ToastContext";
 import { queryKeys } from "../lib/queryKeys";
 import { formatDateTime, issueUrl } from "../lib/utils";
 import { Button } from "./ui/button";
 import { useTranslation } from "../i18n";
+import { QueryErrorState, useQueryView } from "./QueryView";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +18,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 type ExecutionWorkspaceCloseDialogProps = {
   workspaceId: string;
@@ -54,6 +58,10 @@ export function ExecutionWorkspaceCloseDialog({
     queryFn: () => executionWorkspacesApi.getCloseReadiness(workspaceId),
     enabled: open,
   });
+  // Read close readiness through the shared view: cached readiness stays
+  // usable during a transient refetch failure,and a no-data failure shows
+  // readable copy with Retry.
+  const readinessView = useQueryView(readinessQuery);
 
   const closeWorkspace = useMutation({
     mutationFn: () => executionWorkspacesApi.update(workspaceId, { status: "archived" }),
@@ -62,7 +70,7 @@ export function ExecutionWorkspaceCloseDialog({
       queryClient.invalidateQueries({ queryKey: queryKeys.executionWorkspaces.overview(workspace.companyId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.executionWorkspaces.closeReadiness(workspace.id) });
       pushToast({
-        title: currentStatus === "cleanup_failed" ? t("projectsWorkspaces.close.closeCompleted") : t("projectsWorkspaces.close.closeCompleted"),
+        title: currentStatus === "cleanup_failed" ? t("upgrade1126C02.executionWorkspaceCloseDialog.closeRetried") : t("projectsWorkspaces.close.closeCompleted"),
         tone: "success",
       });
       onOpenChange(false);
@@ -70,8 +78,8 @@ export function ExecutionWorkspaceCloseDialog({
     },
     onError: (error) => {
       pushToast({
-        title: t("projectsWorkspaces.close.closeFailed"),
-        body: error instanceof Error ? error.message : t("projectsWorkspaces.workspace.unknown"),
+        title: t("upgrade1126C02.executionWorkspaceCloseDialog.closeFailed"),
+        body: describeError(error).body,
         tone: "error",
       });
     },
@@ -100,15 +108,18 @@ export function ExecutionWorkspaceCloseDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {readinessQuery.isLoading ? (
+        {(readinessView.kind === "loading" || readinessView.kind === "reconnecting") ? (
           <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            {t("projectsWorkspaces.workspace.checking")}
+            {t("upgrade1126C02.executionWorkspaceCloseDialog.checking")}
           </div>
-        ) : readinessQuery.error ? (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            {readinessQuery.error instanceof Error ? readinessQuery.error.message : t("projectsWorkspaces.close.readinessFailed")}
-          </div>
+        ) : readinessView.kind === "error" ? (
+          <QueryErrorState
+            error={readinessView.error}
+            action={t("upgrade1126C02.executionWorkspaceCloseDialog.readinessAction")}
+            onRetry={readinessView.retry}
+            retrying={readinessView.isFetching}
+          />
         ) : readiness ? (
           <div className="space-y-4">
             <div className={`rounded-xl border px-4 py-3 text-sm ${readinessTone(readiness.state)}`}>
@@ -185,7 +196,7 @@ export function ExecutionWorkspaceCloseDialog({
                     </div>
                     <div>
                       <div className="text-xs uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{t("projectsWorkspaces.close.baseRef")}</div>
-                      <div className="font-mono text-xs">{readiness.git.baseRef ?? t("overview.projectProperties.notSet")}</div>
+                      <div className="font-mono text-xs">{readiness.git.baseRef ?? t("upgrade1126C02.executionWorkspaceCloseDialog.notSet")}</div>
                     </div>
                     <div>
                       <div className="text-xs uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{t("projectsWorkspaces.close.mergedIntoBase")}</div>
@@ -245,7 +256,7 @@ export function ExecutionWorkspaceCloseDialog({
                         path outright and falls back to a neutral line.
                       */}
                       <div className="mt-1 break-words text-xs text-muted-foreground">
-                        {service.url ?? service.command ?? "No additional details"}
+                        {service.url ?? service.command ?? t("projectsWorkspaces.close.noDetails")}
                       </div>
                     </div>
                   ))}
@@ -261,7 +272,7 @@ export function ExecutionWorkspaceCloseDialog({
                     <div className="font-medium">{action.label}</div>
                     <div className="mt-1 break-words text-muted-foreground">{action.description}</div>
                     {action.command ? (
-                      <pre className="mt-2 whitespace-pre-wrap break-all rounded-lg bg-background px-3 py-2 font-mono text-xs text-foreground">
+                      <pre className={cn("mt-2 whitespace-pre-wrap break-all rounded-lg bg-background px-3 py-2 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                         {action.command}
                       </pre>
                     ) : null}

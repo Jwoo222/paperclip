@@ -1,4 +1,5 @@
 import { AgentIdentity } from "./AgentIdentity";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { memo, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -28,6 +29,7 @@ import { restoreSubmittedCommentDraft } from "../lib/comment-submit-draft";
 import { copyTextToClipboard } from "../lib/clipboard";
 import { PluginSlotOutlet } from "@/plugins/slots";
 import { t, useTranslation } from "@/i18n";
+import { useComposerSubmitKey } from "@/hooks/useComposerSubmitKey";
 
 interface CommentWithRunMeta extends IssueComment {
   runId?: string | null;
@@ -673,7 +675,7 @@ const TimelineList = memo(function TimelineList({
                   ) : null}
                   {run.environmentLease ? (
                     <span>
-                      {t("issueDetailResidual.lease")} {" "}
+                      {t("issueDetailResidual.lease")}{" "}
                       <span className="font-mono text-foreground">
                         {run.environmentLease.id.slice(0, 8)}
                       </span>
@@ -752,6 +754,7 @@ export function CommentThread({
   externalReferences,
 }: CommentThreadProps) {
   const { t: translate } = useTranslation();
+  const submitKey = useComposerSubmitKey();
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [attaching, setAttaching] = useState(false);
@@ -963,7 +966,7 @@ export function CommentThread({
   const canSubmit = !submitting && !!body.trim();
 
   return (
-    <div className="space-y-4">
+    <div className={cn("space-y-4", ANALYTICS_MASK_CLASS)}>
       <h3 className="text-sm font-semibold">{translate("issueDetailResidual.timeline", { count: timeline.length + queuedComments.length })}</h3>
 
       <TimelineList
@@ -990,7 +993,7 @@ export function CommentThread({
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-semibold uppercase tracking-(--tracking-eyebrow) text-amber-700 dark:text-amber-300">
-              {translate("issueDetailResidual.queuedComments", { count: queuedComments.length })}
+              {translate("upgrade1126C02.commentThread.queuedComments", { count: queuedComments.length })}
             </h4>
             {onInterruptQueued && queuedComments[0]?.queueTargetRunId ? (
               <Button
@@ -1034,6 +1037,7 @@ export function CommentThread({
             placeholder={translate("taskDetail.leaveComment")}
             mentions={mentions}
             onSubmit={handleSubmit}
+            submitKey={submitKey}
             imageUploadHandler={imageUploadHandler}
             contentClassName="min-h-(--sz-60px) text-sm"
           />

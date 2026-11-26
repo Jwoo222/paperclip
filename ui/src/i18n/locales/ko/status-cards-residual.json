@@ -5,7 +5,7 @@
     "view": "보기",
     "restore": "복원",
     "examples": {
-      "evals": "평가 관련 이슈",
+      "evals": "평가 관련 업무",
       "blocked": "이번 주에 차단된 모든 업무",
       "featureLive": "기능 X가 운영 중인지, 아니라면 출시를 위한 정확한 다음 조치"
     },
@@ -24,7 +24,7 @@
     "interestHelp": "이 한 문장이 카드 전체를 제어합니다. 에이전트는 이를 바탕으로 감시 쿼리를 만들고 모든 업데이트의 지침으로 따릅니다. 내용을 수정하면 카드가 다시 구성됩니다.",
     "save": "저장",
     "queryNotCompiled": "// 쿼리가 아직 컴파일되지 않음",
-    "noQueryMatches": "현재 컴파일된 쿼리와 일치하는 이슈가 없습니다.",
+    "noQueryMatches": "현재 컴파일된 쿼리와 일치하는 업무가 없습니다.",
     "noSummaryYet": "아직 요약 없음",
     "loadingHistory": "기록을 불러오는 중…",
     "today": "오늘:",
@@ -32,7 +32,7 @@
     "updateCountMany": "업데이트 {{count}}회",
     "dailyCap": " · 일일 한도 {{value}}",
     "updateChanges": " · 변경 {{count}}개",
-    "changeEnteredQuery": "새 이슈가 쿼리와 일치함",
+    "changeEnteredQuery": "새 업무가 쿼리와 일치함",
     "changeLeftQuery": "쿼리에서 제외됨",
     "tokensCompact": "{{value}} 토큰",
     "manualCost": "새로고침당 약 1회 재구성 ≈ {{cost}}",

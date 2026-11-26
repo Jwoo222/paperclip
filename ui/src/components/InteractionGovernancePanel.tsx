@@ -25,6 +25,10 @@ const INTERACTION_KIND_LABELS: Record<IssueThreadInteractionKind, string> = {
   request_checkbox_confirmation: tNewUi("newUi.kb7f92c403f79"),
   request_item_verdicts: tNewUi("newUi.k7023d1056988"),
   connection_intent: tNewUi("newUi.k7c3a0985aafb"),
+  suggest_routine: t("upgrade1126C03.interactionKinds.suggestRoutine"),
+  propose_responsibility_bar: t("upgrade1126C03.interactionKinds.proposeResponsibilityBar"),
+  propose_automation: t("upgrade1126C03.interactionKinds.proposeAutomation"),
+  propose_dashboard_changes: t("upgrade1126C03.interactionKinds.proposeDashboardChanges"),
 };
 
 /**
@@ -49,9 +53,10 @@ const NARROWING_POLICIES: readonly IssueThreadInteractionCanonicalResolverPolicy
   "human_only",
 ];
 
+// FORK-LOCAL (FL-004): getters so the label follows the active locale.
 const UNSET_LABELS: Record<GovernanceField, string> = {
-  defaultPolicy: "Anyone (default)",
-  cap: "No cap",
+  get defaultPolicy() { return t("upgrade1126Desk.governance.anyoneDefault"); },
+  get cap() { return t("upgrade1126Desk.governance.noCap"); },
 };
 
 const UNSET_EFFECTS: Record<GovernanceField, string> = {
@@ -224,8 +229,7 @@ function GovernanceSelect({
  *
  * The open default is the headline — interactions are resolvable by anyone in
  * the company unless a row here narrows them — so the panel only offers
- * narrowing choices and never presents an unrestricted card as board-required
- * (PAP-17280, contract in `doc/SPEC-implementation.md` §9.8.1).
+ * narrowing choices and never presents an unrestricted card as board-required.
  */
 export function InteractionGovernancePanel({
   governance,
@@ -268,7 +272,8 @@ export function InteractionGovernancePanel({
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
             {tNewUi("newUi.k1257ac04471d")}
           </div>
-          {ISSUE_THREAD_INTERACTION_KINDS.map((kind) => {
+          {ISSUE_THREAD_INTERACTION_KINDS.filter((kind) => kind !== "suggest_routine" && kind !== "propose_responsibility_bar" && kind !== "propose_automation" && kind !== "propose_dashboard_changes").map((kind) => {
+            // Routine offers and proposed bars are always answered by a person; there is no audience to govern.
             const entry = governance[kind] ?? {};
             const kindLabel = INTERACTION_KIND_LABELS[kind];
             return (

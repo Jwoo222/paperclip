@@ -9,6 +9,7 @@ import type {
   ToolMcpGatewayWithTokens,
 } from "@paperclipai/shared";
 import { toolsApi } from "@/api/tools";
+import { useAccountIdentity } from "@/api/companies-query";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -24,11 +25,12 @@ import { gatewaysQueryKey } from "../NewGatewayDialog";
 import {
   defaultGatewayTokenName,
   maskedTokenLabel,
-  TOKEN_STATUS_LABEL,
   toDate,
   tokenStatus,
   type TokenStatus,
 } from "../gateway-helpers";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 
 const DEFAULT_ACTIONS: ToolMcpGatewayTokenAction[] = ["tools/list", "tools/call"];
 const TOKEN_PAGE_SIZE = 10;
@@ -38,6 +40,7 @@ function defaultExpiry(): string {
 }
 
 const STATUS_CLASS: Record<TokenStatus, string> = {
+  pending: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   active: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   expiring: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   expired: "border-border bg-muted text-muted-foreground",
@@ -53,7 +56,7 @@ function StatusBadge({ status }: { status: TokenStatus }) {
         STATUS_CLASS[status],
       )}
     >
-      {t(`appsResidual.tokenStatus.${status}`)}
+      {status === "pending" ? t("upgrade1126C18.tokens.statusPending") : t(`appsResidual.tokenStatus.${status}`)}
     </span>
   );
 }
@@ -68,12 +71,13 @@ function TokenField({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function ExpiryValue({ token }: { token: ToolMcpGatewayToken }) {
+  const { t } = useTranslation();
   const expiresAt = toDate(token.expiresAt);
-  if (!expiresAt) return <>No expiry</>;
+  if (!expiresAt) return <>{t("upgrade1126C18.tokens.noExpiry")}</>;
   if (expiresAt.getTime() <= Date.now()) {
-    return <><span className="font-medium text-foreground">Expired</span> <RelativeTime value={token.expiresAt} /></>;
+    return <><span className="font-medium text-foreground">{t("upgrade1126C18.tokens.expired")}</span> <RelativeTime value={token.expiresAt} /></>;
   }
-  return <>Expires <RelativeTime value={token.expiresAt} /></>;
+  return <>{t("appsBrowserGateway.gateway.tokens.expires")} <RelativeTime value={token.expiresAt} /></>;
 }
 
 export function TokensPanel({
@@ -104,6 +108,12 @@ export function TokensPanel({
     () => [...gateway.tokens].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
     [gateway.tokens],
   );
+  // Only the person an agent-created token acts for can reveal it.
+  const { userId } = useAccountIdentity();
+  const pendingTokens = useMemo(
+    () => tokens.filter((token) => tokenStatus(token) === "pending" && (!token.responsibleUserId || !userId || token.responsibleUserId === userId)),
+    [tokens, userId],
+  );
   const pageCount = Math.max(1, Math.ceil(tokens.length / TOKEN_PAGE_SIZE));
   const visibleTokens = tokens.slice((historyPage - 1) * TOKEN_PAGE_SIZE, historyPage * TOKEN_PAGE_SIZE);
 
@@ -128,8 +138,8 @@ export function TokensPanel({
       setOwnerNote("");
       setExpiresAt(defaultExpiry());
       pushToast({
-        title: "Token issued",
-        body: "Copy it now — you won’t see the full value again after leaving this page.",
+        title: t("upgrade1126C18.tokens.issued"),
+        body: t("upgrade1126C18.tokens.revealedBody"),
         tone: "success",
       });
       onTokenCreated?.(token);
@@ -137,8 +147,30 @@ export function TokensPanel({
     },
     onError: (error) =>
       pushToast({
-        title: "Token was not issued",
-        body: error instanceof Error ? error.message : String(error),
+        title: t("upgrade1126C18.tokens.notIssued"),
+        body: describeError(error).body,
+        tone: "error",
+      }),
+  });
+
+  // Agent-created tokens get their value only when the person reveals them here.
+  const revealMutation = useMutation({
+    mutationFn: (tokenId: string) => toolsApi.revealGatewayToken(companyId, tokenId),
+    onSuccess: async (token) => {
+      setCreated(token);
+      setRevealed(true);
+      pushToast({
+        title: t("upgrade1126C18.tokens.revealed"),
+        body: t("upgrade1126C18.tokens.revealedBody"),
+        tone: "success",
+      });
+      onTokenCreated?.(token);
+      await invalidate();
+    },
+    onError: (error) =>
+      pushToast({
+        title: t("upgrade1126C18.tokens.revealFailed"),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
@@ -154,7 +186,7 @@ export function TokensPanel({
     onError: (error) =>
       pushToast({
         title: t("appsBrowserGateway.gateway.tokens.revokeFailed"),
-        body: error instanceof Error ? error.message : String(error),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
@@ -166,7 +198,7 @@ export function TokensPanel({
     } catch (error) {
       pushToast({
         title: t("appsBrowserGateway.gateway.copyFailed"),
-        body: error instanceof Error ? error.message : t("appsBrowserGateway.gateway.clipboardUnavailable"),
+        body: describeError(error).body,
         tone: "error",
       });
     }
@@ -193,17 +225,15 @@ export function TokensPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl space-y-1">
           <p className="text-sm text-muted-foreground">
-            Issue a reusable token for an external client. Its name is also used as the client label.
+            {t("upgrade1126C18.tokens.intro")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Paperclip creates a fresh one-hour runtime token when an agent run starts, then revokes it when the
-            run ends. Codex can receive the same gateway through both an app connection and the managed-gateway
-            path, so one run may leave two revoked rows. These are audit history, not repeated manual tokens.
+            {t("upgrade1126C18.tokens.runtimeNote")}
           </p>
         </div>
         <Button size="sm" onClick={startIssuing}>
           <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Issue token
+          {t("upgrade1126C18.tokens.issueToken")}
         </Button>
       </div>
 
@@ -211,21 +241,21 @@ export function TokensPanel({
         <form className="space-y-3" onSubmit={submit}>
           <div className="grid gap-3 md:grid-cols-[1fr_auto]">
             <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Token name</span>
+              <span className="text-xs font-medium text-muted-foreground">{t("upgrade1126C18.tokens.tokenName")}</span>
               <Input value={name} onChange={(event) => setName(event.target.value)} required autoFocus />
-              <span className="text-xs text-muted-foreground">Also used as the client label.</span>
+              <span className="text-xs text-muted-foreground">{t("upgrade1126C18.tokens.alsoClientLabel")}</span>
             </label>
             <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Expires</span>
+              <span className="text-xs font-medium text-muted-foreground">{t("appsBrowserGateway.gateway.tokens.expires")}</span>
               <Input type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} required />
             </label>
           </div>
           <label className="block space-y-1.5 text-sm">
-            <span className="text-xs font-medium text-muted-foreground">Owner note (optional)</span>
+            <span className="text-xs font-medium text-muted-foreground">{t("upgrade1126C18.tokens.ownerNoteOptional")}</span>
             <Input
               value={ownerNote}
               onChange={(event) => setOwnerNote(event.target.value)}
-              placeholder="Who uses this token or why it exists"
+              placeholder={t("upgrade1126C18.tokens.ownerNotePlaceholder")}
             />
           </label>
           <div className="flex justify-end gap-2">
@@ -233,10 +263,39 @@ export function TokensPanel({
               {t("appsBrowserGateway.connections.cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={createMutation.isPending || !name.trim()}>
-              {createMutation.isPending ? "Issuing…" : "Issue token"}
+              {createMutation.isPending ? t("upgrade1126C18.tokens.issuing") : t("upgrade1126C18.tokens.issueToken")}
             </Button>
           </div>
         </form>
+      ) : null}
+
+      {pendingTokens.length > 0 ? (
+        <section className="space-y-2 border-y border-border py-4" aria-label={t("upgrade1126C18.tokens.pendingAria")}>
+          <div>
+            <div className="text-sm font-semibold text-foreground">{t("upgrade1126C18.tokens.pendingTitle")}</div>
+            <div className="text-xs text-muted-foreground">
+              {t("upgrade1126C18.tokens.pendingDescription")}
+            </div>
+          </div>
+          {pendingTokens.map((token) => (
+            <div key={token.id} className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="truncate font-medium text-foreground">{token.name}</div>
+                <div className="text-xs text-muted-foreground">
+                  {maskedTokenLabel(token)} · <ExpiryValue token={token} />
+                </div>
+              </div>
+              <Button
+                size="sm"
+                disabled={revealMutation.isPending}
+                onClick={() => revealMutation.mutate(token.id)}
+                aria-label={t("upgrade1126C18.tokens.revealAria", { name: token.name })}
+              >
+                {t("upgrade1126C18.tokens.reveal")}
+              </Button>
+            </div>
+          ))}
+        </section>
       ) : null}
 
       {created ? (
@@ -245,15 +304,15 @@ export function TokensPanel({
             <div>
               <div className="text-sm font-semibold text-foreground">{t("appsBrowserGateway.gateway.tokens.created")}</div>
               <div className="text-xs text-muted-foreground">
-                It is now available in Client snippets for a copy-ready configuration.
+                {t("upgrade1126C18.tokens.availableInSnippets")}
               </div>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setCreated(null)} aria-label={t("appsBrowserGateway.gateway.tokens.dismiss")}>
-              {t("appsBrowserGateway.gateway.tokens.dismiss")}
+              {t("upgrade1126C18.tokens.dismiss")}
             </Button>
           </div>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-muted px-3 py-2 font-mono text-xs text-foreground">
+            <code className={cn("min-w-0 flex-1 truncate rounded bg-muted px-3 py-2 font-mono text-xs text-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
               {revealed ? created.token : maskedTokenLabel(created)}
             </code>
             {revealed ? (
@@ -262,7 +321,7 @@ export function TokensPanel({
                 {t("appsBrowserGateway.gateway.copy")}
               </Button>
             ) : (
-              <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>Show</Button>
+              <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>{t("appsBrowserGateway.gateway.show")}</Button>
             )}
           </div>
         </div>
@@ -273,7 +332,7 @@ export function TokensPanel({
           <Button variant="ghost" className="h-auto w-full justify-between px-0 py-1 hover:bg-transparent">
             <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <KeyRound className="h-4 w-4 text-muted-foreground" />
-              Token history
+              {t("upgrade1126C18.tokens.history")}
               <span className="font-normal text-muted-foreground">{tokens.length}</span>
             </span>
             {historyOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -281,19 +340,19 @@ export function TokensPanel({
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-3 pt-3">
           {tokens.length === 0 ? (
-            <p className="py-4 text-sm text-muted-foreground">No tokens have been issued for this gateway.</p>
+            <p className="py-4 text-sm text-muted-foreground">{t("upgrade1126C18.tokens.noneIssued")}</p>
           ) : (
             <>
               <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
                 <table className="w-full min-w-(--sz-44rem) text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                      <th className="px-4 py-2.5">Token</th>
-                      <th className="px-4 py-2.5">Owner</th>
-                      <th className="px-4 py-2.5">Created</th>
-                      <th className="px-4 py-2.5">Last used</th>
-                      <th className="px-4 py-2.5">Expiry</th>
-                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">{t("appsBrowserGateway.gateway.tokens.token")}</th>
+                      <th className="px-4 py-2.5">{t("upgrade1126C18.tokens.owner")}</th>
+                      <th className="px-4 py-2.5">{t("appsBrowserGateway.gateway.tokens.createdAt")}</th>
+                      <th className="px-4 py-2.5">{t("appsBrowserGateway.gateway.tokens.lastUsed")}</th>
+                      <th className="px-4 py-2.5">{t("upgrade1126C18.tokens.expiry")}</th>
+                      <th className="px-4 py-2.5">{t("appsBrowserGateway.gateway.tokens.status")}</th>
                       <th className="px-4 py-2.5 text-right" />
                     </tr>
                   </thead>
@@ -321,7 +380,7 @@ export function TokensPanel({
                                 className="h-7 px-2 text-xs text-destructive hover:text-destructive"
                                 onClick={() => startRevoke(token)}
                               >
-                                Revoke
+                                {t("appsBrowserGateway.gateway.tokens.revoke")}
                               </Button>
                             ) : null}
                           </td>
@@ -345,10 +404,10 @@ export function TokensPanel({
                         <StatusBadge status={status} />
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <TokenField label="Owner" value={token.clientLabel || token.ownerNote || "—"} />
-                        <TokenField label="Created" value={<RelativeTime value={token.createdAt} />} />
-                        <TokenField label="Last used" value={token.lastUsedAt ? <RelativeTime value={token.lastUsedAt} /> : "—"} />
-                        <TokenField label="Expiry" value={<ExpiryValue token={token} />} />
+                        <TokenField label={t("upgrade1126C18.tokens.owner")} value={token.clientLabel || token.ownerNote || "—"} />
+                        <TokenField label={t("appsBrowserGateway.gateway.tokens.createdAt")} value={<RelativeTime value={token.createdAt} />} />
+                        <TokenField label={t("appsBrowserGateway.gateway.tokens.lastUsed")} value={token.lastUsedAt ? <RelativeTime value={token.lastUsedAt} /> : "—"} />
+                        <TokenField label={t("upgrade1126C18.tokens.expiry")} value={<ExpiryValue token={token} />} />
                       </dl>
                       {status !== "revoked" ? (
                         <Button
@@ -357,7 +416,7 @@ export function TokensPanel({
                           className="mt-3 w-full text-xs text-destructive hover:text-destructive"
                           onClick={() => startRevoke(token)}
                         >
-                          Revoke
+                          {t("appsBrowserGateway.gateway.tokens.revoke")}
                         </Button>
                       ) : null}
                     </div>
@@ -368,7 +427,7 @@ export function TokensPanel({
               {pageCount > 1 ? (
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs text-muted-foreground">
-                    Page {historyPage} of {pageCount} · {tokens.length} tokens
+                    {t("upgrade1126C18.tokens.pageSummary", { page: historyPage, pages: pageCount, total: tokens.length })}
                   </p>
                   <div className="flex items-center gap-1">
                     <Button
@@ -376,7 +435,7 @@ export function TokensPanel({
                       size="sm"
                       disabled={historyPage === 1}
                       onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
-                      aria-label="Previous token page"
+                      aria-label={t("upgrade1126C18.tokens.previousPage")}
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
@@ -385,7 +444,7 @@ export function TokensPanel({
                       size="sm"
                       disabled={historyPage === pageCount}
                       onClick={() => setHistoryPage((page) => Math.min(pageCount, page + 1))}
-                      aria-label="Next token page"
+                      aria-label={t("upgrade1126C18.tokens.nextPage")}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>

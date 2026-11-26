@@ -1,0 +1,269 @@
+{
+  "upgrade1126A03": {
+    "routineVariables": {
+      "name": "이름",
+      "default": "기본값",
+      "typeOf": "{{name}} 유형",
+      "defaultFor": "{{name}} 기본값",
+      "isRequired": "{{name}} 필수 여부",
+      "optionsFor": "{{name}} 선택지",
+      "optionsPlaceholder": "선택지를 쉼표로 구분해 입력하세요: high, medium, low"
+    },
+    "sidebarProjectTasks": {
+      "loadFailed": "업무를 불러오지 못했습니다."
+    },
+    "sidebarSlackFeedback": {
+      "label": "Slack으로 Paperclip 팀에 연락",
+      "title": "전용 Slack 채널",
+      "defaultMessage": "공유 채널을 열어 Paperclip 팀과 대화하세요. 아직 참여하지 않았다면 회사 소유자의 받은편지함에서 Slack 초대장을 확인하세요.",
+      "openChannel": "Slack 채널 열기",
+      "gotIt": "확인"
+    },
+    "stalledDependency": {
+      "oneNeedsBoard": "의존 업무 1건에 운영자 조치가 필요합니다",
+      "manyNeedBoard": "의존 업무 {{count}}건에 운영자 조치가 필요합니다",
+      "child": "하위 업무",
+      "blocker": "차단 업무",
+      "task": "업무",
+      "couldNotLoadState": "이 업무의 상태를 불러오지 못했습니다: {{reason}}",
+      "reload": "다시 불러오기",
+      "takingLonger": "평소보다 오래 걸리고 있습니다…",
+      "retryAria": "{{identifier}} 다시 시도",
+      "taskFallback": "업무",
+      "retrying": "다시 시도하는 중…",
+      "retry": "다시 시도"
+    },
+    "tailscaleSshMachine": {
+      "adminRequired": "이 Tailscale 머신은 인스턴스 관리자가 설정해야 합니다.",
+      "manageConnector": "Tailscale 연결 앱 관리",
+      "tailnetConnection": "Tailnet 연결",
+      "chooseConnection": "연결 선택",
+      "unavailableConnection": "사용할 수 없는 연결",
+      "machine": "머신",
+      "loadingMachines": "머신 불러오는 중…",
+      "chooseMachine": "머신 선택",
+      "offline": "오프라인",
+      "preparePairing": "머신 페어링 준비",
+      "pairingInstructions": "선택한 컴퓨터에서 업무를 실행할 사용자로 이 명령을 실행하세요. 출력된 사용자 이름, 작업공간, known hosts를 아래에 입력하세요. Paperclip은 개인 키를 보관함에 보관합니다.",
+      "pairingCommandAria": "머신 페어링 명령",
+      "connectAction": "Tailscale 연결"
+    },
+    "taskDecisionRecord": {
+      "title": "결정 기록",
+      "loading": "결정 불러오는 중…",
+      "loadFailed": "이 결정을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "notAvailable": "이 업무에서는 이 결정을 볼 수 없습니다.",
+      "recordedChoice": "기록된 선택",
+      "dismissed": "무시됨"
+    },
+    "toolActionAuditHashCopy": {
+      "copied": "복사됨",
+      "copyFailed": "복사하지 못했습니다",
+      "copyAuditHash": "감사 해시 복사",
+      "copyTitle": "이 인수를 정확히 식별하는 해시를 복사합니다",
+      "auditHashAria": "감사 해시"
+    },
+    "workspaceFileBrowser": {
+      "sourceAria": "작업공간 파일 출처",
+      "liveWorkspace": "실시간 작업공간",
+      "savedCopy": "저장된 사본",
+      "savedFrom": "·"
+    },
+    "companySettingsNav": {
+      "general": "일반",
+      "export": "내보내기",
+      "import": "가져오기",
+      "members": "구성원",
+      "secrets": "시크릿",
+      "profile": "프로필",
+      "environments": "환경",
+      "connections": "연결",
+      "access": "접근 권한",
+      "experimental": "실험 기능",
+      "systemPlugins": "시스템 플러그인",
+      "adapters": "어댑터"
+    },
+    "invitesSection": {
+      "loadInvitesAction": "초대 불러오기"
+    },
+    "agentRosterFilters": {
+      "model": "모델",
+      "status": "상태",
+      "harness": "하네스",
+      "connection": "연결",
+      "allModels": "모든 모델",
+      "allStatuses": "모든 상태",
+      "allHarnesses": "모든 하네스",
+      "allConnections": "모든 연결",
+      "toolbarAria": "에이전트 필터",
+      "filterAgents": "에이전트 필터",
+      "filtersCount": "필터: {{count}}",
+      "choicesAria": "에이전트 필터 선택",
+      "filters": "필터",
+      "clearFilters": "필터 지우기",
+      "previouslySelected": "이전에 선택한 {{field}}",
+      "agentCountOne": "에이전트 {{count}}명",
+      "agentCountOther": "에이전트 {{count}}명",
+      "connectionNamesFailed": "연결 이름을 불러오지 못했습니다.",
+      "retry": "다시 시도"
+    },
+    "aiConnectionAccountDetails": {
+      "connectedAccount": "연결된 계정",
+      "providerAccount": "{{provider}} 계정",
+      "chatGptWorkspace": "ChatGPT 작업공간",
+      "organization": "회사",
+      "checking": "확인 중…",
+      "notAvailable": "없음",
+      "signInMethod": "로그인 방식",
+      "access": "접근 권한",
+      "companyShared": "회사 공유",
+      "personal": "개인 · {{owner}}",
+      "accountOwner": "계정 소유자",
+      "checkingDetails": "계정 정보를 확인하는 중…",
+      "retryCheck": "계정 확인 다시 시도"
+    },
+    "aiConnectionDefault": {
+      "yourDefaultFor": "내 {{provider}} 기본 계정",
+      "reconnectFirst": "기본 계정으로 지정하기 전에 이 계정을 다시 연결하세요.",
+      "defaultFor": "{{provider}} 기본 계정",
+      "setAsDefaultFor": "{{provider}} 기본 계정으로 지정",
+      "couldNotChange": "{{provider}} 기본 계정을 바꾸지 못했습니다.",
+      "retry": "다시 시도"
+    },
+    "useAiConnectionDefaults": {
+      "accountChanged": "계정이 바뀌었습니다. 연결 목록을 새로 고치세요.",
+      "unavailableAsDefault": "이 계정은 기본 계정으로 쓸 수 없습니다. 새로 고치거나 다시 연결한 뒤 다시 시도하세요.",
+      "nowDefault": "이제 {{name}}이(가) {{provider}} 기본 계정입니다",
+      "defaultUpdated": "{{provider}} 기본 계정이 변경되었습니다",
+      "latestShown": "마지막으로 저장된 선택은 연결 앱에서 볼 수 있습니다.",
+      "couldNotChange": "{{provider}} 기본 계정을 바꾸지 못했습니다",
+      "retry": "다시 시도"
+    },
+    "legacyBoardSendNotice": {
+      "trigger": "저장된 전송 기록 삭제",
+      "title": "저장된 전송 기록을 삭제할까요?",
+      "description": "먼저 활동 내역을 확인하세요. 이 브라우저의 기록을 삭제해도 이미 접수된 업데이트는 취소되지 않습니다. 삭제하면 새 업데이트를 시작할 수 있습니다.",
+      "keep": "기록 유지",
+      "discard": "기록 삭제"
+    },
+    "coordinatorAttentionTasks": {
+      "title": "업무",
+      "searchLabel": "확인이 필요한 업무 검색",
+      "searchPlaceholder": "업무 검색…",
+      "loadFailed": "확인이 필요한 업무를 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "noMatch": "검색과 일치하는 업무가 없습니다.",
+      "noneNeedDecision": "결정이 필요한 업무가 없습니다.",
+      "pending": "대기 {{count}}건"
+    },
+    "coordinatorChatDecisionReceipts": {
+      "loadFailed": "결정 업데이트를 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "loadingEarlier": "이전 결정 불러오는 중…",
+      "loadEarlier": "이전 결정 불러오기"
+    },
+    "workspaceExportRecovery": {
+      "ownerGone": {
+        "environmentRunLeaseActive": {
+          "what": "이 업무의 이전 실행에서 잡은 샌드박스 리스",
+          "releasing": "샌드박스 리스를 해제하는 중…"
+        },
+        "legacyControllerLease": {
+          "what": "이 업무의 이전 실행",
+          "releasing": "실행을 복구하는 중…"
+        },
+        "environmentTeardownClaim": {
+          "what": "이 업무의 이전 실행에서 시작한 샌드박스 정리",
+          "releasing": "샌드박스 정리를 재개하는 중…"
+        },
+        "sandboxCreationIntent": {
+          "what": "이 업무의 이전 실행이 만들던 샌드박스",
+          "releasing": "샌드박스 상태를 맞추는 중…"
+        },
+        "workspaceRuntimeControlOperation": {
+          "what": "이 업무의 이전 실행에서 시작한 작업공간 서비스 변경",
+          "releasing": "작업공간을 해제하는 중…"
+        },
+        "nativeWorkspaceFinalizeAttempt": {
+          "what": "이 업무의 이전 실행에서 시작한 작업공간 저장",
+          "releasing": "작업공간 저장을 해제하는 중…"
+        },
+        "nativeFinalizerLease": {
+          "what": "이 업무의 이전 실행 결과 처리",
+          "releasing": "결과 처리를 재개하는 중…"
+        },
+        "nativeCleanupLease": {
+          "what": "이 업무의 이전 실행 정리",
+          "releasing": "정리를 재개하는 중…"
+        },
+        "default": {
+          "what": "이 업무의 이전 실행에서 쓰던 리소스",
+          "releasing": "리소스를 해제하는 중…"
+        }
+      },
+      "controllerHost": {
+        "waiting": "이 실행의 이전 서버는 Paperclip이 실행 호스트를 저장하기 전에 기록되어, 서버가 멈췄는지 Paperclip이 확인할 수 없습니다. 실행의 저장된 상태는 유지됩니다.",
+        "resuming": "컨트롤러 중지를 기록했습니다. 복구를 확인하는 중…"
+      },
+      "ownerUnprovableWaiting": "{{what}}은(는) Paperclip이 보유 서버를 저장하기 전에 기록되어, 서버가 멈췄는지 Paperclip이 확인할 수 없습니다. 확인될 때까지 예약된 상태로 유지됩니다.",
+      "stopQuestion": "이전 서버가 멈춘 것을 어떻게 확인했나요?",
+      "stopPlaceholder": "예: 이전 서버 컨테이너를 교체했고 더 이상 실행되지 않습니다.",
+      "restoringSavedWork": "저장된 작업을 복원하는 중…",
+      "savedWorkNotRecovered": "저장된 작업이 아직 복구되지 않았습니다. 에이전트의 결과는 저장되어 있습니다.",
+      "previousServer": {
+        "waiting": "이전 서버가 이 업무의 파일을 저장하던 중 멈췄고, 서버가 멈췄는지 Paperclip이 확인할 수 없습니다. 에이전트의 결과는 저장되어 있습니다.",
+        "checkingAccess": "접근 권한 확인 중…",
+        "waitingConfirm": "Paperclip이 이전 서버의 중지 확인을 기다리고 있습니다.",
+        "confirm": "이전 서버 중지 확인",
+        "question": "이전 서버와 파일 복사가 멈춘 것을 어떻게 확인했나요?",
+        "placeholder": "예: 이전 서버 프로세스가 종료되었고 다시 시작되지 않았습니다.",
+        "cancel": "취소",
+        "confirming": "확인하는 중…",
+        "confirmAndResume": "확인 후 재개",
+        "notAccepted": "확인이 접수되지 않았습니다. 업무를 새로 고친 뒤 다시 시도하세요."
+      },
+      "source": {
+        "notInspected": "실행에 기록된 출처가 너무 많아 여기서는 저장된 파일의 출처를 확인할 수 없습니다.",
+        "ownershipAmbiguous": "저장된 파일이 있는 샌드박스를 이 실행만 사용했는지 Paperclip이 확인할 수 없습니다.",
+        "unverified": "저장된 파일에 기록된 출처를 Paperclip이 검증할 수 없습니다({{code}})."
+      },
+      "errors": {
+        "recoveryChanged": "파일 복구 상태가 바뀌었습니다. 복구를 요청하기 전에 현재 상태를 확인하세요.",
+        "sourceNotVerified": "저장된 파일의 출처를 검증하지 못했습니다.",
+        "accountChanged": "계정이 바뀌었습니다. 파일 복구를 요청하기 전에 새로 고치세요.",
+        "previousNotConfirmed": "이전에 실패한 복구가 확인되지 않았습니다. 다시 시도하기 전에 상태를 확인하세요.",
+        "notSavedInBrowser": "복구 요청을 이 브라우저에 저장하지 못했습니다. 요청은 보내지 않았습니다.",
+        "ackNotConfirmed": "복구 접수 확인을 받지 못했습니다.",
+        "requestNotConfirmed": "복구 요청이 확인되지 않았습니다: {{reason}}",
+        "inspectStatus": "상태를 확인하세요.",
+        "couldNotConfirmReuse": "복구 요청을 확인하지 못했습니다. 다시 시도하기 전에 상태를 확인하세요. 저장된 요청을 다시 사용합니다.",
+        "unableToInspect": "파일 복구 상태를 확인할 수 없습니다.",
+        "replacedShowing": "이 파일 복구는 다른 복구로 바뀌었습니다. 업무의 현재 복구를 표시합니다.",
+        "noRequestConfirmed": "아직 확인된 복구 요청이 없습니다. 다시 시도하면 저장된 요청을 다시 사용합니다."
+      },
+      "retained": {
+        "recovered": "저장된 파일을 복구했습니다. 업무 복구는 아직 확인 중입니다.",
+        "diskFull": "Paperclip이 파일을 저장할 때 샌드박스 디스크가 가득 차 있었습니다. 공간을 확보한 뒤 다시 시도를 눌러 파일을 저장하고 업무를 마치세요.",
+        "gitInProgress": "Paperclip이 파일을 저장할 때 Git 작업이 아직 진행 중이었습니다. 그 작업을 마치거나 중단한 뒤 다시 시도를 눌러 파일을 저장하고 업무를 마치세요.",
+        "notFinishedSourceProtected": "파일 복구가 끝나지 않았습니다. 저장된 출처는 계속 보호됩니다.",
+        "recovering": "저장된 파일을 복구하는 중입니다. 복구가 검증될 때까지 작업은 일시 중지됩니다.",
+        "queued": "파일 복구가 대기열에 있습니다. 검증된 저장 파일을 기다리는 중입니다.",
+        "needsRecovery": "작업을 계속하려면 먼저 저장된 파일을 복구해야 합니다.",
+        "requesting": "파일 복구를 요청하는 중…",
+        "tryAgain": "파일 복구 다시 시도",
+        "recover": "저장된 파일 복구",
+        "checking": "파일 복구를 확인하는 중…",
+        "checkStatus": "파일 복구 상태 확인",
+        "inspectingSource": "기록된 파일 출처를 확인하는 중…",
+        "couldNotInspect": "파일 복구 상태를 확인하지 못했습니다. 다시 확인하세요.",
+        "notFinishedNotApplied": "파일 복구가 끝나지 않았습니다. 저장된 파일은 계속 보호되며 적용되지 않습니다.",
+        "doesNotApplyUnverified": "Paperclip은 검증할 수 없는 파일을 적용하지 않습니다.",
+        "replacedCheck": "이 파일 복구는 다른 복구로 바뀌었습니다. 상태를 확인하면 업무의 현재 복구가 표시됩니다.",
+        "accessCheckFailed": "업무 접근 권한을 확인하지 못했습니다. 파일 복구를 요청하기 전에 새로 고치세요.",
+        "checkingAccess": "파일 복구 권한을 확인하는 중…",
+        "boardMemberCan": "업무 접근 권한이 있는 운영자가 파일 복구를 요청할 수 있습니다."
+      }
+    }
+  }
+}

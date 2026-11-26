@@ -1,0 +1,59 @@
+{
+  "upgrade1126C06": {
+    "agentBulkRoster": {
+      "selectionChanged": "The selected agents changed. Refresh the roster and select them again.",
+      "loadingSettings": "Loading current agent settings…"
+    },
+    "aiConnectionAccountControls": {
+      "yourProviderDefault": "Your {{provider}} default",
+      "setDefaultFor": "Set as default for {{provider}}"
+    },
+    "aiConnectionCredentialStep": {
+      "prepareSignIn": "prepare sign-in"
+    },
+    "aiConnectionPicker": {
+      "forYou": "For you:",
+      "otherUsersOwnConnection": "Other users’ tasks use their own {{provider}} connection.",
+      "incompatible": "Incompatible with this harness and model."
+    },
+    "actions": {
+      "loadConnections": "load connections",
+      "loadAgents": "load agents",
+      "loadConnectionPermissions": "load connection permissions",
+      "loadActiveRuns": "load active runs",
+      "loadPatchPreview": "load the patch preview",
+      "loadCsvPreview": "load the CSV preview"
+    },
+    "aiConnectionSelect": {
+      "useHarnessSignIn": "Use harness sign-in",
+      "incompatibleWithHarness": "Incompatible with this harness and model",
+      "noDefaultAccountLead": "You have no default account for this provider.",
+      "connectAccountLink": "Connect an account",
+      "orChooseAnother": "or choose another connection.",
+      "readOnlyNoDefaultHint": "Connect an account or choose another connection."
+    },
+    "aiProviderSetup": {
+      "antigravityDescription": "Antigravity sign-in or Gemini API key"
+    },
+    "managedAiConnectionDetails": {
+      "accountDisconnected": "Account disconnected"
+    },
+    "issueArtifactCard": {
+      "previewPatch": "Preview patch",
+      "loadingPatchPreview": "Loading patch preview…"
+    },
+    "richArtifactCards": {
+      "patch": "Patch"
+    },
+    "trustPresetSection": {
+      "standardDescription": "Organization-visible collaboration. This is the default for normal work.",
+      "lowTrustReviewDescription": "Contained for hostile or untrusted input. Narrow Paperclip API, quarantined output. Use for PR review and external-content triage.",
+      "lowTrustScoped": "This agent can only read and mutate work inside its assigned review boundary. Raw output is quarantined from higher-trust agents until a trusted reviewer promotes it.",
+      "allowedSecrets": "Allowed secrets",
+      "ceSavesOneBoundary": "CE saves one containment boundary at a time. Saved policies include this organization id."
+    },
+    "aiConnectionField": {
+      "incompatibleBeforeSaving": "This connection does not support the current harness and model. Choose a compatible connection before saving."
+    }
+  }
+}

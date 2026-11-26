@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/StatusBadge";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { cn } from "@/lib/utils";
 import { queryKeys } from "@/lib/queryKeys";
 import {
@@ -24,7 +25,10 @@ import {
 } from "@/api/tools";
 import { agentsApi } from "@/api/agents";
 import { AgentSelect } from "@/components/AgentMultiSelect";
-import { ToolsPageHeader, LoadingState, ErrorState, RelativeTime } from "./shared";
+import { ToolsPageHeader, LoadingState, RelativeTime } from "./shared";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { googleAccessRetrySummary } from "../../features/connections/googleAccessRemoval";
+import { auditTransportLabel } from "@/lib/connection-transport-label";
 
 const PAGE_SIZE = 50;
 const ALL = "__all";
@@ -49,11 +53,11 @@ const OUTCOME_FILTERS: { value: string; label: string }[] = [
 ];
 
 const WINDOW_FILTERS: { value: ToolAuditWindow; label: string }[] = [
-  { value: "all", label: "All time" },
-  { value: "1h", label: "Last 1 hour" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
+  { value: "all", label: "upgrade1126C19.auditTab.allTime" },
+  { value: "1h", label: "auditRuntime.audit.windows.oneHour" },
+  { value: "24h", label: "auditRuntime.audit.windows.day" },
+  { value: "7d", label: "auditRuntime.audit.windows.week" },
+  { value: "30d", label: "auditRuntime.audit.windows.month" },
 ];
 
 function detailString(details: Record<string, unknown> | null, key: string): string | undefined {
@@ -112,6 +116,9 @@ function lifecycleSummary(event: ToolGatewayActivityEvent): string | null {
       return `${who} updated the allowlist for ${app}`;
     case "actions_quarantined":
       return `${count} new ${count === 1 ? "action needs" : "actions need"} review in ${app}`;
+    case "google_access_ended":
+    case "google_access_not_ended":
+      return `${googleAccessRetrySummary(event.lifecycleType, event.details ?? null)} (${app})`;
     default:
       return `${who} updated ${app}`;
   }
@@ -119,7 +126,7 @@ function lifecycleSummary(event: ToolGatewayActivityEvent): string | null {
 
 /** Plain-words "why" for the row expander, keyed off the reason code. */
 function plainReason(event: ToolGatewayActivityEvent): string {
-  if (event.lifecycleType) return "This connection change was recorded in the app's activity history.";
+  if (event.lifecycleType) return t("upgrade1126C19.auditTab.lifecycleRecorded");
   const code = detailString(event.details, "reasonCode");
   if (code === "permitted_connections_not_installed") {
     return t("auditRuntime.audit.reasons.permittedNotInstalled");
@@ -280,7 +287,7 @@ function ActivityRow({
                 <DetailFact label={t("auditRuntime.audit.facts.reasonCode")} value={reasonCode} mono />
                 <DetailFact label={t("auditRuntime.audit.facts.actorType")} value={event.actorType ?? "—"} />
                 {runId ? <DetailFact label={t("auditRuntime.audit.facts.runId")} value={runId} mono /> : null}
-                {transport ? <DetailFact label={t("auditRuntime.audit.facts.transport")} value={transport} mono /> : null}
+                {transport ? <DetailFact label={t("upgrade1126C19.auditTab.typeLabel")} value={auditTransportLabel(transport)} /> : null}
                 {requestMethod && endpoint ? <DetailFact label={t("auditRuntime.audit.facts.httpRequest")} value={`${requestMethod} ${endpoint}`} mono /> : null}
                 {mcpMethod ? <DetailFact label={t("auditRuntime.audit.facts.mcpMethod")} value={mcpMethod} mono /> : null}
                 {requestId ? <DetailFact label={t("auditRuntime.audit.facts.requestId")} value={requestId} mono /> : null}
@@ -298,7 +305,7 @@ function ActivityRow({
                       return connectionId ? (
                         <div key={connectionId} className="flex gap-2">
                           <span className="shrink-0 text-muted-foreground">{t("auditRuntime.audit.facts.notInstalled")}</span>
-                          <Link to={`/apps/${connectionId}/permissions`} className="font-medium text-primary hover:underline">
+                          <Link to={`/apps/${connectionId}/permissions`} className={cn("font-medium text-primary hover:underline", ANALYTICS_MASK_CLASS)}>
                             {connectionName}
                           </Link>
                         </div>
@@ -309,7 +316,7 @@ function ActivityRow({
                 {argumentsText ? (
                   <div className="space-y-1">
                     <span className="text-muted-foreground">{t("auditRuntime.audit.facts.parametersRedacted")}</span>
-                    <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground">
+                    <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                       {argumentsText}
                     </pre>
                   </div>
@@ -380,6 +387,8 @@ export function AuditTab({ companyId }: { companyId: string }) {
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
+  const activityView = useQueryView(activity);
+
   const events = useMemo(
     () => activity.data?.pages.flatMap((page) => page.events) ?? [],
     [activity.data],
@@ -401,7 +410,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
         description={t("auditRuntime.audit.description")}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-canonical-toolbar="tool-audit" role="toolbar" aria-label={t("upgrade1126C19.auditTab.filtersAriaLabel")} className="flex flex-wrap items-center gap-2">
         <Select value={app} onValueChange={setApp}>
           <SelectTrigger className="w-40">
             <SelectValue placeholder={t("auditRuntime.audit.app")} />
@@ -416,7 +425,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
           </SelectContent>
         </Select>
         <AgentSelect
-          agents={[{ id: ALL, name: "All agents" }, ...(agents.data ?? [])]}
+          agents={[{ id: ALL, name: t("auditRuntime.audit.allAgents") }, ...(agents.data ?? [])]}
           value={agent}
           onChange={setAgent}
           triggerClassName="w-40"
@@ -458,10 +467,15 @@ export function AuditTab({ companyId }: { companyId: string }) {
         ) : null}
       </div>
 
-      {activity.isLoading ? (
+      {activity.isLoading || activityView.kind === "reconnecting" ? (
         <LoadingState />
-      ) : activity.error ? (
-        <ErrorState error={activity.error} onRetry={() => activity.refetch()} />
+      ) : activityView.kind === "error" ? (
+        <QueryErrorState
+          error={activity.error}
+          action={t("upgrade1126C19.auditTab.loadActivity")}
+          onRetry={activityView.retry}
+          retrying={activityView.isFetching}
+        />
       ) : events.length === 0 ? (
         hasActiveFilters ? (
           <Card>

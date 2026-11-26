@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ProjectWorkspace } from "@paperclipai/shared";
 import { Link } from "lucide-react";
 import { projectsApi } from "@/api/projects";
+import { describeError } from "@/api/errors";
 import { queryKeys } from "@/lib/queryKeys";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -34,7 +35,7 @@ export function LegacyProjectRepository({ workspace, projectRef }: { workspace: 
       <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(workspace.repoUrl ?? "")}>{tNewUi("newUi.k464c4ffd019e")}</Button>
     </div> : <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
       <Input aria-label={tNewUi("newUi.k0adffc66ce01")} type="url" value={draft} disabled={save.isPending} onChange={(event) => setDraft(event.target.value)} />
-      {save.isError && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}
+      {save.status === "error" && <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p>}
       <div className="flex justify-end gap-2"><Button type="button" variant="ghost" disabled={save.isPending} onClick={() => setDraft(null)}>{t("taskDetail.cancel")}</Button><Button type="submit" disabled={save.isPending}>{tNewUi("newUi.kc4a6df07716d")}</Button></div>
     </form>}
   </div>;

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Copy } from "lucide-react";
+import { useQueryView } from "@/components/QueryView";
 import { resolveAgentAppearance, type GitHubAppWizardState } from "@paperclipai/shared";
 import type { ChatEndpoint } from "@/api/chatEndpoints";
 import { githubChatApi } from "@/api/githubChat";
@@ -12,6 +13,8 @@ import { agentAvatarUrl } from "@/lib/agent-avatar-url";
 import { Link } from "@/lib/router";
 import { GitHubAppBranding, gitHubBotMention } from "./GitHubAppIdentity";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 export type GitHubConnectionCompleteLocationState = {
   githubConnectionComplete?: {
@@ -37,6 +40,7 @@ export function GitHubConnectionComplete({
     queryKey: ["github-connected-repositories", endpoint.id],
     queryFn: () => githubChatApi.repositories(endpoint.id, { limit: 1 }),
   });
+  const repositoriesView = useQueryView(repositories);
   const avatar = agent ?? { id: endpoint.assignedAgentId, name: endpoint.assignedAgentName };
   const mention = `${gitHubBotMention(endpoint) || "@your-bot"} review this pull request`;
   const count = repositories.data?.enabledCount;
@@ -44,7 +48,7 @@ export function GitHubConnectionComplete({
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
-        className="max-h-(--sz-85dvh) overflow-y-auto sm:max-w-xl"
+        className={cn("max-h-(--sz-85dvh) overflow-y-auto sm:max-w-xl", ANALYTICS_MASK_CLASS)}
         aria-describedby={undefined}
         onCloseAutoFocus={onCloseAutoFocus ? (event) => {
           event.preventDefault();
@@ -69,14 +73,14 @@ export function GitHubConnectionComplete({
                   </Link>
                   {endpoint.providerAccountLabel && <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className={cn("inline-flex items-center gap-1.5", ANALYTICS_MASK_CLASS)}>
                       <AppLogo name="GitHub" brandKey="github" compact className="size-4! rounded-sm bg-transparent" />
                       {endpoint.providerAccountLabel}
                     </span>
                   </>}
                 </p>
                 <Link to={`/apps/chat/${endpoint.id}/access`} className="inline-block text-xs text-muted-foreground underline underline-offset-4">
-                  {repositories.isError ? t("upgrade1029NewPages.githubComplete.accessUnavailable") : count === undefined ? t("newUi.k3e3d7edf97ee") : count === 0 ? t("upgrade1029NewPages.githubComplete.noRepositories") : t("upgrade1029NewPages.githubComplete.repositoriesEnabled", { count })}
+                  {repositoriesView.kind === "error" ? t("upgrade1029NewPages.githubComplete.accessUnavailable") : count === undefined ? t("newUi.k3e3d7edf97ee") : count === 0 ? t("upgrade1029NewPages.githubComplete.noRepositories") : t("upgrade1029NewPages.githubComplete.repositoriesEnabled", { count })}
                 </Link>
               </div>
             </div>

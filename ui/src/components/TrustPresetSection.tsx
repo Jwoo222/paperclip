@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AgentPermissions, TrustPreset } from "@paperclipai/shared";
-import { Lock, ShieldAlert } from "lucide-react";
+import { Check, Lock, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, CollapsibleSection } from "./agent-config-primitives";
 import {
@@ -25,6 +25,16 @@ function formatCount(value: readonly unknown[] | undefined, singular: string, pl
   const count = value?.length ?? 0;
   if (count === 0) return "-";
   return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function trustPresetLabel(preset: TrustPreset) {
+  return preset === "low_trust_review" ? t("commonChatTools.lowTrustPreset") : t("commonChatTools.standardPreset");
+}
+
+function trustPresetDescription(preset: TrustPreset) {
+  return preset === "low_trust_review"
+    ? t("upgrade1126C06.trustPresetSection.lowTrustReviewDescription")
+    : t("upgrade1126C06.trustPresetSection.standardDescription");
 }
 
 function PolicyRow({ label, value }: { label: string; value: string }) {
@@ -59,6 +69,8 @@ export function TrustPresetSection({
   candidatesLoading,
   allowSingleIssue = true,
   projectAccessEditor,
+  layout = "select",
+  aside,
 }: {
   permissions: Partial<AgentPermissions> | null | undefined;
   onChange: (permissions: Partial<AgentPermissions>) => void;
@@ -69,6 +81,9 @@ export function TrustPresetSection({
   candidatesLoading?: boolean;
   allowSingleIssue?: boolean;
   projectAccessEditor?: ReactNode;
+  /** "cards" shows the presets as selectable cards beside `aside` (the agent page). */
+  layout?: "select" | "cards";
+  aside?: ReactNode;
 }) {
   const [policyOpen, setPolicyOpen] = useState(false);
   const preset = getTrustPreset(permissions);
@@ -105,24 +120,7 @@ export function TrustPresetSection({
   const targetCandidates = targetType === "project" ? projectCandidates : issueCandidates;
   const boundaryValue = boundaryTarget?.type === targetType ? boundaryTarget.id : "";
 
-  return (
-    <div>
-      <h3 className="mb-3 text-sm font-medium">{t("sharedOperationsExtra.trust")}</h3>
-      <div className="rounded-lg border border-border p-4 space-y-3">
-        <Field label={t("sharedOperationsExtra.trustPreset")} hint={t("sharedOperationsExtra.trustPresetHint")}>
-          <select
-            className={inputClass}
-            value={preset}
-            onChange={(event) => handlePresetChange(event.target.value)}
-            disabled={disabled}
-          >
-            <option value="standard">{t("commonChatTools.standardPreset")}</option>
-            <option value="low_trust_review">{t("commonChatTools.lowTrustPreset")}</option>
-          </select>
-        </Field>
-        <p className="text-xs text-muted-foreground">{preset === "low_trust_review" ? t("commonChatTools.lowTrustPresetDescription") : t("commonChatTools.standardPresetDescription")}</p>
-
-        {lowTrust ? (
+  const containment = lowTrust ? (
           <div
             role={hasScope ? "status" : "alert"}
             aria-live="polite"
@@ -145,7 +143,7 @@ export function TrustPresetSection({
                 </p>
                 <p className="mt-1 text-xs leading-5">
                   {hasScope
-                    ? t("commonChatTools.lowTrustScoped")
+                    ? t("upgrade1126C06.trustPresetSection.lowTrustScoped")
                     : t("commonChatTools.lowTrustNoScope")}
                 </p>
               </div>
@@ -159,9 +157,9 @@ export function TrustPresetSection({
                         onChange={(event) => setTargetType(event.target.value as LowTrustBoundaryTargetType)}
                         disabled={disabled}
                       >
-                        <option value="project">Project</option>
-                        <option value="root_issue">Root issue</option>
-                        {allowSingleIssue && <option value="issue">Issue</option>}
+                        <option value="project">{t("commonChatTools.project")}</option>
+                        <option value="root_issue">{t("commonChatTools.rootIssue")}</option>
+                        {allowSingleIssue && <option value="issue">{t("commonChatTools.issue")}</option>}
                       </select>
                     </Field>
                     <Field label={BOUNDARY_TARGET_LABELS[targetType]}>
@@ -188,7 +186,7 @@ export function TrustPresetSection({
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-muted-foreground">
-                      CE saves one containment boundary at a time. Saved policies include this organization id.
+                      {t("upgrade1126C06.trustPresetSection.ceSavesOneBoundary")}
                     </p>
                     {boundaryTarget ? (
                       <Button
@@ -236,7 +234,7 @@ export function TrustPresetSection({
                   <PolicyRow label={t("commonChatTools.explicitIssues")} value={formatCount(boundary?.issueIds, t("commonChatTools.issue"), t("commonChatTools.explicitIssues"))} />
                   <PolicyRow label={t("commonChatTools.allowedAgents")} value={formatCount(boundary?.allowedAgentIds, t("sharedOperationsExtra.agent"), t("commonChatTools.allowedAgents"))} />
                   <PolicyRow label={t("commonChatTools.allowedTools")} value={boundary?.allowedToolClasses?.join(" · ") || "-"} />
-                  <PolicyRow label={t("commonChatTools.allowedSecrets")} value={formatCount(boundary?.allowedSecretBindingIds, t("commonChatTools.binding"), t("commonChatTools.allowedSecrets"))} />
+                  <PolicyRow label={t("upgrade1126C06.trustPresetSection.allowedSecrets")} value={formatCount(boundary?.allowedSecretBindingIds, t("commonChatTools.binding"), t("upgrade1126C06.trustPresetSection.allowedSecrets"))} />
                   <PolicyRow label={t("commonChatTools.promotionTarget")} value={boundary?.outputPromotionTarget?.issueId?.slice(0, 8) ?? "-"} />
                   <PolicyRow
                     label={t("commonChatTools.eeFields")}
@@ -248,7 +246,69 @@ export function TrustPresetSection({
               </CollapsibleSection>
             </div>
           </div>
-        ) : null}
+        ) : null;
+
+  if (layout === "cards") {
+    return (
+      <div className="flex flex-col gap-(--agent-detail-module-gap)">
+        <div className="agent-trust-cards grid gap-(--agent-detail-module-gap) sm:grid-cols-3">
+          <div role="radiogroup" aria-label={t("sharedOperationsExtra.trustPreset")} className="contents">
+            {(["low_trust_review", "standard"] as const).map((value) => {
+              const selected = preset === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  data-agent-tile=""
+                  disabled={disabled}
+                  onClick={() => (selected ? undefined : handlePresetChange(value))}
+                  className={cn(
+                    "flex min-h-(--agent-detail-tile-min-h) flex-col gap-2 rounded-lg border bg-(--agent-detail-tile) p-(--agent-detail-module-inset) text-left transition-colors outline-none hover:bg-(--agent-detail-tile-hover) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                    selected ? "border-foreground" : "border-transparent",
+                  )}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">{trustPresetLabel(value)}</span>
+                    {selected ? <Check className="size-4 text-foreground" aria-hidden /> : null}
+                  </span>
+                  <span className="text-sm leading-5 text-muted-foreground">{trustPresetDescription(value)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {aside}
+        </div>
+        {containment}
+        {lowTrust ? projectAccessEditor : null}
+        {managedPermissions.authorizationPolicy?.reviewPreset ? null : (
+          <p className="text-xs text-muted-foreground">
+            {t("commonChatTools.advancedPermissionsEe")}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h3 className="mb-3 text-sm font-medium">{t("sharedOperationsExtra.trust")}</h3>
+      <div className="rounded-lg border border-border p-4 space-y-3">
+        <Field label={t("sharedOperationsExtra.trustPreset")} hint={t("sharedOperationsExtra.trustPresetHint")}>
+          <select
+            className={inputClass}
+            value={preset}
+            onChange={(event) => handlePresetChange(event.target.value)}
+            disabled={disabled}
+          >
+            <option value="standard">{trustPresetLabel("standard")}</option>
+            <option value="low_trust_review">{trustPresetLabel("low_trust_review")}</option>
+          </select>
+        </Field>
+        <p className="text-xs text-muted-foreground">{trustPresetDescription(preset)}</p>
+
+        {containment}
 
         {lowTrust && projectAccessEditor}
 

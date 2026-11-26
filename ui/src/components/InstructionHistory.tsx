@@ -2,7 +2,11 @@ import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import type { AgentInstructionsFileDetail } from "@paperclipai/shared";
 import { agentsApi } from "../api/agents";
+import { describeError } from "../api/errors";
 import { Button } from "./ui/button";
+import { QueryErrorState, useQueryView } from "./QueryView";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 export function InstructionHistory({
@@ -54,7 +58,11 @@ export function InstructionHistory({
       onRestored(file);
     },
   });
-  const error = history.error ?? diff.error ?? restore.error;
+  // Read the two reads through the shared view so cached history stays visible
+  // while a transient refetch fails;a no-data failure shows copy with Retry.
+
+  const historyView = useQueryView(history);
+  const diffView = useQueryView(diff);
   return (
     <div className="space-y-3">
       <Button
@@ -68,13 +76,29 @@ export function InstructionHistory({
       </Button>
       {open && (
         <div className="space-y-3">
-          {history.isLoading && (
-            <p className="text-sm text-muted-foreground">{t("pipelinesExtra.history.loading")}</p>
+          {historyView.kind === "error" && (
+            <QueryErrorState
+              size="panel"
+              error={historyView.error}
+              action={t("upgrade1126C03.instructionHistory.loadHistoryAction")}
+              onRetry={historyView.retry}
+              retrying={historyView.isFetching}
+            />
           )}
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error.message}
-            </p>
+          {diffView.kind === "error" && (
+            <QueryErrorState
+              size="panel"
+              error={diffView.error}
+              action={t("upgrade1126C03.instructionHistory.loadDiffAction")}
+              onRetry={diffView.retry}
+              retrying={diffView.isFetching}
+            />
+          )}
+{restore.isError && ( // query-error-ok: mutation result
+            <p role="alert" className="text-sm text-destructive">{describeError(restore.error).body}</p>
+          )}
+          {(historyView.kind === "loading" || historyView.kind === "reconnecting") && (
+            <p role="status" className="text-sm text-muted-foreground">{t("pipelinesExtra.history.loading")}</p>
           )}
           {history.data?.pages
             .flatMap((page) => page.revisions)
@@ -108,13 +132,13 @@ export function InstructionHistory({
           {diff.data && (
             <>
               <p className="text-sm text-muted-foreground">{t("upgrade2610Agents.historySelectedRevision")}</p>
-              <pre className="whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm">
+              <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.from.content}
               </pre>
               <p className="text-sm text-muted-foreground">
                 {t("upgrade2610Agents.historyChangesToCurrent")}
               </p>
-              <pre className="whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm">
+              <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.removed && `${t("upgrade2610Agents.historyRemovedLabel")}\n${diff.data.removed}\n`}
                 {diff.data.added && `${t("upgrade2610Agents.historyAddedLabel")}\n${diff.data.added}`}
                 {!diff.data.removed &&

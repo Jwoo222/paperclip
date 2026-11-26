@@ -1,10 +1,12 @@
 import { t as tNewUi } from "@/i18n";
-import type {
-  ConnectionGrantKind,
-  ConnectionAudienceMember,
-  ConnectionGrant,
-  ConnectionGrantStatus,
-  ToolConnectionCredentialPolicy,
+import {
+  isToolConnectionAttentionHealth,
+  type ConnectionGrantKind,
+  type ConnectionAudienceMember,
+  type ConnectionGrant,
+  type ConnectionGrantStatus,
+  type ToolConnection,
+  type ToolConnectionCredentialPolicy,
 } from "@paperclipai/shared";
 
 /**
@@ -125,8 +127,10 @@ export function grantAccountLabel(
  */
 export function audienceSummary(grant: Pick<ConnectionGrant, "members"> | null): string {
   const count = grant?.members?.length ?? 0;
-  if (count === 0) return tNewUi("newUi.keac0894ea8e4");
-  return `${count} selected ${count === 1 ? "member" : "members"}`;
+  if (count === 0) return tNewUi("upgrade1126C18.connectionIdentity.allMembers");
+  return count === 1
+    ? tNewUi("upgrade1126C18.connectionIdentity.selectedMembersOne", { count })
+    : tNewUi("upgrade1126C18.connectionIdentity.selectedMembersOther", { count });
 }
 
 export function audienceUserIds(grant: Pick<ConnectionGrant, "members"> | null): Set<string> {
@@ -160,4 +164,18 @@ export function memberLabel(
   const match = members.find((member) => member.userId === userId);
   if (!match) return null;
   return match.name?.trim() || match.email?.trim() || null;
+}
+
+/**
+ * Counted as available to agents when it is on and agents are offered its tools.
+ * A personal connection keeps its tools while its health is stale, unless a new sign-in is required.
+ */
+export function isConnectionAvailableToAgents(
+  connection: Pick<ToolConnection, "status" | "enabled" | "healthStatus" | "credentialPolicy" | "transport" | "lastError">,
+): boolean {
+  if (connection.status !== "active" || !connection.enabled) return false;
+  if (connection.lastError === "oauth_reauthorization_required") return false;
+  return !isToolConnectionAttentionHealth(connection.healthStatus)
+    || connection.credentialPolicy === "per_user"
+    || connection.transport === "plugin";
 }

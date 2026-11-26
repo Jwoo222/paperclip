@@ -1,0 +1,146 @@
+{
+  "upgrade1126A04": {
+    "pendingQuestions": {
+      "needsInput": "{{agent}} needs your input on {{task}}.",
+      "yourAgent": "Your agent",
+      "loadFailed": "Task questions couldn’t load."
+    },
+    "taskHandoffs": {
+      "loadFailed": "Created tasks couldn’t load.",
+      "loadingEarlier": "Loading earlier tasks…",
+      "loadEarlier": "Load earlier tasks"
+    },
+    "conversationTasks": {
+      "sectionLabel": "Tasks from this conversation",
+      "description": "Created from this conversation.",
+      "searchLabel": "Search conversation tasks",
+      "searchPlaceholder": "Search tasks or IDs…",
+      "statusFilterLabel": "Filter conversation tasks by status",
+      "statusTodo": "Ready to start",
+      "statusInReview": "Needs review",
+      "sortLabel": "Sort conversation tasks",
+      "sortTitle": "Title",
+      "loadFailed": "Tasks couldn’t load.",
+      "noMatches": "No loaded tasks match these filters.",
+      "empty": "Tasks created from this conversation will appear here.",
+      "loadMore": "Load more tasks"
+    },
+    "providerLimit": {
+      "needsRetry": "Needs retry",
+      "retryScheduled": "Retry scheduled",
+      "retryScheduledForPrefix": " for ",
+      "tasksHitLimits": "{{count}} tasks hit usage limits",
+      "attemptsOne": "{{count}} attempt",
+      "attemptsOther": "{{count}} attempts",
+      "providerResetAt": "Provider reset at",
+      "resetUnknown": "Reset time unknown",
+      "openTaskToRetry": "Open task to retry",
+      "agentRunLog": "{{agent}} run log",
+      "runLog": "Run log",
+      "manualTitleOne": "{{count}} task needs a retry after the usage limit",
+      "manualTitleOther": "{{count}} tasks need a retry after the usage limit",
+      "pausedTitleOne": "{{count}} task paused by the provider usage limit",
+      "pausedTitleOther": "{{count}} tasks paused by the provider usage limit",
+      "scheduledForOne": "Retry scheduled for {{count}} task",
+      "scheduledForOther": "Retry scheduled for {{count}} tasks",
+      "sharedAtPrefix": " at ",
+      "retryRequestedWaiting": "Retry requested. Waiting for work to resume.",
+      "openAffected": "Open the affected task to retry it when capacity is available.",
+      "viewTasksOne": "View {{count}} task",
+      "viewTasksOther": "View {{count}} tasks"
+    },
+    "needsYou": {
+      "folders": {
+        "needsLabel": "Needs you",
+        "needsDescription": "Review open requests and decide what happens next.",
+        "waitingDescription": "See what you’ve snoozed and which tasks are waiting for an automatic retry.",
+        "historyDescription": "Look back at past decisions and see what happened to failed runs.",
+        "navLabel": "Inbox views"
+      },
+      "openToReview": "Open to review",
+      "emptyView": {
+        "mine": "You're caught up.",
+        "unassigned": "No cards need an owner.",
+        "company": "No company alerts right now.",
+        "archived": "Nothing archived. Cards you archive or snooze for yourself show here.",
+        "all": "No open cards for anyone."
+      },
+      "groups": {
+        "otherDecisions": "Other decisions",
+        "otherAgents": "Other agents"
+      },
+      "unnamedProject": "Unnamed project",
+      "assignee": {
+        "me": "Assigned to you",
+        "all": "All assignees",
+        "unassigned": "No owner yet",
+        "company": "Company alerts",
+        "someoneElse": "Someone else"
+      },
+      "artifactRow": {
+        "openInSidebar": "Open in sidebar",
+        "openInSidebarShowing": "Open in sidebar · Showing",
+        "openLabel": "Open {{artifact}} in the sidebar",
+        "closeLabel": "Close {{artifact}} in the sidebar"
+      },
+      "providerUsageLimit": "Provider usage limit",
+      "stalledReview": {
+        "title": "Choose how this task continues",
+        "body": "This task is still in review with no active reviewer or continuation. Return it to work, request changes, or mark the task done."
+      },
+      "chooseCompany": "Choose a company to see its decisions.",
+      "decisionHistory": "Decision history",
+      "summary": {
+        "decisionsOne": "{{count}} decision",
+        "decisionsOther": "{{count}} decisions",
+        "problemsOne": "{{count}} problem",
+        "problemsOther": "{{count}} problems",
+        "updatesOne": "{{count}} update",
+        "updatesOther": "{{count}} updates"
+      },
+      "loadingDecisions": "Loading decisions…",
+      "staleBelow": "No current cards. Stale cards are below.",
+      "snoozedBelow": "No archived cards. Snoozed cards are below.",
+      "noFilterMatches": "No open decisions match these filters.",
+      "nothingWaiting": "Nothing is waiting.",
+      "caughtUpWaitingOne": "You’re caught up. {{count}} item is waiting.",
+      "caughtUpWaitingOther": "You’re caught up. {{count}} items are waiting.",
+      "showMore": "Show more decisions",
+      "backToNeedsYou": "Back to Needs You",
+      "searchPlaceholder": "Search…",
+      "toolbar": {
+        "agentFilterLabel": "Filter decisions by agent",
+        "byAgents": "By agents",
+        "projectFilterLabel": "Filter decisions by project",
+        "byProjects": "By projects",
+        "assigneeFilterLabel": "Filter decisions by assignee",
+        "groupLabel": "Group decisions",
+        "byType": "By type",
+        "byTask": "By task",
+        "noGrouping": "No grouping"
+      }
+    },
+    "sidePanel": {
+      "waitingOnYou": "Waiting on you",
+      "nothingElseWaiting": "Nothing else is waiting on you.",
+      "noLongerWaiting": "This is no longer waiting on you."
+    },
+    "reviewPanel": {
+      "loadingRequested": "Loading the requested document…",
+      "requestedLoadFailed": "The requested document could not be loaded.",
+      "openInApprovals": "Open in approvals",
+      "openInTask": "Open in task",
+      "openIn": "Open in {{target}}",
+      "answerOnCard": "Answer on the inbox card while reviewing this artifact.",
+      "loadingLabel": "Loading {{label}}…",
+      "documentLoadFailed": "This document couldn't be loaded. Open it in the task instead.",
+      "loadingApproval": "Loading approval…",
+      "approvalLoadFailed": "This approval couldn't be loaded. Open it instead.",
+      "previewFailed": "This file cannot be previewed. Open the original file below."
+    },
+    "taskCommitment": {
+      "taskCreated": "Task created",
+      "noTasksCreated": "No tasks were created."
+    }
+  }
+}

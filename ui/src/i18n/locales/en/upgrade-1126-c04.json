@@ -1,0 +1,73 @@
+{
+  "upgrade1126C04": {
+    "orgSwitcher": {
+      "loading": "Loading organization"
+    },
+    "projectsToolbar": {
+      "createProject": "Create project"
+    },
+    "reportsToPicker": {
+      "chooseManager": "Choose manager",
+      "reportingLoop": "Would create a reporting loop",
+      "missingManager": "Saved manager is missing from this organization. Choose a new manager or clear."
+    },
+    "routineList": {
+      "unavailableUser": "Unavailable user",
+      "noResponsibleUser": "No responsible user",
+      "runningRoutine": "Running {{title}}",
+      "runNowRoutine": "Run now: {{title}}"
+    },
+    "markdownBody": {
+      "openImage": "Open image: {{name}}",
+      "untitledImage": "Untitled image"
+    },
+    "routineHistory": {
+      "heartbeatTrigger": "Standing check on each wake-up"
+    },
+    "projectProperties": {
+      "decisionOwner": "Decision owner",
+      "decisionOwnerHelp": "A Needs You card on this project's work that names no person goes to this user's For you list.",
+      "availableIn": "Available in",
+      "storagePluginUnavailable": "Storage plugin unavailable",
+      "loadingEnvironments": "Loading environments…",
+      "noAvailableEnvironments": "No available environments",
+      "storageFixed": "{{name}} workspace storage was chosen when this project was created and does not change."
+    },
+    "issuesList": {
+      "statusMonitoring": "Monitoring",
+      "subtaskCountOne": "{{number}} sub-task",
+      "subtaskCountMany": "{{number}} sub-tasks"
+    },
+    "newIssue": {
+      "stagedFilesMissingOne": "This page no longer has the file staged for this task ({{names}}). Attach it again, then create the task.",
+      "stagedFilesMissingMany": "This page no longer has the {{fileCount}} files staged for this task ({{names}}). Attach them again, then create the task.",
+      "backgroundSaveFailedTitle": "A task could not be saved",
+      "backgroundSaveFailedBody": "Open New task to recover the saved request.",
+      "savedRequestNeedsAttention": "Saved request needs attention",
+      "savedRequestUnavailable": "The saved request is unavailable. Cancel it before creating another task.",
+      "attachOriginalFiles": "Attach the original files again: {{names}}.",
+      "restoreOriginalFields": "Restore the saved task's original fields before retrying, or cancel the saved request to start another task.",
+      "waitingToBeSaved": "This task is waiting to be saved.",
+      "retrySavedTask": "Retry saved task: {{title}}",
+      "cancelSavedRequest": "Cancel saved request"
+    },
+    "onboarding": {
+      "starterApprovalReason": "Approved during onboarding starter-credit setup.",
+      "couldNotStartRightAway": "Could not start right away",
+      "retrySignIn": "Retry sign-in",
+      "waitingForAuth": "Waiting for auth…",
+      "waitingForCode": "Waiting for code…",
+      "testingConnection": "Testing connection…",
+      "openChatFailed": "Failed to open your chat. Please try again.",
+      "chooseSubscriptionAccount": "Choose a subscription account in Connections, then retry setup.",
+      "platformQualificationUnconfirmed": "The environment's platform qualification could not be confirmed. Retry the connection probe.",
+      "chooseConnectedApiAccount": "Choose a connected API account before continuing.",
+      "replaceConnectedAccount": "Choose a connected API account or Enter a new API key to replace this agent’s connected account.",
+      "startRightAway": "Start right away",
+      "tryWithoutAccount": "Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.",
+      "startFree": "Start free",
+      "noRecommendedAdapters": "Claude and Codex are unavailable on this instance. Ask an administrator to enable one, or exit setup and choose New Agent on the Agents page to use another provider.",
+      "defaultAccountDescription": "This will be your default {{provider}} account."
+    }
+  }
+}

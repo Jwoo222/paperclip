@@ -1,0 +1,256 @@
+{
+  "upgrade1126C14": {
+    "vault": {
+      "paperclipEncrypted": "Paperclip 암호화",
+      "defaultSuffix": " (기본)",
+      "paperclipDefault": "Paperclip 기본값"
+    },
+    "errors": {
+      "providerNotSetUp": "이 Paperclip 서버에는 {{provider}}이(가) 설정되어 있지 않습니다.",
+      "chooseReadyVault": "사용할 수 있는 보관함을 선택하거나 관리자에게 설정을 요청하세요.",
+      "vaultDisabled": "이 보관함은 비활성화되어 있습니다.",
+      "vaultComingSoon": "Paperclip은 아직 이 보관함에 시크릿을 저장하거나 읽을 수 없습니다.",
+      "vaultUnreachable": "Paperclip이 이 보관함에 연결하지 못했습니다.",
+      "loadSecrets": "시크릿 불러오기",
+      "loadVaults": "보관함 불러오기"
+    },
+    "create": {
+      "errors": {
+        "nameRequired": "시크릿 이름을 입력하세요.",
+        "valueRequired": "저장할 값을 붙여 넣으세요.",
+        "externalRefRequired": "시크릿의 ARN이나 경로를 붙여 넣으세요.",
+        "keyRequired": "에이전트가 읽을 환경 변수 이름을 입력하세요.",
+        "invalidEnvKey": "에이전트는 영문자, 숫자, 밑줄로만 이루어지고 숫자로 시작하지 않는 이름만 읽을 수 있습니다. 시크릿 이름을 바꾸거나, 에이전트를 빼고 나중에 접근 권한을 주세요."
+      },
+      "editTitle": "{{name}} 편집",
+      "editDescription": "이 시크릿의 이름, 설명, 안내를 바꿉니다.",
+      "description": "에이전트가 사용할 시크릿을 추가합니다.",
+      "agentsReadAsBefore": "에이전트는 이 값을",
+      "agentsReadAsAfter": "(으)로 읽습니다.",
+      "folderHint": "staging/API_KEY처럼 슬래시를 쓰면 폴더에 넣을 수 있습니다.",
+      "pasteHint": "팁: NAME=value 형태로 붙여 넣으면 두 칸이 함께 채워집니다.",
+      "whoProvides": "값을 제공하는 주체",
+      "organizationDescription": "값 하나를 선택한 모든 에이전트가 함께 씁니다.",
+      "eachUserDescription": "멤버마다 내 시크릿에서 자기 값을 추가합니다.",
+      "hideValue": "값 숨기기",
+      "showValue": "값 보기",
+      "valueHintShort": "저장한 뒤에는 교체만 할 수 있고 다시 볼 수 없습니다.",
+      "valueHint": "Paperclip에 암호화해 저장합니다. 저장한 뒤에는 교체만 할 수 있고 다시 볼 수 없습니다.",
+      "awsPathBefore": "AWS의 다음 위치에 만들어집니다:",
+      "awsPathAfter": ".",
+      "useExisting": "대신 {{vault}}에 이미 있는 시크릿 사용",
+      "existingIn": "{{vault}}의 기존 시크릿",
+      "externalHint": "Paperclip은 실행이 시작될 때 보관함에서 값을 읽습니다. 값은 보관함에서 바꾸세요.",
+      "storeNewInstead": "대신 새 값 저장",
+      "instructionsLabel": "멤버 안내",
+      "instructionsPlaceholder": "키를 만드는 곳과 필요한 권한",
+      "instructionsHint": "값이 없는 멤버에게는 값을 요청합니다. 에이전트는 자신이 일해 주는 사람의 값을 씁니다.",
+      "storedInLabel": "저장 위치",
+      "unavailable": "사용 불가",
+      "chooseAnotherVault": "다른 보관함을 선택하세요",
+      "chooseAnotherVaultOr": "다른 보관함을 선택하거나",
+      "fixInVaults": "보관함 탭에서 해결하세요",
+      "agentsLabel": "사용할 수 있는 에이전트",
+      "addAgent": "에이전트 추가",
+      "accessLaterHint": "접근 권한은 나중에 시크릿이나 에이전트 설정에서도 줄 수 있습니다.",
+      "descriptionPlaceholder": "용도",
+      "envVarLabel": "환경 변수",
+      "keyHintEditing": "에이전트가 읽는 이름입니다. 만든 뒤에는 바꿀 수 없습니다.",
+      "keyHintUser": "에이전트가 읽는 이름입니다. 직접 바꾸지 않으면 시크릿 이름을 따르며, 만든 뒤에는 고정됩니다.",
+      "keyHintCompany": "CLI와 API에서 쓰는 고정 ID입니다. 직접 바꾸지 않으면 이름을 따르며, 만든 뒤에는 고정됩니다.",
+      "linkSecret": "시크릿 연결"
+    },
+    "vaultForm": {
+      "errors": {
+        "nameRequired": "팀이 알아볼 수 있는 보관함 이름을 입력하세요.",
+        "regionRequired": "us-east-1처럼 AWS 리전을 입력하세요."
+      },
+      "connectAws": "AWS Secrets Manager 연결",
+      "addPaperclipVault": "Paperclip 암호화 보관함 추가",
+      "addProviderVault": "{{provider}} 보관함 추가",
+      "awsDescription": "Paperclip은 서버가 실행되는 AWS 역할로 연결합니다. 액세스 키는 저장하지 않습니다.",
+      "description": "여기에는 설정만 저장합니다. 자격 증명은 Paperclip 서버에 남습니다.",
+      "namePlaceholder": "운영 보관함",
+      "disabledNotice": "이 보관함은 비활성화되어 있습니다. 시크릿에 쓰려면 보관함 메뉴에서 활성화하세요.",
+      "comingSoonNotice": "{{provider}} 보관함은 저장할 수 있지만, Paperclip은 아직 이 보관함에 시크릿을 저장하거나 읽을 수 없습니다.",
+      "useByDefault": "새 시크릿에 기본으로 사용",
+      "useByDefaultForProvider": "새 {{provider}} 시크릿에 기본으로 사용",
+      "existingStay": "기존 시크릿은 지금 위치에 그대로 남습니다.",
+      "namingAndTags": "이름 규칙과 태그",
+      "connectVault": "보관함 연결",
+      "addVault": "보관함 추가",
+      "backupAcknowledgement": "백업을 복원하려면 데이터베이스와 Paperclip 암호화 키 파일이 모두 필요하다는 점을 이해했습니다."
+    },
+    "toasts": {
+      "secretUpdated": "시크릿을 수정했습니다",
+      "accessPartialTitle": "일부 에이전트에 접근 권한을 주지 못했습니다",
+      "accessPartialBody": "{{failures}} 시크릿 상세에서 다시 추가하세요.",
+      "valueReplaced": "값을 교체했습니다",
+      "valueReplacedBody": "{{name}}은(는) 이제 버전 {{version}}입니다",
+      "vaultUpdated": "보관함을 수정했습니다",
+      "vaultConnected": "보관함을 연결했습니다",
+      "vaultUnreachable": "{{name}}에 연결할 수 없습니다",
+      "vaultCheckFailed": "{{name}}을(를) 확인하지 못했습니다",
+      "vaultCheckFailedBody": "{{error}} 보관함은 저장되었습니다. 보관함 메뉴의 연결 확인으로 다시 시도하세요.",
+      "vaultDisabled": "보관함을 비활성화했습니다",
+      "vaultEnabled": "보관함을 활성화했습니다",
+      "enableFailed": "활성화 실패",
+      "vaultRemoved": "보관함을 제거했습니다",
+      "healthUnreachable": "보관함에 연결할 수 없습니다",
+      "healthWorking": "보관함이 정상적으로 작동합니다"
+    },
+    "actions": {
+      "replaceValue": "값 교체",
+      "detailsAndAccess": "상세 및 에이전트 접근 권한",
+      "enable": "활성화",
+      "restore": "복원",
+      "copied": "복사됨"
+    },
+    "list": {
+      "linkedFrom": "{{location}}에서 연결됨",
+      "storedIn": "{{location}}에 저장됨",
+      "vaultUnavailable": "보관함 사용 불가",
+      "updatedTooltipCompany": "수정: {{updated}}\n값 교체: {{replaced}}\n마지막 사용: {{used}}",
+      "updatedTooltipUser": "수정: {{updated}}",
+      "searchMatches": "전체 폴더에서 {{count}}{{label}}",
+      "noTeamMatch": "팀이 추가한 시크릿 중 일치하는 항목이 없습니다.",
+      "noTeamSecrets": "팀이 아직 시크릿을 추가하지 않았습니다.",
+      "usedBy": "사용 중인 곳"
+    },
+    "labels": {
+      "organization": "회사"
+    },
+    "page": {
+      "selectOrganization": "시크릿을 관리할 회사를 선택하세요.",
+      "moreActions": "시크릿 작업 더 보기",
+      "importFromVault": "보관함에서 가져오기",
+      "subtitle": "에이전트가 작업할 때 쓰는 API 키와 토큰입니다.",
+      "toolbarAria": "시크릿 도구 모음",
+      "searchPlaceholder": "모든 시크릿 검색"
+    },
+    "tabs": {
+      "vaults": "보관함"
+    },
+    "empty": {
+      "title": "아직 시크릿이 없습니다",
+      "message": "API 키나 토큰을 한 번 추가한 뒤\n사용할 에이전트를 고르세요."
+    },
+    "managed": {
+      "title": "Paperclip에서 관리함",
+      "description": "연결과 로그인에서 저장되고 자동으로 최신 상태로 유지됩니다"
+    },
+    "detail": {
+      "srDescription": "{{provider}} 시크릿 {{key}}",
+      "copyKey": "키 복사",
+      "disabledNotice": "비활성화된 시크릿은 에이전트에 전달되지 않습니다. 이 시크릿이 필요한 실행은 그 사실을 알립니다.",
+      "archivedNotice": "보관된 시크릿은 에이전트에 전달되지 않으며 목록에 표시되지 않습니다.",
+      "alsoSetIn": "다른 설정 위치",
+      "activity": "활동",
+      "userSrDescription": "사용자별로 입력하는 시크릿, {{key}}",
+      "userDisabledNotice": "비활성화된 시크릿은 에이전트에 전달되지 않으며, 멤버에게 값을 요청하지 않습니다.",
+      "members": "멤버",
+      "instructions": "안내",
+      "linkedFromLabel": "연결 위치",
+      "vaultBlocked": "보관함 문제가 해결될 때까지 에이전트는 이 시크릿을 읽을 수 없습니다.",
+      "referenceChanged": "참조 변경",
+      "valueReplaced": "값 교체",
+      "version": "버전 {{version}}",
+      "lastUsed": "마지막 사용"
+    },
+    "rotate": {
+      "managedDescription": "에이전트는 다음 실행부터 새 값을 받습니다. 이전 값은 이전 버전으로 보관됩니다.",
+      "referenceDescription": "Paperclip이 보관함의 다른 시크릿을 가리키게 합니다. 보관함의 값은 바뀌지 않습니다.",
+      "valueDescription": "보관함의 시크릿에 새 값을 씁니다. Paperclip 안팎에서 그 시크릿을 읽는 모든 곳이 새 값을 받습니다.",
+      "keepStorage": "이 시크릿이 이미 쓰는 저장소를 계속 사용합니다.",
+      "newRef": "새 ARN 또는 경로",
+      "referenceHint": "먼저 보관함에서 값을 바꾼 뒤, 여기서 Paperclip이 그 값을 가리키게 하세요.",
+      "saveReference": "참조 저장",
+      "saveValue": "새 값 저장"
+    },
+    "confirm": {
+      "deleteSecretAfter": "을(를) 영구 삭제합니다. 이 시크릿을 쓰는 에이전트와 프로젝트는 다른 시크릿을 지정할 때까지 실패합니다.",
+      "deleteUserSecretAfter": "을(를) 회사 전체에서 영구 삭제합니다. 멤버가 저장한 값은 더 이상 쓰이지 않으며, 이 시크릿에 의존하는 에이전트는 다른 시크릿을 지정할 때까지 실패합니다.",
+      "removeVaultIntro": "이 작업은 Paperclip에서만 보관함을 제거합니다.",
+      "removeVaultAws": "AWS에서는 아무것도 삭제되지 않습니다.",
+      "removeVaultOther": "보관함 자체에서는 아무것도 삭제되지 않습니다.",
+      "removeVaultImpact": "이 보관함에 저장된 시크릿은 다른 보관함으로 옮길 때까지 작동하지 않습니다.",
+      "removeVault": "보관함 제거"
+    },
+    "filters": {
+      "anyone": "누구나",
+      "anyVault": "모든 보관함",
+      "activeAndDisabled": "활성 및 비활성",
+      "disabledOnly": "비활성만"
+    },
+    "vaults": {
+      "loading": "보관함 불러오는 중",
+      "description": "시크릿 값을 보관하는 곳입니다. 직접 보관함을 연결하지 않으면 Paperclip이 직접 암호화해 보관합니다.",
+      "paperclipEncryptedVault": "Paperclip 암호화 보관함",
+      "builtInDescription": "Paperclip이 암호화해 저장합니다. 항상 사용할 수 있습니다.",
+      "notAvailableYet": "아직 사용할 수 없음",
+      "disabledNotice": "비활성화된 동안에는 이 보관함에 시크릿을 저장하거나 읽을 수 없습니다.",
+      "comingSoonNotice": "Paperclip은 아직 여기에 시크릿을 저장하거나 읽을 수 없습니다.",
+      "checkAgain": "다시 확인",
+      "workingWithWarning": "작동 중(경고 있음)",
+      "working": "정상 작동",
+      "checkedAt": "{{time}} 확인",
+      "notChecked": "아직 확인하지 않음",
+      "editConnection": "연결 편집",
+      "checkConnection": "연결 확인",
+      "importSecrets": "이 보관함에서 시크릿 가져오기"
+    },
+    "discovery": {
+      "description": "이 리전의 시크릿 이름과 태그를 살펴 Paperclip이 접근할 수 있는지 확인하고 이름 규칙 설정을 제안합니다. 값은 읽지 않습니다.",
+      "checkAws": "AWS 확인",
+      "regionFirst": "먼저 AWS 리전을 입력하세요.",
+      "checking": "AWS 확인 중",
+      "noCandidates": "Paperclip이 AWS에 연결했습니다. 제안할 항목이 없으니 필요하면 이름 규칙 설정을 직접 입력하세요.",
+      "unspecifiedRegion": "지정 안 됨",
+      "candidatesSummary": "{{sampledLabel}} {{sampled}}개 중 {{candidateLabel}} {{candidates}}개",
+      "candidateOne": "후보",
+      "candidateMany": "후보",
+      "sampledSecretOne": "표본 시크릿",
+      "sampledSecretMany": "표본 시크릿"
+    },
+    "coverage": {
+      "addedOfTotal": "{{total}}명 중 {{configured}}명 추가",
+      "unavailable": "지금은 멤버 수를 확인할 수 없습니다.",
+      "membersAdded": "{{total}}명 중 {{configured}}명이 값을 추가했{{members}}.",
+      "memberHas": "습니다",
+      "membersHave": "습니다",
+      "valuesOff": "값 {{count}}개가 꺼져 {{values}}.",
+      "valueIs": "있습니다",
+      "valuesAre": "있습니다",
+      "hint": "값이 없는 멤버는 자신을 위해 일하는 에이전트가 값을 필요로 할 때 요청을 받습니다. 각자 내 시크릿에서 자기 값을 추가합니다."
+    },
+    "access": {
+      "allHaveAccess": "모든 에이전트가 이미 접근 권한을 갖고 있습니다.",
+      "envKeyRule": "영문자, 숫자, 밑줄만 쓰고 숫자로 시작하지 마세요.",
+      "envKeyHint": "에이전트가 이 값을 읽을 때 쓰는 이름입니다.",
+      "giveAccess": "접근 권한 주기",
+      "listUnavailable": "에이전트 목록을 불러올 수 없습니다. 대신 각 에이전트 설정에서 접근 권한을 관리하세요.",
+      "none": "아직 이 시크릿을 쓸 수 있는 에이전트가 없습니다.",
+      "companyHint": "에이전트는 실행이 시작될 때 이 값을 환경 변수로 받습니다.",
+      "userHint": "에이전트는 실행이 시작될 때 자신이 일해 주는 사람의 값을 받습니다."
+    },
+    "usage": {
+      "none": "아직 설정된 곳이 없습니다."
+    },
+    "events": {
+      "outcome": {
+        "success": "{{actor}}이(가) 사용함",
+        "failure": "{{actor}}이(가) 읽지 못함",
+        "missing": "{{actor}}이(가) 요청했지만 설정된 값이 없음",
+        "inactive": "{{actor}}이(가) 꺼져 있는 동안 요청함",
+        "notAllowed": "{{actor}}의 요청이 거부됨: 접근 권한 없음",
+        "optionalOmitted": "{{actor}}이(가) 이 값 없이 실행함",
+        "providerError": "{{actor}}이(가) 읽지 못함: 보관함이 응답하지 않음"
+      },
+      "someone": "누군가",
+      "aMember": "멤버",
+      "none": "아직 활동이 없습니다. 에이전트가 이 값을 읽을 때마다 여기에 표시됩니다.",
+      "forUser": "{{name}} 대신",
+      "valueFrom": "{{name}}의 값"
+    }
+  }
+}

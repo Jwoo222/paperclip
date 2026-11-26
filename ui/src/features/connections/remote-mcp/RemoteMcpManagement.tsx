@@ -2,6 +2,7 @@ import { t as tNewUi } from "@/i18n";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 /** Shared by the saved connection and its interactive review stories. */
 export function RemoteMcpManagement({ providerName, connected = true, canReconnect = true, canDisconnect = true, busy = false, onReconnect, onManage, onDisconnect }: {
@@ -22,7 +23,7 @@ export function RemoteMcpManagement({ providerName, connected = true, canReconne
       <Button variant="outline" onClick={onManage}>{tNewUi("newUi.kcbd782907560")} {providerName}</Button>
       {connected && canDisconnect && <AlertDialog open={confirming} onOpenChange={(open) => { if (!busy) setConfirming(open); }}>
         <AlertDialogTrigger asChild><Button variant="ghost" className="text-destructive">{tNewUi("newUi.kacfc5be785a9")}</Button></AlertDialogTrigger>
-        <AlertDialogContent>
+        <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
             <AlertDialogTitle>{tNewUi("newUi.kacfc5be785a9")} {providerName}?</AlertDialogTitle>
             <AlertDialogDescription>{tNewUi("newUi.k4913578472c5")}</AlertDialogDescription>
@@ -32,7 +33,7 @@ export function RemoteMcpManagement({ providerName, connected = true, canReconne
             <AlertDialogAction disabled={busy} onClick={async (event) => {
               event.preventDefault();
               try { await onDisconnect(); setConfirming(false); } catch { /* The controller displays the failure. */ }
-            }}>{busy ? "Disconnecting…" : tNewUi("newUi.kd830f6583c7d")}</AlertDialogAction>
+            }}>{busy ? tNewUi("upgrade1126C09.remoteMcp.disconnecting") : tNewUi("newUi.kd830f6583c7d")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>}

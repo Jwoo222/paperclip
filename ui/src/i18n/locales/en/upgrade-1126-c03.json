@@ -1,0 +1,187 @@
+{
+  "upgrade1126C03": {
+    "inboxAgentPolicy": {
+      "loadAction": "load the inbox agent policy",
+      "saveAction": "save the inbox agent policy"
+    },
+    "inlineEditor": {
+      "changedSinceLoaded": "This changed since you loaded it. Your draft is kept for review."
+    },
+    "instructionHistory": {
+      "loadHistoryAction": "load revision history",
+      "loadDiffAction": "load the revision diff"
+    },
+    "interactionKinds": {
+      "suggestRoutine": "Routine offers",
+      "proposeResponsibilityBar": "Proposed bars",
+      "proposeAutomation": "Proposed automations",
+      "proposeDashboardChanges": "Proposed dashboard changes"
+    },
+    "assigneePaused": {
+      "stillBeingSetUp": "is still being set up.",
+      "computerPreparing": "Its computer is being prepared. Runs start automatically when setup finishes.",
+      "setupNotFinished": "Its setup isn't finished yet. Finish setup to let it start runs.",
+      "pausedByImport": "It arrived paused from an organization import — imported agents stay parked until you resume them.",
+      "pausedCompanyArchived": "It was paused because its company is archived.",
+      "isPaused": "is paused.",
+      "newRunsWillNotStart": "New runs will not start until the agent is resumed."
+    },
+    "composer": {
+      "uploadFileAction": "upload the file",
+      "retryAttachment": "Retry {{name}}"
+    },
+    "documents": {
+      "plansInConversation": "Create and revise Plans in the task conversation.",
+      "reviewThroughWorkProduct": "Review this document through its work product.",
+      "keyReserved": "This document key is reserved for task state.",
+      "couldNotLoadReviewedRevision": "Could not load the reviewed revision. Try opening the link again.",
+      "reviewedRevisionUnavailable": "The reviewed revision is unavailable.",
+      "loadingReviewedRevision": "Loading reviewed revision…"
+    },
+    "filters": {
+      "showAgentCreatedTasks": "Show agent-created tasks",
+      "routineTasks": "Routine tasks",
+      "updated": "Updated",
+      "searchLabelProjects": "projects",
+      "searchLabelCreators": "creators",
+      "searchLabelAssignees": "assignees",
+      "searchLabelLabels": "labels"
+    },
+    "monitor": {
+      "poolKeepAccountResumesOrSwitch": "Tasks with a selected account keep it while waiting. Work resumes when usage permits or the agent uses a different account.",
+      "reviewWhileRunSaves": "Review on GitHub while the current run finishes saving its work.",
+      "replyRechecksUsage": "Sending a reply checks usage again now. The agent starts as soon as usage is available.",
+      "blockedCanCheckNow": "This task is blocked. You can ask the agent to check now.",
+      "resumeToContinueChecking": "Resume this task to continue checking.",
+      "automaticChecksPaused": "Automatic checks paused",
+      "waitingForSandboxProvider": "Waiting for the sandbox provider",
+      "sandboxProviderUnavailable": "The sandbox provider is unavailable. Work continues automatically when it is back.",
+      "sandboxProviderContinues": "Work continues automatically when the sandbox provider is back.",
+      "checkAfterCurrentRun": "The check can start after the current run finishes saving its work.",
+      "waitsForCurrentRun": "Monitor waits for current run",
+      "scheduledForYourTime": "Scheduled for {{time}} (your time)",
+      "scheduledFor": "Scheduled for {{time}}"
+    },
+    "recovery": {
+      "retryingOriginalOwner": "Paperclip is retrying the original owner",
+      "agentChoosingNextStep": "An agent is choosing the next step",
+      "waitingForYou": "Waiting for you",
+      "needsFixBeforeRetry": "Needs a fix before Retry",
+      "containment": {
+        "confirmBothStops": "Confirm both original-host stops and review the action outcomes.",
+        "ariaLabel": "Original controller recovery",
+        "title": "Verify the original execution stopped",
+        "description": "Paperclip cannot compare process IDs across hosts or kernel sessions. Stop both the controller and provider on the original host before recording evidence. The saved lease must also expire and environment/workspace cleanup must finish. Recording containment does not retry the task.",
+        "controllerStopped": "I verified the original controller stopped on its original host.",
+        "providerStopped": "I verified the original provider and its tools stopped on their original host.",
+        "outcomesLabel": "Reviewed external action outcomes",
+        "outcomePlaceholder": "Select only after reviewing the effects",
+        "outcomeCompleted": "All completed",
+        "outcomeNotPerformed": "None performed",
+        "outcomeMixed": "Some completed and some not performed",
+        "evidenceLabel": "Original-host containment evidence and actions that must not be repeated",
+        "unknownOutcomeHint": "If any action outcome is still unknown, keep this hold. After evidence and cleanup settle, use the task’s ordinary Retry action separately.",
+        "recording": "Recording…",
+        "record": "Record containment",
+        "adminMustReview": "A company owner, company administrator, or instance administrator must review this original-host execution."
+      }
+    },
+    "issueRow": {
+      "restoreFromArchive": "Restore from archive"
+    },
+    "status": {
+      "monitoring": "Monitoring"
+    },
+    "issuesList": {
+      "loadHierarchyAction": "load task hierarchy",
+      "retryHierarchy": "Retry hierarchy",
+      "loadTasksAction": "load tasks"
+    },
+    "interaction": {
+      "connectionRequest": "Connection request",
+      "toolAction": {
+        "signInNeeded": "Sign-in needed",
+        "waitingForApproval": "Waiting for approval",
+        "approvedSignInNeeded": "Approved · Sign-in needed",
+        "approvedRunning": "Approved · Running…",
+        "succeeded": "Succeeded",
+        "executionFailed": "Execution failed",
+        "cancelled": "Cancelled",
+        "couldNotComplete": "The action could not complete.",
+        "appFallback": "app",
+        "approvalSavedReconnect": "Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs.",
+        "reconnectApp": "Reconnect {{app}}",
+        "alwaysAllowed": "Always allowed",
+        "hideResultDetails": "Hide result details",
+        "showResultDetails": "Show result details"
+      },
+      "suggest": {
+        "selectedOfTotal": "{{selected}} of {{total}} selected",
+        "followOnHidden_one": "{{count}} follow-on task not shown",
+        "followOnHidden_other": "{{count}} follow-on tasks not shown",
+        "createsWithOwners": "Creates tasks with the owners shown",
+        "declineAll": "Decline all",
+        "createTasks_one": "Create {{count}} task",
+        "createTasks_other": "Create {{count}} tasks"
+      },
+      "questions": {
+        "answerThese": "Answer these questions",
+        "chooseOne": "Choose one answer.",
+        "chooseOneOrMore": "Choose one or more answers.",
+        "requiredSentence": "Required.",
+        "optionalSentence": "Optional.",
+        "describeAnswerFor": "Describe your answer for {{prompt}}",
+        "addContext": "Add context for the agent…"
+      },
+      "github": {
+        "accessNeeded": "GitHub access needed",
+        "accessNeededBody": "This GitHub connection cannot access the requested account or repository. Check the connected account and Paperclip’s repository access, then ask the agent to continue.",
+        "errorDetails": "Error details",
+        "installationSuspended": "GitHub App installation suspended",
+        "installationSuspendedBody": "The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.",
+        "repoOutsideApp": "Repository outside GitHub App access",
+        "repoOutsideAppBody": "The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App."
+      },
+      "toolApproval": {
+        "allowAsk": "Allow {{target}}?",
+        "arguments": "Arguments",
+        "argumentsUnavailable": "Request arguments are unavailable.",
+        "destructive": "Destructive action.",
+        "runsOnce": "Runs once when you allow it",
+        "denying": "Denying…",
+        "approveRequest": "Approve request",
+        "allowing": "Allowing…",
+        "approvalOptions": "Approval options"
+      },
+      "expiresOn": "Expires {{date}}",
+      "secret": {
+        "bindTitle": "Bind {{label}}",
+        "credentialNote": "Credential: {{label}} (hidden). Reason given: “{{justification}}”",
+        "approveBind": "Approve & bind",
+        "declineReasonPlaceholder": "Optional: explain why this binding should not be created."
+      },
+      "confirmation": {
+        "approvePlan": "Approve plan",
+        "sendRevision": "Send revision"
+      },
+      "verdicts": {
+        "readyToSubmit": "{{count}} ready to submit",
+        "submitting": "Submitting…",
+        "submitVerdicts": "Submit verdicts",
+        "draftsReady_one": "{{count}} draft verdict ready to apply",
+        "draftsReady_other": "{{count}} draft verdicts ready to apply"
+      },
+      "titles": {
+        "chooseTasksToCreate": "Choose tasks to create",
+        "grantAccess": "Grant {{agent}} access to “{{connection}}”?",
+        "connectService": "Connect {{service}}",
+        "questionsToAnswer": "Questions to answer",
+        "secretBindingRequested": "Secret binding requested",
+        "connectProviderToContinue": "Connect your {{provider}} to continue"
+      }
+    },
+    "issuePrivacy": {
+      "confirmDescription": "Everyone in the company will be able to read this task, its comments, documents, and run history. Existing private subtasks keep their privacy."
+    }
+  }
+}

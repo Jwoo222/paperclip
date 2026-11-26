@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Network, Monitor } from "lucide-react";
 import {
+  aiConnectionCatalogSlug,
   aiProviderRoutingSchema,
   createAiConnectionSchema,
   type AiProvider,
@@ -11,6 +12,8 @@ import {
 } from "@paperclipai/shared";
 import { aiConnectionsApi } from "@/api/ai-connections";
 import { agentsApi } from "@/api/agents";
+import { describeError } from "@/api/errors";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ConnectionChoiceList } from "@/features/connections/ConnectionChoiceList";
 import { ConnectionAccessDefaults, connectionDefaultSummarySentence } from "@/features/connections/ConnectionSetupFlow";
 import { AppLogo } from "@/pages/apps/AppLogo";
@@ -25,6 +28,8 @@ import {
 } from "@/components/ui/select";
 import { AiConnectionCredentialStep } from "./AiConnectionCredentialStep";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 const providers = [
   {
@@ -37,7 +42,7 @@ const providers = [
     name: "Anthropic",
     descriptionKey: "upgrade1029NewComponents.aiProviderSetup.anthropicDescription",
   },
-  { id: "google", name: "Google", descriptionKey: "upgrade1029NewComponents.aiProviderSetup.googleDescription" },
+  { id: "google", name: "Antigravity", descriptionKey: "upgrade1126C06.aiProviderSetup.antigravityDescription" },
   { id: "xai", name: "xAI", descriptionKey: "upgrade1029NewComponents.aiProviderSetup.xaiDescription" },
   {
     id: "openrouter",
@@ -74,6 +79,8 @@ export function AiProviderSetup({
   initialProtocol,
   providerLabel,
   advancedOnly = false,
+  hideCancel = false,
+  hideProviderHeading = false,
   submitLabel,
   reconnect,
   onCancel,
@@ -86,6 +93,8 @@ export function AiProviderSetup({
   initialProtocol?: AiProviderRouting["protocol"];
   providerLabel?: string;
   advancedOnly?: boolean;
+  hideCancel?: boolean;
+  hideProviderHeading?: boolean;
   submitLabel?: string;
   reconnect?: AiManagedConnectionSummary;
   onCancel: () => void;
@@ -127,6 +136,7 @@ export function AiProviderSetup({
     queryKey: ["ai-connections", companyId, agentId],
     queryFn: () => aiConnectionsApi.list(companyId, agentId),
   });
+  const accountsView = useQueryView(accounts);
   const canManageConnections = accounts.data?.canManageConnections ?? false;
   const ownership = reconnect?.ownership ?? ownershipChoice ?? (!agentId && canManageConnections ? "shared" : "personal");
   const allAgents = allAgentsChoice ?? (!agentId && canManageConnections);
@@ -134,6 +144,7 @@ export function AiProviderSetup({
     queryKey: ["agents", companyId, "provider-access"],
     queryFn: () => agentsApi.list(companyId),
   });
+  const agentsView = useQueryView(agents);
   const label = providerLabel ?? providers.find((p) => p.id === provider)?.name ?? (provider === "github" ? "GitHub Copilot" : "provider");
   const displayLabel = providerLabel ?? (provider === "gateway" ? t("upgrade1029NewComponents.aiProviderSetup.gatewayName") : provider === "local" ? t("upgrade1029NewComponents.aiProviderSetup.localName") : label);
   const advanced = reconnect ? Boolean(reconnect.routing) : ["openrouter", "bedrock", "gateway", "local"].includes(provider ?? "");
@@ -229,7 +240,7 @@ export function AiProviderSetup({
                 )}
               </span>
             ) : (
-              <AppLogo name={p.name} brandKey={p.id} />
+              <AppLogo name={p.name} brandKey={aiConnectionCatalogSlug(p.id)} />
             ),
         }))}
       onSelect={(id) => {
@@ -275,18 +286,20 @@ export function AiProviderSetup({
     />
   ) : undefined;
   const cancel = () => reconnect || initialProvider ? onCancel() : setStep("provider");
-  if (!reconnect && accounts.isPending) return <p role="status">{t("upgrade1029NewComponents.aiProviderSetup.loadingPermissions")}</p>;
-  if (!reconnect && accounts.isError) return <p role="alert">{t("upgrade1029NewComponents.aiProviderSetup.permissionsLoadFailed")} <Button type="button" variant="ghost" onClick={() => void accounts.refetch()}>{t("adapterImportVault.retry")}</Button></p>;
+  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">{t("upgrade1029NewComponents.aiProviderSetup.loadingPermissions")}</p>;
+  if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action={t("upgrade1126C06.actions.loadConnectionPermissions")} onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6" onSubmit={(event) => event.stopPropagation()}>
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">
-          {step === "provider"
-            ? t("upgrade1029NewComponents.aiProviderSetup.connectModelProvider")
-            : reconnect ? t("upgrade1029NewComponents.aiProviderSetup.reconnectProvider", { provider: displayLabel }) : t("upgrade1029NewComponents.aiProviderSetup.connectProvider", { provider: displayLabel })}
-        </h2>
-      </div>
-      {agents.isError && <p role="alert" className="text-sm text-destructive">{t("upgrade1029NewComponents.aiProviderSetup.agentsLoadFailed")} <Button type="button" variant="ghost" onClick={() => void agents.refetch()}>{t("adapterImportVault.retry")}</Button></p>}
+      {!(step === "provider" && hideProviderHeading) && (
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">
+            {step === "provider"
+              ? t("upgrade1029NewComponents.aiProviderSetup.connectModelProvider")
+              : reconnect ? t("upgrade1029NewComponents.aiProviderSetup.reconnectProvider", { provider: displayLabel }) : t("upgrade1029NewComponents.aiProviderSetup.connectProvider", { provider: displayLabel })}
+          </h2>
+        </div>
+      )}
+      {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action={t("upgrade1126C06.actions.loadAgents")} onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
       {step === "provider" ? (
         <>
           {advancedOnly ? choices(true) : <>
@@ -298,9 +311,11 @@ export function AiProviderSetup({
             <div className="pt-4">{choices(true)}</div>
           </details>
           </>}
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            {t("adapterImport.skillsReview.cancel")}
-          </Button>
+          {!hideCancel && (
+            <Button type="button" variant="ghost" onClick={onCancel}>
+              {t("adapterImport.skillsReview.cancel")}
+            </Button>
+          )}
         </>
       ) : !advanced ? (
         <AiConnectionCredentialStep
@@ -355,10 +370,10 @@ export function AiProviderSetup({
                   }}
                   disabled={Boolean(reconnect) || Boolean(initialProtocol)}
                 >
-                  <SelectTrigger aria-label={t("upgrade1029NewComponents.aiProviderSetup.apiFormat")} className="w-full">
+                  <SelectTrigger aria-label={t("upgrade1029NewComponents.aiProviderSetup.apiFormat")} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={ANALYTICS_MASK_CLASS}>
                     <SelectItem value="responses">
                       OpenAI Responses · Codex
                     </SelectItem>
@@ -392,10 +407,10 @@ export function AiProviderSetup({
                 onValueChange={(v) => setAuth(v as typeof auth)}
                 disabled={Boolean(reconnect)}
               >
-                <SelectTrigger aria-label={t("newUi.k66880d2d8216")} className="w-full">
+                <SelectTrigger aria-label={t("newUi.k66880d2d8216")} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={ANALYTICS_MASK_CLASS}>
                   <SelectItem value="bearer">
                     {provider === "bedrock"
                       ? t("upgrade1029NewComponents.aiProviderSetup.bedrockApiKey")
@@ -437,7 +452,7 @@ export function AiProviderSetup({
             <p role="alert" className="text-sm text-destructive">
               {save.error instanceof Error && save.error.name === "ZodError"
                 ? t("upgrade1029NewComponents.aiProviderSetup.checkFields")
-                : save.error.message}
+                : describeError(save.error).body}
             </p>
           )}
           {accessDefaults}
@@ -453,7 +468,7 @@ export function AiProviderSetup({
             <Button
               type="submit"
               disabled={
-                save.isPending || accounts.isPending || accounts.isError ||
+                save.isPending || accounts.isPending || accountsView.kind === "reconnecting" || accountsView.kind === "error" ||
                 (!reconnect && ownership === "shared" && !allAgents && agentIds.size === 0) ||
                 (auth !== "none" && !apiKey.trim())
               }

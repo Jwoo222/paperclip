@@ -1,100 +1,67 @@
-import { AgentAvatar } from "@/components/AgentAvatar";
-import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { useRoutineListView } from "../hooks/useRoutineListView";
+import { routineFilterKeys } from "../lib/routine-list-view";
+import { buildRoutineFilterOptions, selectRoutineRows } from "../lib/routine-list-data";
+import { RoutineTable } from "../components/RoutineTable";
+import { companyProjectsQuery } from "@/lib/company-projects-query";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { t as translate, useTranslation } from "@/i18n";
 import { Link, Navigate, useNavigate, useSearchParams } from "@/lib/router";
-import { ChevronDown, ChevronRight, Plus, Repeat } from "lucide-react";
+import { ChevronRight, Plus, Repeat } from "lucide-react";
 import { routinesApi } from "../api/routines";
 import { foldersApi } from "../api/folders";
 import { agentsApi } from "../api/agents";
-import { projectsApi } from "../api/projects";
+import { accessApi } from "../api/access";
 import { issuesApi } from "../api/issues";
 import { heartbeatsApi } from "../api/heartbeats";
-import { accessApi } from "../api/access";
 import { useCompany } from "../context/CompanyContext";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useToastActions } from "../context/ToastContext";
-import { buildMarkdownMentionOptions } from "../lib/company-members";
+import { buildCompanyUserProfileMap } from "../lib/company-members";
 import { cn } from "../lib/utils";
-import { t as translate, useTranslation } from "@/i18n";
 import { queryKeys } from "../lib/queryKeys";
+import { retryTransientOnly } from "../lib/query-client";
 import { groupBy } from "../lib/groupBy";
 import { createIssueDetailLocationState } from "../lib/issueDetailBreadcrumb";
 import { collectLiveIssueIds } from "../lib/liveIssueIds";
-import { getRecentAssigneeIds, sortAgentsByRecency, trackRecentAssignee } from "../lib/recent-assignees";
-import { getRecentProjectIds, trackRecentProject } from "../lib/recent-projects";
 import { EmptyState } from "../components/EmptyState";
 import { IssuesList } from "../components/IssuesList";
 import { PageSkeleton } from "../components/PageSkeleton";
+import { QueryErrorState, useQueryView } from "../components/QueryView";
+import { describeError } from "../api/errors";
 import { PageTabBar } from "../components/PageTabBar";
-import { InlineEntitySelector, type InlineEntityOption } from "../components/InlineEntitySelector";
-import { MarkdownEditor, type MarkdownEditorRef, type MentionOption } from "../components/MarkdownEditor";
-import { RoutineListRow, nextRoutineStatus } from "../components/RoutineList";
+import { RoutineTableRow, nextRoutineStatus } from "../components/RoutineList";
 import {
   RoutineRunVariablesDialog,
   type RoutineRunDialogSubmitData,
 } from "../components/RoutineRunVariablesDialog";
-import { RoutineVariablesEditor, RoutineVariablesHint } from "../components/RoutineVariablesEditor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { RoutinesToolbar, type RoutineGroupBy, type RoutineSortField, type RoutineSortDir } from "@/components/RoutinesToolbar";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { RoutinesToolbar, type RoutineGroupBy } from "@/components/RoutinesToolbar";
 import { auditSectionHref } from "./audit/audit-navigation";
-import { routineDetailHref } from "../components/RoutineContextualSidebar";
+import { RoutineCreateDialog } from "../components/routine-page/RoutineCreateDialog";
+import { routinePath } from "../components/routine-page/routine-routes";
 import { usePublishSharedQueryData, useSharedPollingQuery } from "../hooks/useSharedPolling";
 import { useStreamlinedUiEnabled } from "../hooks/useStreamlinedUiEnabled";
-import type { RoutineListItem, RoutineVariable } from "@paperclipai/shared";
+import type { RoutineListItem } from "@paperclipai/shared";
 import type { FolderListItem } from "@paperclipai/shared";
 import { Tabs } from "@/components/ui/tabs";
 import {
   AllUnfiledBanner,
-  BulkBar,
   DeleteFolderDialog,
   FolderChip,
   FolderFormDialog,
   FolderRail,
-  FolderSwatch,
   MobileFolderSheet,
   MoveToMenu,
   folderSearchValue,
   normalizeFolderSelection,
-  selectedFolderFromList,
   type FolderSelection,
 } from "../components/folders/FolderControls";
-
-const concurrencyPolicies = ["coalesce_if_active", "always_enqueue", "skip_if_active"];
-const catchUpPolicies = ["skip_missed", "enqueue_missed_with_cap"];
-const concurrencyPolicyDescriptions: Record<string, string> = {
-  coalesce_if_active: translate("routinesExtra.delivery.coalesce", { defaultValue: "If a run is already active, keep just one follow-up run queued." }),
-  always_enqueue: translate("routinesExtra.delivery.alwaysEnqueue", { defaultValue: "Queue every trigger occurrence, even if the routine is already running." }),
-  skip_if_active: translate("routinesExtra.delivery.skipIfActive", { defaultValue: "Drop new trigger occurrences while a run is still active." }),
-};
-const catchUpPolicyDescriptions: Record<string, string> = {
-  skip_missed: translate("routinesExtra.delivery.skipMissed", { defaultValue: "Ignore windows that were missed while the scheduler or routine was paused." }),
-  enqueue_missed_with_cap: translate("routinesExtra.delivery.enqueueMissed", { defaultValue: "Catch up missed schedule windows after recovery; sub-hourly schedules are combined into one catch-up run, slower schedules replay each missed window up to a cap." }),
-};
-
-function autoResizeTextarea(element: HTMLTextAreaElement | null) {
-  if (!element) return;
-  element.style.height = "auto";
-  element.style.height = `${element.scrollHeight}px`;
-}
+import { useUpdateIssueMutation } from "../hooks/useUpdateIssueMutation";
 
 type RoutinesTab = "routines" | "runs";
-
-type RoutineViewState = {
-  sortField: RoutineSortField;
-  sortDir: RoutineSortDir;
-  groupBy: RoutineGroupBy;
-  collapsedGroups: string[];
-};
 
 type RoutineGroup = {
   key: string;
@@ -104,58 +71,8 @@ type RoutineGroup = {
 
 const builtInRoutineGroupKey = "__built_in_routines";
 
-const defaultRoutineViewState: RoutineViewState = {
-  sortField: "title",
-  sortDir: "asc",
-  groupBy: "folder",
-  collapsedGroups: [],
-};
-
-function getRoutineViewState(key: string): RoutineViewState {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) return { ...defaultRoutineViewState, ...JSON.parse(raw) };
-  } catch {
-    // Ignore malformed local state and fall back to defaults.
-  }
-  return { ...defaultRoutineViewState };
-}
-
-function saveRoutineViewState(key: string, state: RoutineViewState) {
-  localStorage.setItem(key, JSON.stringify(state));
-}
-
-function timestampValue(value: Date | string | null | undefined) {
-  if (!value) return Number.NEGATIVE_INFINITY;
-  const timestamp = new Date(value).getTime();
-  return Number.isFinite(timestamp) ? timestamp : Number.NEGATIVE_INFINITY;
-}
-
-function compareNullableText(left: string | null | undefined, right: string | null | undefined) {
-  return (left ?? "").localeCompare(right ?? "", undefined, { sensitivity: "base" });
-}
 
 type RoutineFolderGroupMeta = { name: string; position?: number | null };
-
-function buildRoutineMutationPayload(input: {
-  title: string;
-  description: string;
-  projectId: string;
-  folderId: string | null;
-  assigneeAgentId: string;
-  priority: string;
-  concurrencyPolicy: string;
-  catchUpPolicy: string;
-  variables: RoutineVariable[];
-}) {
-  return {
-    ...input,
-    description: input.description.trim() || null,
-    projectId: input.projectId || null,
-    folderId: input.folderId || null,
-    assigneeAgentId: input.assigneeAgentId || null,
-  };
-}
 
 export function buildRoutineGroups(
   routines: RoutineListItem[],
@@ -184,8 +101,8 @@ export function buildRoutineGroups(
         const positionCompare = leftPosition - rightPosition;
         if (positionCompare !== 0) return positionCompare;
 
-        const labelCompare = (leftFolder?.name ?? translate("operations.common.unknownFolder", { defaultValue: "Unknown folder" })).localeCompare(
-          rightFolder?.name ?? translate("operations.common.unknownFolder", { defaultValue: "Unknown folder" }),
+        const labelCompare = (leftFolder?.name ?? translate("routinesExtra.general.unknownFolder")).localeCompare(
+          rightFolder?.name ?? translate("routinesExtra.general.unknownFolder"),
           undefined,
           { sensitivity: "base" },
         );
@@ -193,7 +110,7 @@ export function buildRoutineGroups(
       })
       .map((key) => ({
         key,
-        label: key === "__unfiled" ? translate("operations.routines.unfiled", { defaultValue: "Unfiled" }) : (folderById.get(key)?.name ?? translate("operations.common.unknownFolder", { defaultValue: "Unknown folder" })),
+        label: key === "__unfiled" ? translate("operations.routines.unfiled") : (folderById.get(key)?.name ?? translate("routinesExtra.general.unknownFolder")),
         items: groups[key]!,
       }));
   }
@@ -202,13 +119,13 @@ export function buildRoutineGroups(
     const groups = groupBy(routines, (routine) => routine.projectId ?? "__no_project");
     return Object.keys(groups)
       .sort((left, right) => {
-        const leftLabel = left === "__no_project" ? translate("operations.common.noProject", { defaultValue: "No project" }) : (projectById.get(left)?.name ?? translate("operations.common.unknownProject", { defaultValue: "Unknown project" }));
-        const rightLabel = right === "__no_project" ? translate("operations.common.noProject", { defaultValue: "No project" }) : (projectById.get(right)?.name ?? translate("operations.common.unknownProject", { defaultValue: "Unknown project" }));
+        const leftLabel = left === "__no_project" ? translate("operations.common.noProject") : (projectById.get(left)?.name ?? translate("operations.common.unknownProject"));
+        const rightLabel = right === "__no_project" ? translate("operations.common.noProject") : (projectById.get(right)?.name ?? translate("operations.common.unknownProject"));
         return leftLabel.localeCompare(rightLabel);
       })
       .map((key) => ({
         key,
-        label: key === "__no_project" ? translate("operations.common.noProject", { defaultValue: "No project" }) : (projectById.get(key)?.name ?? translate("operations.common.unknownProject", { defaultValue: "Unknown project" })),
+        label: key === "__no_project" ? translate("operations.common.noProject") : (projectById.get(key)?.name ?? translate("operations.common.unknownProject")),
         items: groups[key]!,
       }));
   }
@@ -216,13 +133,13 @@ export function buildRoutineGroups(
   const groups = groupBy(routines, (routine) => routine.assigneeAgentId ?? "__unassigned");
   return Object.keys(groups)
     .sort((left, right) => {
-      const leftLabel = left === "__unassigned" ? translate("operations.common.unassigned", { defaultValue: "Unassigned" }) : (agentById.get(left)?.name ?? translate("operations.common.unknownAgent", { defaultValue: "Unknown agent" }));
-      const rightLabel = right === "__unassigned" ? translate("operations.common.unassigned", { defaultValue: "Unassigned" }) : (agentById.get(right)?.name ?? translate("operations.common.unknownAgent", { defaultValue: "Unknown agent" }));
+      const leftLabel = left === "__unassigned" ? translate("operations.common.unassigned") : (agentById.get(left)?.name ?? translate("operations.common.unknownAgent"));
+      const rightLabel = right === "__unassigned" ? translate("operations.common.unassigned") : (agentById.get(right)?.name ?? translate("operations.common.unknownAgent"));
       return leftLabel.localeCompare(rightLabel);
     })
     .map((key) => ({
       key,
-      label: key === "__unassigned" ? translate("operations.common.unassigned", { defaultValue: "Unassigned" }) : (agentById.get(key)?.name ?? translate("operations.common.unknownAgent", { defaultValue: "Unknown agent" })),
+      label: key === "__unassigned" ? translate("operations.common.unassigned") : (agentById.get(key)?.name ?? translate("operations.common.unknownAgent")),
       items: groups[key]!,
     }));
 }
@@ -244,7 +161,7 @@ export function buildRoutineSections(
     .filter((group) => group.items.length > 0)
     .map((group) => (
       builtInRoutines.length > 0 && groupByValue === "none" && group.key === "__all"
-        ? { ...group, label: translate("routinesExtra.general.customRoutines", { defaultValue: "Custom routines" }) }
+        ? { ...group, label: translate("routinesExtra.general.customRoutines") }
         : group
     ));
 
@@ -254,36 +171,12 @@ export function buildRoutineSections(
     ...customGroups,
     {
       key: builtInRoutineGroupKey,
-      label: translate("routinesExtra.general.builtInRoutines", { defaultValue: "Built-in routines" }),
+      label: translate("routinesExtra.general.builtInRoutines"),
       items: builtInRoutines,
     },
   ];
 }
 
-export function sortRoutines(
-  routines: RoutineListItem[],
-  sortField: RoutineSortField,
-  sortDir: RoutineSortDir,
-): RoutineListItem[] {
-  const direction = sortDir === "asc" ? 1 : -1;
-  return [...routines].sort((left, right) => {
-    let result = 0;
-
-    if (sortField === "title") {
-      result = compareNullableText(left.title, right.title);
-    } else if (sortField === "created") {
-      result = timestampValue(left.createdAt) - timestampValue(right.createdAt);
-    } else if (sortField === "lastRun") {
-      result = timestampValue(left.lastRun?.triggeredAt ?? left.lastTriggeredAt) -
-        timestampValue(right.lastRun?.triggeredAt ?? right.lastTriggeredAt);
-    } else {
-      result = timestampValue(left.updatedAt) - timestampValue(right.updatedAt);
-    }
-
-    if (result !== 0) return result * direction;
-    return compareNullableText(left.title, right.title);
-  });
-}
 
 function RoutineSectionHeader({
   label,
@@ -317,91 +210,66 @@ export function Routines() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { pushToast } = useToastActions();
-  const descriptionEditorRef = useRef<MarkdownEditorRef>(null);
-  const titleInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const assigneeSelectorRef = useRef<HTMLButtonElement | null>(null);
-  const projectSelectorRef = useRef<HTMLButtonElement | null>(null);
   const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const [folderDialogTarget, setFolderDialogTarget] = useState<FolderListItem | null>(null);
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<FolderListItem | null>(null);
   const [mobileFoldersOpen, setMobileFoldersOpen] = useState(false);
-  const [selectMode, setSelectMode] = useState(false);
-  const [selectedRoutineIds, setSelectedRoutineIds] = useState<string[]>([]);
   const [moveAfterCreateIds, setMoveAfterCreateIds] = useState<string[]>([]);
   const [runningRoutineId, setRunningRoutineId] = useState<string | null>(null);
   const [statusMutationRoutineId, setStatusMutationRoutineId] = useState<string | null>(null);
   const [runDialogRoutine, setRunDialogRoutine] = useState<RoutineListItem | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [createFolderId, setCreateFolderId] = useState<string | null>(null);
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const legacyRunsRequested = searchParams.get("tab") === "runs";
   const activeTab: RoutinesTab = !streamlinedUiEnabled && legacyRunsRequested ? "runs" : "routines";
-  const [draft, setDraft] = useState<{
-    title: string;
-    description: string;
-    projectId: string;
-    folderId: string | null;
-    assigneeAgentId: string;
-    priority: string;
-    concurrencyPolicy: string;
-    catchUpPolicy: string;
-    variables: RoutineVariable[];
-  }>({
-    title: "",
-    description: "",
-    projectId: "",
-    folderId: null,
-    assigneeAgentId: "",
-    priority: "medium",
-    concurrencyPolicy: "coalesce_if_active",
-    catchUpPolicy: "skip_missed",
-    variables: [],
-  });
-  const routineViewStateKey = selectedCompanyId
-    ? `paperclip:routines-view:${selectedCompanyId}`
-    : "paperclip:routines-view";
-  const [query, setQuery] = useState("");
-  const [routineViewState, setRoutineViewState] = useState<RoutineViewState>(() => getRoutineViewState(routineViewStateKey));
+  const [routineViewState, updateRoutineView] = useRoutineListView(selectedCompanyId);
+  const query = routineViewState.query;
   const folderSelection = normalizeFolderSelection(searchParams.get("folder"));
 
   useEffect(() => {
     setBreadcrumbs([{ label: t("operations.common.routines") }]);
   }, [setBreadcrumbs, t]);
 
-  useEffect(() => {
-    setRoutineViewState(getRoutineViewState(routineViewStateKey));
-  }, [routineViewStateKey]);
-
-  const { data: routines, isLoading, error } = useQuery({
+  const routinesQuery = useQuery({
     queryKey: queryKeys.routines.list(selectedCompanyId!),
     queryFn: () => routinesApi.list(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
-  const { data: routineFolders, isLoading: foldersLoading } = useQuery({
+  const { data: routines, isLoading } = routinesQuery;
+  const routinesView = useQueryView(routinesQuery);
+  const foldersQuery = useQuery({
     queryKey: queryKeys.folders.list(selectedCompanyId!, "routine"),
-    queryFn: () => foldersApi.list(selectedCompanyId!, "routine"),
+    queryFn: ({ signal }) => foldersApi.list(selectedCompanyId!, "routine", { signal, timeoutMs: 15_000 }),
+    // Keep first reveal bounded by the request deadline; the page offers Retry.
+    retry: retryTransientOnly(0),
     enabled: !!selectedCompanyId,
   });
+  const { data: routineFolders, isLoading: foldersLoading } = foldersQuery;
+  const foldersView = useQueryView(foldersQuery);
   const { data: agents } = useQuery({
     queryKey: queryKeys.agents.list(selectedCompanyId!),
     queryFn: () => agentsApi.list(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
   const { data: projects } = useQuery({
-    queryKey: queryKeys.projects.list(selectedCompanyId!, { includeArchived: true }),
-    queryFn: () => projectsApi.list(selectedCompanyId!, { includeArchived: true }),
+    ...companyProjectsQuery(selectedCompanyId!, { includeArchived: true }),
     enabled: !!selectedCompanyId,
   });
-  const { data: companyMembers } = useQuery({
+  const companyMembersQuery = useQuery({
     queryKey: queryKeys.access.companyUserDirectory(selectedCompanyId!),
     queryFn: () => accessApi.listUserDirectory(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
-  const { data: routineExecutionIssues, isLoading: recentRunsLoading, error: recentRunsError } = useQuery({
+  const { data: companyMembers } = companyMembersQuery;
+  const companyMembersView = useQueryView(companyMembersQuery);
+  const recentRunsQuery = useQuery({
     queryKey: [...queryKeys.issues.list(selectedCompanyId!), "routine-executions"],
     queryFn: () => issuesApi.list(selectedCompanyId!, { originKind: "routine_execution" }),
     enabled: !!selectedCompanyId && !streamlinedUiEnabled && activeTab === "runs",
   });
+  const { data: routineExecutionIssues, isLoading: recentRunsLoading } = recentRunsQuery;
+  const recentRunsView = useQueryView(recentRunsQuery);
   const liveRunsQueryKey = queryKeys.liveRuns(selectedCompanyId!);
   const sharedLiveRuns = useSharedPollingQuery({
     companyId: selectedCompanyId,
@@ -418,46 +286,7 @@ export function Routines() {
     refetchInterval: sharedLiveRuns.refetchInterval,
   });
   usePublishSharedQueryData(sharedLiveRuns, liveRuns, liveRunsUpdatedAt);
-  useEffect(() => {
-    autoResizeTextarea(titleInputRef.current);
-  }, [draft.title, composerOpen]);
 
-  const mentionOptions = useMemo<MentionOption[]>(() => {
-    return buildMarkdownMentionOptions({
-      agents,
-      projects: (projects ?? []).filter((project) => !project.archivedAt),
-      members: companyMembers?.users,
-    });
-  }, [agents, companyMembers?.users, projects]);
-
-  const createRoutine = useMutation({
-    mutationFn: () =>
-      routinesApi.create(selectedCompanyId!, buildRoutineMutationPayload(draft)),
-    onSuccess: async (routine) => {
-      setDraft({
-        title: "",
-        description: "",
-        projectId: "",
-        folderId: null,
-        assigneeAgentId: "",
-        priority: "medium",
-        concurrencyPolicy: "coalesce_if_active",
-        catchUpPolicy: "skip_missed",
-        variables: [],
-      });
-      setComposerOpen(false);
-      setAdvancedOpen(false);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) });
-      pushToast({
-        title: t("routinesExtra.general.routineCreated", { defaultValue: "Routine created" }),
-        body: routine.assigneeAgentId
-          ? t("routinesExtra.general.addFirstTrigger", { defaultValue: "Add the first trigger to turn it into a live workflow." })
-          : t("routinesExtra.general.draftSaved", { defaultValue: "Draft saved. Add a default agent before enabling automation." }),
-        tone: "success",
-      });
-      navigate(routineDetailHref(routine.id, "triggers"));
-    },
-  });
   const createFolder = useMutation({
     mutationFn: (payload: { name: string; color: string | null }) =>
       foldersApi.create(selectedCompanyId!, { kind: "routine", ...payload }),
@@ -478,8 +307,8 @@ export function Routines() {
           ]);
         } catch (moveError) {
           pushToast({
-            title: t("routinesExtra.folder.createdMoveFailed", { defaultValue: "Folder created, move failed" }),
-            body: moveError instanceof Error ? moveError.message : t("routinesRound2.errors.moveSelected"),
+            title: t("routinesExtra.folder.createdMoveFailed"),
+            body: describeError(moveError, { action: "move the selected routines" }).body,
             tone: "error",
           });
           return;
@@ -487,12 +316,12 @@ export function Routines() {
       } else {
         setFolderSelection(folder.id);
       }
-      pushToast({ title: t("routinesExtra.folder.created", { defaultValue: "Folder created" }), body: folder.name, tone: "success" });
+      pushToast({ title: t("routinesExtra.folder.created"), body: folder.name, tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.folder.saveFailed", { defaultValue: "Failed to save folder" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.saveFolder"),
+        title: t("routinesExtra.folder.saveFailed"),
+        body: describeError(mutationError, { action: "save the folder" }).body,
         tone: "error",
       });
     },
@@ -507,8 +336,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.folder.updateFailed", { defaultValue: "Folder save failed" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.updateFolder"),
+        title: t("routinesExtra.folder.updateFailed"),
+        body: describeError(mutationError, { action: "update the folder" }).body,
         tone: "error",
       });
     },
@@ -522,12 +351,12 @@ export function Routines() {
         queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
       ]);
-      pushToast({ title: t("routinesExtra.folder.deleted", { defaultValue: "Folder deleted" }), body: t("routinesExtra.folder.itemsUnfiled", { defaultValue: "Items moved to Unfiled." }), tone: "success" });
+      pushToast({ title: t("routinesExtra.folder.deleted"), body: t("routinesExtra.folder.itemsUnfiled"), tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.folder.deleteFailed", { defaultValue: "Folder delete failed" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.deleteFolder"),
+        title: t("routinesExtra.folder.deleteFailed"),
+        body: describeError(mutationError, { action: "delete the folder" }).body,
         tone: "error",
       });
     },
@@ -543,8 +372,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.folder.moveFailed", { defaultValue: "Move failed" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.moveRoutine"),
+        title: t("routinesExtra.folder.moveFailed"),
+        body: describeError(mutationError, { action: "move the routine" }).body,
         tone: "error",
       });
     },
@@ -565,8 +394,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.general.updateFailed", { defaultValue: "Failed to update routine" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.updateRoutine"),
+        title: t("routinesExtra.general.updateFailed"),
+        body: describeError(mutationError, { action: "update the routine" }).body,
         tone: "error",
       });
     },
@@ -600,36 +429,13 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: t("routinesExtra.general.runFailed", { defaultValue: "Routine run failed" }),
-        body: mutationError instanceof Error ? mutationError.message : t("routinesRound2.errors.startRun"),
+        title: t("routinesExtra.general.runFailed"),
+        body: describeError(mutationError, { action: "start the routine run" }).body,
         tone: "error",
       });
     },
   });
 
-  const recentAssigneeIds = useMemo(() => getRecentAssigneeIds(), [composerOpen]);
-  const recentProjectIds = useMemo(() => getRecentProjectIds(), [composerOpen]);
-  const assigneeOptions = useMemo<InlineEntityOption[]>(
-    () =>
-      sortAgentsByRecency(
-        (agents ?? []).filter((agent) => agent.status !== "terminated"),
-        recentAssigneeIds,
-      ).map((agent) => ({
-        id: agent.id,
-        label: agent.name,
-        searchText: `${agent.name} ${agent.role} ${agent.title ?? ""}`,
-      })),
-    [agents, recentAssigneeIds],
-  );
-  const projectOptions = useMemo<InlineEntityOption[]>(
-    () =>
-      (projects ?? []).filter((project) => !project.archivedAt).map((project) => ({
-        id: project.id,
-        label: project.name,
-        searchText: project.description ?? "",
-      })),
-    [projects],
-  );
   const agentById = useMemo(
     () => new Map((agents ?? []).map((agent) => [agent.id, agent])),
     [agents],
@@ -642,25 +448,23 @@ export function Routines() {
     () => new Map((routineFolders?.folders ?? []).map((folder) => [folder.id, folder])),
     [routineFolders],
   );
-  const visibleRoutines = useMemo(
-    () => (routines ?? []).filter((routine) => routine.status !== "archived"),
-    [routines],
+  const userById = useMemo(() => buildCompanyUserProfileMap(companyMembers?.users), [companyMembers]);
+  const filterOptions = useMemo(() => buildRoutineFilterOptions({ projects: projects ?? [], agents: agents ?? [], userById, routines: routines ?? [] }), [projects, agents, userById, routines]);
+  const { visibleRoutines, sortedRoutines, railFolderResult } = useMemo(
+    () => selectRoutineRows(routines ?? [], routineViewState, routineFolders, folderSelection),
+    [routines, routineViewState, routineFolders, folderSelection],
   );
   const liveIssueIds = useMemo(
     () => collectLiveIssueIds(liveRuns, routineExecutionIssues),
     [liveRuns, routineExecutionIssues],
   );
   const recentRunsIssueLinkState = useMemo(
-    () => createIssueDetailLocationState("Recent Runs", "/routines?tab=runs", "issues"),
-    [],
+    () => createIssueDetailLocationState(t("routinesExtra.general.recentRuns"), "/routines?tab=runs", "issues"),
+    [t],
   );
-  const updateIssue = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => issuesApi.update(id, data),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [...queryKeys.issues.list(selectedCompanyId!), "routine-executions"],
-      });
-    },
+  const updateIssue = useUpdateIssueMutation({
+    companyId: selectedCompanyId,
+    invalidateKeys: selectedCompanyId ? [[...queryKeys.issues.list(selectedCompanyId), "routine-executions"]] : [],
   });
 
   function handleLegacyTabChange(tab: string) {
@@ -669,60 +473,13 @@ export function Routines() {
       navigate(nextTab === "runs" ? "/routines?tab=runs" : "/routines");
     });
   }
-  const folderFilteredRoutines = useMemo(() => {
-    if (routineViewState.groupBy !== "folder") return visibleRoutines;
-    if (folderSelection === "all") return visibleRoutines;
-    if (folderSelection === "unfiled") return visibleRoutines.filter((routine) => !routine.folderId);
-    return visibleRoutines.filter((routine) => routine.folderId === folderSelection);
-  }, [folderSelection, routineViewState.groupBy, visibleRoutines]);
-  // Rail counts reflect the page's visible scope (archived hidden), not raw DB
-  // counts (ux-spec §5.3).
-  const railFolderResult = useMemo(() => {
-    if (!routineFolders) return routineFolders;
-    const counts = new Map<string, number>();
-    let unfiled = 0;
-    for (const routine of visibleRoutines) {
-      if (routine.folderId) counts.set(routine.folderId, (counts.get(routine.folderId) ?? 0) + 1);
-      else unfiled += 1;
-    }
-    return {
-      ...routineFolders,
-      allCount: visibleRoutines.length,
-      unfiledCount: unfiled,
-      folders: routineFolders.folders.map((folder) => ({
-        ...folder,
-        itemCount: counts.get(folder.id) ?? 0,
-      })),
-    };
-  }, [routineFolders, visibleRoutines]);
-  const sortedRoutines = useMemo(
-    () => {
-      const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      const matches = folderFilteredRoutines.filter(routine => {
-        const text = `${routine.title} ${routine.description ?? ""}`.toLowerCase();
-        return terms.every(term => text.includes(term));
-      });
-      return sortRoutines(matches, routineViewState.sortField, routineViewState.sortDir);
-    },
-    [folderFilteredRoutines, query, routineViewState.sortDir, routineViewState.sortField],
-  );
+  const effectiveGroupBy = routineViewState.groupBy === "folder" && !routineFolders ? "none" : routineViewState.groupBy;
   const routineSections = useMemo(
-    () => buildRoutineSections(sortedRoutines, routineViewState.groupBy, projectById, agentById, folderById),
-    [agentById, folderById, projectById, routineViewState.groupBy, sortedRoutines],
+    () => buildRoutineSections(sortedRoutines, effectiveGroupBy, projectById, agentById, folderById),
+    [agentById, folderById, projectById, effectiveGroupBy, sortedRoutines],
   );
-  const currentAssignee = draft.assigneeAgentId ? agentById.get(draft.assigneeAgentId) ?? null : null;
-  const currentProject = draft.projectId ? projectById.get(draft.projectId) ?? null : null;
-  const activeFolder = selectedFolderFromList(routineFolders?.folders ?? [], folderSelection);
   const hasRoutineFolders = (routineFolders?.folders.length ?? 0) > 0;
   const showFolderRail = routineViewState.groupBy === "folder" && hasRoutineFolders;
-
-  function updateRoutineView(patch: Partial<RoutineViewState>) {
-    setRoutineViewState((current) => {
-      const next = { ...current, ...patch };
-      saveRoutineViewState(routineViewStateKey, next);
-      return next;
-    });
-  }
 
   function setFolderSelection(selection: FolderSelection) {
     setSearchParams((current) => {
@@ -741,32 +498,8 @@ export function Routines() {
   }
 
   function openCreateRoutine() {
-    setDraft((current) => ({
-      ...current,
-      folderId: folderSelection === "all" || folderSelection === "unfiled" ? null : folderSelection,
-    }));
+    setCreateFolderId(folderSelection === "all" || folderSelection === "unfiled" ? null : folderSelection);
     setComposerOpen(true);
-  }
-
-  async function moveSelectedRoutines(folderId: string | null) {
-    const ids = selectedRoutineIds;
-    if (ids.length === 0) return;
-    try {
-      await Promise.all(ids.map((itemId) => foldersApi.moveItem(selectedCompanyId!, { kind: "routine", itemId, folderId })));
-      setSelectedRoutineIds([]);
-      setSelectMode(false);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
-      ]);
-      pushToast({ title: t("routinesExtra.folder.routinesMoved", { defaultValue: "Routines moved" }), body: t("routinesExtra.folder.routinesFiled", { defaultValue: "{{count}} routines filed.", count: ids.length }), tone: "success" });
-    } catch (moveError) {
-      pushToast({
-        title: t("routinesExtra.folder.moveRoutinesFailed", { defaultValue: "Failed to move routines" }),
-        body: moveError instanceof Error ? moveError.message : t("routinesRound2.errors.moveSelected"),
-        tone: "error",
-      });
-    }
   }
 
   function handleRunNow(routine: RoutineListItem) {
@@ -776,8 +509,8 @@ export function Routines() {
   function handleToggleEnabled(routine: RoutineListItem, enabled: boolean) {
     if (!enabled && !routine.assigneeAgentId) {
       pushToast({
-        title: t("routinesExtra.general.defaultAgentRequired", { defaultValue: "Default agent required" }),
-        body: t("routinesExtra.general.setDefaultAgent", { defaultValue: "Set a default agent before enabling routine automation." }),
+        title: t("routinesExtra.general.defaultAgentRequired"),
+        body: t("routinesExtra.general.setDefaultAgent"),
         tone: "warn",
       });
       return;
@@ -796,14 +529,18 @@ export function Routines() {
   }
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Repeat} message="Select an organization to view routines." />;
+    return <EmptyState placement="upper" icon={Repeat} message={t("upgrade1126C13.routines.selectOrganization")} />;
   }
 
   if (streamlinedUiEnabled && legacyRunsRequested) {
     return <Navigate to={auditSectionHref("runs", {})} replace />;
   }
 
-  if (isLoading) {
+  // Keep loaded routines on screen through a failed refetch; only a real
+  // failure, or an outage before the first load, replaces the page.
+  const waitingForFolders = activeTab === "routines" && routineViewState.groupBy === "folder"
+    && (foldersLoading || foldersView.kind === "reconnecting");
+  if (isLoading || routinesView.kind === "reconnecting" || waitingForFolders) {
     return <PageSkeleton variant="issues-list" />;
   }
 
@@ -819,7 +556,7 @@ export function Routines() {
           </div>
           <Button onClick={openCreateRoutine}>
             <Plus className="mr-2 h-4 w-4" />
-            {t("routinesExtra.general.createRoutine", { defaultValue: "Create routine" })}
+            {t("routinesExtra.general.createRoutine")}
           </Button>
         </div>
         <Tabs value={activeTab} onValueChange={handleLegacyTabChange}>
@@ -828,15 +565,17 @@ export function Routines() {
             value={activeTab}
             onValueChange={handleLegacyTabChange}
             items={[
-              { value: "routines", label: "Routines" },
-              { value: "runs", label: "Recent Runs" },
+              { value: "routines", label: t("operations.common.routines") },
+              { value: "runs", label: t("routinesExtra.general.recentRuns") },
             ]}
           />
         </Tabs>
         <IssuesList
           issues={routineExecutionIssues ?? []}
-          isLoading={recentRunsLoading}
-          error={recentRunsError as Error | null}
+          isLoading={recentRunsLoading || recentRunsView.kind === "reconnecting"}
+          error={recentRunsView.kind === "error" ? (recentRunsView.error as Error) : null}
+          onRetry={recentRunsView.retry}
+          retrying={recentRunsView.isFetching}
           agents={agents}
           projects={projects}
           liveIssueIds={liveIssueIds}
@@ -848,17 +587,20 @@ export function Routines() {
     );
   }
 
+  const emptyList = sortedRoutines.length === 0;
   return (
-    <div className="space-y-6">
+    <div className={cn("space-y-6", emptyList && "empty-state-page")}>
+      <h1 className="sr-only">{t("operations.common.routines")}</h1>
       <RoutinesToolbar
-        query={query} onQueryChange={setQuery}
+        query={query} onQueryChange={query => updateRoutineView({ query })}
         sortField={routineViewState.sortField} sortDir={routineViewState.sortDir} groupBy={routineViewState.groupBy}
         onSortChange={(sortField, sortDir) => updateRoutineView({ sortField, sortDir })}
         onGroupChange={groupBy => updateRoutineView({ groupBy, collapsedGroups: [] })}
-        onNewFolder={routineViewState.groupBy === "folder" && !hasRoutineFolders ? () => openCreateFolder() : undefined}
+        onNewFolder={routineViewState.groupBy === "folder" && routineFolders && !hasRoutineFolders ? () => openCreateFolder() : undefined}
         onCreateRoutine={openCreateRoutine}
-        runsHref={streamlinedUiEnabled ? auditSectionHref("runs", {}) : undefined}
-        selectMode={selectMode} onToggleSelect={showFolderRail ? () => setSelectMode(current => !current) : undefined}
+        filters={routineViewState} filterOptions={filterOptions} onFiltersChange={updateRoutineView}
+        columns={routineViewState.columns} onColumnsChange={columns => updateRoutineView({ columns })}
+        tasksHref="/issues?view=all&originKind=routine_execution&sortField=created&sortDir=desc"
       />
 
       {!streamlinedUiEnabled ? (
@@ -868,316 +610,59 @@ export function Routines() {
             value={activeTab}
             onValueChange={handleLegacyTabChange}
             items={[
-              { value: "routines", label: "Routines" },
-              { value: "runs", label: "Recent Runs" },
+              { value: "routines", label: t("operations.common.routines") },
+              { value: "runs", label: t("routinesExtra.general.recentRuns") },
             ]}
           />
         </Tabs>
       ) : null}
 
-      <div className="flex flex-col gap-4">
-        {routineViewState.groupBy === "folder" ? (
-          <div className="md:hidden">
-            <FolderChip
-              result={railFolderResult}
-              selection={folderSelection}
-              allLabel={t("routinesExtra.general.allRoutines", { defaultValue: "All routines" })}
-              onClick={() => setMobileFoldersOpen(true)}
-            />
-          </div>
-        ) : null}
-      </div>
-
-      <Dialog
-        open={composerOpen}
-        onOpenChange={(open) => {
-          if (!createRoutine.isPending) {
-            setComposerOpen(open);
-          }
-        }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          className="flex max-h-(--sz-calc-18) max-w-3xl flex-col gap-0 overflow-hidden p-0"
-        >
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{t("operations.routines.newRoutine", { defaultValue: "New routine" })}</p>
-              <p className="text-sm text-muted-foreground">
-                {t("routinesExtra.general.composerDescription", { defaultValue: "Define the recurring work first. Default project and agent are optional for draft routines." })}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setComposerOpen(false);
-                setAdvancedOpen(false);
-              }}
-              disabled={createRoutine.isPending}
-            >
-              {t("operations.common.cancel", { defaultValue: "Cancel" })}
-            </Button>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="px-5 pt-5 pb-3">
-              <textarea
-                ref={titleInputRef}
-                className="w-full resize-none overflow-hidden bg-transparent text-xl font-semibold outline-none placeholder:text-muted-foreground/50"
-                placeholder={t("operations.routines.title", { defaultValue: "Routine title" })}
-                rows={1}
-                value={draft.title}
-                onChange={(event) => {
-                  setDraft((current) => ({ ...current, title: event.target.value }));
-                  autoResizeTextarea(event.target);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.metaKey && !event.ctrlKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    descriptionEditorRef.current?.focus();
-                    return;
-                  }
-                  if (event.key === "Tab" && !event.shiftKey) {
-                    event.preventDefault();
-                    if (draft.assigneeAgentId) {
-                      if (draft.projectId) {
-                        descriptionEditorRef.current?.focus();
-                      } else {
-                        projectSelectorRef.current?.focus();
-                      }
-                    } else {
-                      assigneeSelectorRef.current?.focus();
-                    }
-                  }
-                }}
-                autoFocus
-              />
-            </div>
-
-            <div className="px-5 pb-3">
-              <div className="overflow-x-auto overscroll-x-contain">
-                <div className="inline-flex min-w-full flex-wrap items-center gap-2 text-sm text-muted-foreground sm:min-w-max sm:flex-nowrap">
-                  <span>{t("operations.routines.for", { defaultValue: "For" })}</span>
-                  <InlineEntitySelector
-                    ref={assigneeSelectorRef}
-                    value={draft.assigneeAgentId}
-                    options={assigneeOptions}
-                    recentOptionIds={recentAssigneeIds}
-                    placeholder={t("operations.routines.responsible", { defaultValue: "Responsible" })}
-                    noneLabel={t("routinesExtra.general.noResponsible", { defaultValue: "No responsible" })}
-                    searchPlaceholder={t("operations.routines.searchResponsible", { defaultValue: "Search responsible..." })}
-                    emptyMessage={t("routinesExtra.general.noResponsibleFound", { defaultValue: "No responsible found." })}
-                    onChange={(assigneeAgentId) => {
-                      if (assigneeAgentId) trackRecentAssignee(assigneeAgentId);
-                      setDraft((current) => ({ ...current, assigneeAgentId }));
-                    }}
-                    onConfirm={() => {
-                      if (draft.projectId) {
-                        descriptionEditorRef.current?.focus();
-                      } else {
-                        projectSelectorRef.current?.focus();
-                      }
-                    }}
-                    renderTriggerValue={(option) =>
-                      option ? (
-                        currentAssignee ? (
-                          <>
-                            <AgentAvatar agent={currentAssignee} size={16} className="h-3.5 w-3.5 shrink-0 text-muted-foreground"/>
-                            <span className="truncate">{option.label}</span>
-                          </>
-                        ) : (
-                          <span className="truncate">{option.label}</span>
-                        )
-                      ) : (
-                        <span className="text-muted-foreground">{t("operations.routines.responsible", { defaultValue: "Responsible" })}</span>
-                      )
-                    }
-                    renderOption={(option) => {
-                      if (!option.id) return <span className="truncate">{option.label}</span>;
-                      const assignee = agentById.get(option.id);
-                      return (
-                        <>
-                          {assignee ? <AgentAvatar agent={assignee} size={16} className="h-3.5 w-3.5 shrink-0 text-muted-foreground"/> : null}
-                          <span className="truncate">{option.label}</span>
-                        </>
-                      );
-                    }}
-                  />
-                  <span>{t("operations.routines.in", { defaultValue: "in" })}</span>
-                  <InlineEntitySelector
-                    ref={projectSelectorRef}
-                    value={draft.projectId}
-                    options={projectOptions}
-                    recentOptionIds={recentProjectIds}
-                    placeholder={t("operations.routines.project", { defaultValue: "Project" })}
-                    noneLabel={t("operations.common.noProject", { defaultValue: "No project" })}
-                    searchPlaceholder={t("operations.pipelineSettings.searchProjects")}
-                    emptyMessage={t("routinesExtra.general.noProjectsFound", { defaultValue: "No projects found." })}
-                    onChange={(projectId) => {
-                      if (projectId) trackRecentProject(projectId);
-                      setDraft((current) => ({ ...current, projectId }));
-                    }}
-                    onConfirm={() => descriptionEditorRef.current?.focus()}
-                    renderTriggerValue={(option) =>
-                      option && currentProject ? (
-                        <>
-                          <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-sm"
-                            style={{ backgroundColor: currentProject.color ?? "var(--project-none)" }}
-                          />
-                          <span className="truncate">{option.label}</span>
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">{t("operations.routines.project", { defaultValue: "Project" })}</span>
-                      )
-                    }
-                    renderOption={(option) => {
-                      if (!option.id) return <span className="truncate">{option.label}</span>;
-                      const project = projectById.get(option.id);
-                      return (
-                        <>
-                          <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-sm"
-                            style={{ backgroundColor: project?.color ?? "var(--project-none)" }}
-                          />
-                          <span className="truncate">{option.label}</span>
-                        </>
-                      );
-                    }}
-                  />
-                  <span>{t("routinesExtra.general.filedIn", { defaultValue: "filed in" })}</span>
-                  <Select
-                    value={draft.folderId ?? "__unfiled"}
-                    onValueChange={(value) => setDraft((current) => ({
-                      ...current,
-                      folderId: value === "__unfiled" ? null : value,
-                    }))}
-                  >
-                    <SelectTrigger className="h-8 w-auto min-w-32 border-0 bg-muted/50 px-2 shadow-none">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__unfiled">{t("operations.routines.unfiled", { defaultValue: "Unfiled" })}</SelectItem>
-                      {(routineFolders?.folders ?? []).map((folder) => (
-                        <SelectItem key={folder.id} value={folder.id}>
-                          {folder.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-border/60 px-5 py-4">
-              <MarkdownEditor
-                ref={descriptionEditorRef}
-                value={draft.description}
-                onChange={(description) => setDraft((current) => ({ ...current, description }))}
-                placeholder={t("operations.routines.instructions", { defaultValue: "Add instructions..." })}
-                bordered={false}
-                contentClassName="min-h-(--sz-160px) text-sm text-muted-foreground"
-                mentions={mentionOptions}
-                onSubmit={() => {
-                  if (!createRoutine.isPending && draft.title.trim() && draft.projectId && draft.assigneeAgentId) {
-                    createRoutine.mutate();
-                  }
-                }}
-              />
-            </div>
-
-            <div className="border-t border-border/60 px-5 py-3">
-              <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                <CollapsibleTrigger className="flex w-full items-center justify-between text-left">
-                  <div>
-                    <p className="text-sm font-medium">{t("routinesExtra.delivery.title", { defaultValue: "Advanced delivery settings" })}</p>
-                    <p className="text-sm text-muted-foreground">{t("routinesExtra.delivery.subtitle", { defaultValue: "Keep policy controls secondary to the work definition." })}</p>
-                  </div>
-                  {advancedOpen ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-                </CollapsibleTrigger>
-                <CollapsibleContent className="pt-3">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{t("routinesExtra.delivery.concurrency", { defaultValue: "Concurrency" })}</p>
-                      <Select
-                        value={draft.concurrencyPolicy}
-                        onValueChange={(concurrencyPolicy) => setDraft((current) => ({ ...current, concurrencyPolicy }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {concurrencyPolicies.map((value) => (
-                            <SelectItem key={value} value={value}>{value.replaceAll("_", " ")}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-muted-foreground">{concurrencyPolicyDescriptions[draft.concurrencyPolicy]}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{t("routinesExtra.delivery.catchUp", { defaultValue: "Catch-up" })}</p>
-                      <Select
-                        value={draft.catchUpPolicy}
-                        onValueChange={(catchUpPolicy) => setDraft((current) => ({ ...current, catchUpPolicy }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {catchUpPolicies.map((value) => (
-                            <SelectItem key={value} value={value}>{value.replaceAll("_", " ")}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-muted-foreground">{catchUpPolicyDescriptions[draft.catchUpPolicy]}</p>
-                    </div>
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
-            </div>
-          </div>
-
-          <div className="shrink-0 flex flex-col gap-3 border-t border-border/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-muted-foreground">
-              {t("routinesRound2.page.createHint")}
-            </div>
-            <div className="flex flex-col gap-2 sm:items-end">
-              <Button
-                onClick={() => createRoutine.mutate()}
-                disabled={
-                  createRoutine.isPending ||
-                  !draft.title.trim()
-                }
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                {createRoutine.isPending ? t("routinesExtra.general.creating", { defaultValue: "Creating..." }) : t("routinesExtra.general.createRoutine", { defaultValue: "Create routine" })}
-              </Button>
-              {createRoutine.isError ? (
-                <p className="text-sm text-destructive">
-                  {createRoutine.error instanceof Error ? createRoutine.error.message : t("routinesExtra.general.createFailed", { defaultValue: "Failed to create routine" })}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {error ? (
-        <Card>
-          <CardContent className="pt-6 text-sm text-destructive">
-            {error instanceof Error ? error.message : t("routinesExtra.general.loadFailed", { defaultValue: "Failed to load routines" })}
-          </CardContent>
-        </Card>
+      {routineViewState.groupBy === "folder" && routineFolders ? (
+        <div className="md:hidden">
+          <FolderChip
+            result={railFolderResult}
+            selection={folderSelection}
+            allLabel={t("routinesExtra.general.allRoutines")}
+            onClick={() => setMobileFoldersOpen(true)}
+          />
+        </div>
       ) : null}
 
-      <div className={cn(showFolderRail && "flex gap-4")}>
+      {selectedCompanyId ? (
+        <RoutineCreateDialog
+          companyId={selectedCompanyId}
+          open={composerOpen}
+          onOpenChange={setComposerOpen}
+          folderId={createFolderId}
+        />
+      ) : null}
+
+      {routinesView.kind === "error" ? (
+        <QueryErrorState
+          error={routinesView.error}
+          action="load routines"
+          onRetry={routinesView.retry}
+          retrying={routinesView.isFetching}
+        />
+      ) : null}
+
+      {companyMembersView.kind === "error" ? (
+        <QueryErrorState error={companyMembersView.error} action="load responsible people" size="inline"
+          onRetry={companyMembersView.retry} retrying={companyMembersView.isFetching} />
+      ) : null}
+
+      {routineViewState.groupBy === "folder" && foldersView.kind === "error" ? (
+        <QueryErrorState error={foldersView.error} action="load routine folders"
+          onRetry={foldersView.retry} retrying={foldersView.isFetching} />
+      ) : null}
+
+      <div className={cn(showFolderRail && "flex gap-4", emptyList && "flex flex-1")}>
           {showFolderRail ? (
             <FolderRail
               result={railFolderResult}
               selection={folderSelection}
-              allLabel={t("routinesExtra.general.allRoutines", { defaultValue: "All routines" })}
-              itemLabelPlural={t("operations.common.routines", { defaultValue: "Routines" })}
+              allLabel={t("routinesExtra.general.allRoutines")}
+              itemLabelPlural={t("operations.common.routines")}
               loading={foldersLoading}
               onSelect={setFolderSelection}
               onCreate={() => openCreateFolder()}
@@ -1189,62 +674,22 @@ export function Routines() {
               onDelete={setDeleteFolderTarget}
             />
           ) : null}
-          <div className="min-w-0 flex-1">
-          {routineViewState.groupBy === "folder" && hasRoutineFolders ? (
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              {folderSelection === "all" ? <FolderIconHeader label={t("routinesExtra.general.allRoutines", { defaultValue: "All routines" })} count={sortedRoutines.length} /> : (
-                <div className="flex min-w-0 items-center gap-2 text-sm">
-                  <FolderSwatch color={activeFolder?.color} />
-                  <span className="truncate font-medium">{folderSelection === "unfiled" ? t("operations.routines.unfiled", { defaultValue: "Unfiled" }) : activeFolder?.name ?? t("routinesExtra.group.folder", { defaultValue: "Folder" })}</span>
-                  <span className="text-muted-foreground">
-                    {t("routinesExtra.general.routineCount", { defaultValue: "{{count}} routine", count: sortedRoutines.length })}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : null}
-          {routineViewState.groupBy === "folder" && !hasRoutineFolders && !foldersLoading && visibleRoutines.length > 0 ? (
+          <div className={cn("min-w-0 flex-1", emptyList && "flex flex-col")}>
+          {routineViewState.groupBy === "folder" && routineFolders && !hasRoutineFolders && !foldersLoading && visibleRoutines.length > 0 ? (
             <AllUnfiledBanner
               storageKey={`paperclip:routines-folder-nudge:${selectedCompanyId ?? "none"}`}
-              itemLabelPlural={t("operations.common.routines", { defaultValue: "Routines" })}
+              itemLabelPlural={t("operations.common.routines")}
               onCreateFolder={() => openCreateFolder()}
             />
           ) : null}
-          {selectMode ? (
-            <BulkBar
-              selectedCount={selectedRoutineIds.length}
-              folders={routineFolders?.folders ?? []}
-              onMove={(folderId) => void moveSelectedRoutines(folderId)}
-              onCreateAndMove={() => openCreateFolder(selectedRoutineIds)}
-              onClear={() => setSelectedRoutineIds([])}
-              onDone={() => {
-                setSelectMode(false);
-                setSelectedRoutineIds([]);
-              }}
-            />
-          ) : null}
-          {visibleRoutines.length === 0 ? (
-            <div className="py-12">
-              <EmptyState
-                icon={Repeat}
-                message={t("routinesExtra.general.noActiveRoutines", { defaultValue: "No active routines. Use Create routine to define the first recurring workflow." })}
-              />
-            </div>
+          {visibleRoutines.length === 0 && !routineViewState.statuses.length ? (
+            <EmptyState placement="upper" message={t("upgrade1126C13.routines.noActiveRoutines")} action={t("operations.routines.newRoutine")} onAction={openCreateRoutine} />
           ) : sortedRoutines.length === 0 ? (
-            <div className="py-12">
-              <EmptyState
-                icon={Repeat}
-                message={query.trim() ? t("upgrade1029ConflictsD.routines.noSearchMatch") : folderSelection === "all" ? t("operations.routines.noMatch", { defaultValue: "No routines match this view." }) : t("operations.routines.folderEmpty", { defaultValue: "This folder is empty." })}
-              />
-              {folderSelection !== "all" ? (
-                <div className="mt-3 flex justify-center">
-                  <Button size="sm" onClick={openCreateRoutine}>
-                    <Plus className="mr-2 h-3.5 w-3.5" />
-                    {t("operations.routines.newInFolder", { defaultValue: "New routine in this folder" })}
-                  </Button>
-                </div>
-              ) : null}
-            </div>
+            <EmptyState placement="upper"
+              message={query.trim() ? t("upgrade1029ConflictsD.routines.noSearchMatch") : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? t("operations.routines.noMatch") : t("operations.routines.folderEmpty")}
+              action={folderSelection !== "all" ? t("operations.routines.newInFolder") : undefined}
+              onAction={openCreateRoutine}
+            />
           ) : (
             <div className="flex flex-col gap-3">
               {routineSections.map((group) => {
@@ -1269,10 +714,13 @@ export function Routines() {
                       />
                     ) : null}
                     <CollapsibleContent>
+                      <RoutineTable columns={routineViewState.columns} label={group.label ?? t("operations.common.routines")}>
                       {group.items.map((routine) => (
-                        <RoutineListRow
+                        <RoutineTableRow
                           key={routine.id}
                           routine={routine}
+                          columns={routineViewState.columns}
+                          userById={userById}
                           projectById={projectById}
                           agentById={agentById}
                           runningRoutineId={runningRoutineId}
@@ -1283,15 +731,6 @@ export function Routines() {
                           onRunNow={handleRunNow}
                           onToggleEnabled={handleToggleEnabled}
                           onToggleArchived={handleToggleArchived}
-                          selectMode={selectMode}
-                          selected={selectedRoutineIds.includes(routine.id)}
-                          onSelectChange={(selectedRoutine, selected) => {
-                            setSelectedRoutineIds((current) =>
-                              selected
-                                ? Array.from(new Set([...current, selectedRoutine.id]))
-                                : current.filter((id) => id !== selectedRoutine.id)
-                            );
-                          }}
                           extraMenuItems={
                             <MoveToMenu
                               folders={routineFolders?.folders ?? []}
@@ -1300,7 +739,7 @@ export function Routines() {
                                 const previousFolderId = routine.folderId ?? null;
                                 moveRoutineToFolder.mutate({ itemId: routine.id, folderId });
                                 pushToast({
-                                  title: t("routinesExtra.folder.routineMoved", { defaultValue: "Routine moved" }),
+                                  title: t("routinesExtra.folder.routineMoved"),
                                   body: folderId
                                     ? t("routinesRound2.page.movedToFolder", {
                                         title: routine.title,
@@ -1309,7 +748,7 @@ export function Routines() {
                                     : t("routinesRound2.page.movedToUnfiled", { title: routine.title }),
                                   tone: "success",
                                   action: {
-                                    label: t("routinesExtra.general.undo", { defaultValue: "Undo" }),
+                                    label: t("routinesExtra.general.undo"),
                                     onClick: () => moveRoutineToFolder.mutate({ itemId: routine.id, folderId: previousFolderId }),
                                   },
                                 });
@@ -1319,6 +758,7 @@ export function Routines() {
                           }
                         />
                       ))}
+                      </RoutineTable>
                     </CollapsibleContent>
                   </Collapsible>
                 );
@@ -1342,7 +782,7 @@ export function Routines() {
       <DeleteFolderDialog
         open={deleteFolderTarget !== null}
         folder={deleteFolderTarget}
-        itemLabelPlural={t("operations.common.routines", { defaultValue: "Routines" })}
+        itemLabelPlural={t("operations.common.routines")}
         pending={deleteFolder.isPending}
         onOpenChange={(open) => {
           if (!open) setDeleteFolderTarget(null);
@@ -1356,8 +796,8 @@ export function Routines() {
         onOpenChange={setMobileFoldersOpen}
         result={railFolderResult}
         selection={folderSelection}
-        allLabel={t("routinesExtra.general.allRoutines", { defaultValue: "All routines" })}
-        itemLabelPlural={t("operations.common.routines", { defaultValue: "Routines" })}
+        allLabel={t("routinesExtra.general.allRoutines")}
+        itemLabelPlural={t("operations.common.routines")}
         onSelect={setFolderSelection}
         onCreate={() => openCreateFolder()}
       />
@@ -1380,16 +820,6 @@ export function Routines() {
           runRoutine.mutate({ id: runDialogRoutine.id, data });
         }}
       />
-    </div>
-  );
-}
-
-function FolderIconHeader({ label, count }: { label: string; count: number }) {
-  return (
-    <div className="flex min-w-0 items-center gap-2 text-sm">
-      <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
-      <span className="truncate font-medium">{label}</span>
-      <span className="text-muted-foreground">{count} routine{count === 1 ? "" : "s"}</span>
     </div>
   );
 }

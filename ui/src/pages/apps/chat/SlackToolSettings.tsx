@@ -1,3 +1,4 @@
+import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { t as tNewUi } from "@/i18n";
 import { t } from "@/i18n";
 import { useId, useState } from "react";
@@ -6,7 +7,9 @@ import type {
   SlackSearchStatus,
   SlackToolCapabilities,
 } from "@paperclipai/shared";
+import { describeError } from "@/api/errors";
 import { slackToolsApi } from "@/api/slackTools";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -88,7 +91,7 @@ export function SlackSearchView({
       await action();
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : tNewUi("newUi.k2986f965a3e0"),
+        describeError(e).body,
       );
     } finally {
       setPending(false);
@@ -204,11 +207,12 @@ export function SlackToolsSettings({
     queryFn: () => slackToolsApi.capabilities(companyId, endpointId),
     staleTime: 60_000,
   });
+  const view = useQueryView(query);
   return (
     <div className="space-y-3">
       <SlackCapabilitiesView
         capabilities={query.data}
-        error={query.error?.message}
+        error={view.kind === "error" ? describeError(query.error).body : undefined}
       />
 
     </div>
@@ -225,11 +229,16 @@ export function SlackSearchAccess({
     queryKey: ["slack-search", companyId, endpointId],
     queryFn: () => slackToolsApi.search(companyId, endpointId),
   });
-  if (query.error)
+  const authorization = useAuthorizationWindow();
+  const view = useQueryView(query);
+  if (view.kind === "error")
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {query.error.message}
-      </p>
+      <QueryErrorState
+        error={query.error}
+        action={t("upgrade1126C17.slackToolSettings.loadSlackSearchAccess")}
+        onRetry={view.retry}
+        retrying={view.isFetching}
+      />
     );
   if (!query.data)
     return (
@@ -237,12 +246,16 @@ export function SlackSearchAccess({
         {tNewUi("newUi.k20c6a0280b6b")}
       </p>
     );
-  return (
+  return (<>
+    {authorization.fallback}
     <SlackSearchView
       status={query.data}
       onConnect={async () => {
-        const result = await slackToolsApi.connect(companyId, endpointId);
-        window.location.assign(result.url);
+        authorization.reserve();
+        try {
+          const result = await slackToolsApi.connect(companyId, endpointId);
+          await authorization.open(result.url);
+        } catch (error) { authorization.cancel(); throw error; }
       }}
       onDisconnect={async () => {
         await slackToolsApi.disconnect(companyId, endpointId);
@@ -253,5 +266,5 @@ export function SlackSearchAccess({
         await query.refetch();
       }}
     />
-  );
+  </>);
 }

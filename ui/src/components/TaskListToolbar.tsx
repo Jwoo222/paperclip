@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import type { ComponentProps, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { ChevronDown, CirclePlus, Columns3, List, ListTree } from "lucide-react";
 import { IssueFiltersPopover } from "./IssueFiltersPopover";
 import { Button } from "./ui/button";
@@ -10,9 +10,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { taskListViews as views, type TaskListView } from "@/lib/task-list-views";
 
 /** Canonical proposed task toolbar; review under Components / Toolbars / Tasks. */
-export function TaskListToolbar({ view, onViewChange, query, onQueryChange, searchRef, layout, onLayoutChange, allExpanded, onToggleExpanded, onNewTask, filters }: {
+export function TaskListToolbar({ view, onViewChange, viewOptions = views, viewControl, query, onQueryChange, searchRef, layout, onLayoutChange, allExpanded, onToggleExpanded, onNewTask, filters }: {
   view: TaskListView;
   onViewChange: (view: TaskListView) => void;
+  viewOptions?: readonly { value: TaskListView; label: string }[];
+  viewControl?: ReactNode;
   query: string;
   onQueryChange: (query: string) => void;
   searchRef?: Ref<HTMLInputElement>;
@@ -25,15 +27,15 @@ export function TaskListToolbar({ view, onViewChange, query, onQueryChange, sear
 }) {
   return (
     <div data-canonical-toolbar="tasks" className="design-page-toolbar" role="toolbar" aria-label={t("upgrade1029NewComponents.taskListToolbar.controls")}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild><Button variant="outline" className="design-toolbar-button design-view-trigger" aria-label={t("upgrade1029NewComponents.taskListToolbar.taskView", { view: views.find(option => option.value === view)!.label })}>{views.find(option => option.value === view)!.label}<ChevronDown aria-hidden /></Button></DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="task-list-options" aria-label={t("upgrade1029NewComponents.taskListToolbar.taskViews")}>
+      {viewControl ?? <DropdownMenu>
+        <DropdownMenuTrigger asChild><Button variant="outline" className="design-toolbar-button design-view-trigger" aria-label={t("upgrade1029NewComponents.taskListToolbar.taskView", { view: viewOptions.find(option => option.value === view)!.label })}>{viewOptions.find(option => option.value === view)!.label}<ChevronDown aria-hidden /></Button></DropdownMenuTrigger>
+        <DropdownMenuContent collisionPadding={8} align="start" className="task-list-options" aria-label={t("upgrade1029NewComponents.taskListToolbar.taskViews")}>
           <DropdownMenuLabel asChild><FlyoutHeader className="task-list-options-heading">{t("upgrade1029NewComponents.taskListToolbar.views")}</FlyoutHeader></DropdownMenuLabel>
           <DropdownMenuRadioGroup asChild value={view} onValueChange={value => onViewChange(value as TaskListView)}><FlyoutOptions className="task-list-options-items">
-            {views.map(option => <DropdownMenuRadioItem className="task-list-options-item" key={option.value} value={option.value}>{option.label}</DropdownMenuRadioItem>)}
+            {viewOptions.map(option => <DropdownMenuRadioItem className="task-list-options-item" key={option.value} value={option.value}>{option.label}</DropdownMenuRadioItem>)}
           </FlyoutOptions></DropdownMenuRadioGroup>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>}
       <ToolbarSearch query={query} onQueryChange={onQueryChange} inputRef={searchRef} label={t("work.issues.searchTasksAria")} placeholder={t("upgrade1029NewComponents.taskListToolbar.searchPlaceholder")} />
       <div className="design-view-toggle" role="group" aria-label={t("upgrade1029NewComponents.taskListToolbar.taskLayout")}>
         {[{ value: "list", label: t("work.issues.listView"), icon: List }, { value: "board", label: t("work.issues.boardView"), icon: Columns3 }].map(({ value, label, icon: Icon }) => (

@@ -1,0 +1,101 @@
+{
+  "upgrade1126C19": {
+    "common": {
+      "checkYourAccess": "접근 권한 확인",
+      "organizationDefault": "회사 기본값",
+      "advancedToolsGateBody": "이 영역에서는 회사 편집자가 갤러리에 없는 도구를 연결할 수 있습니다. 새 앱 연결이 필요하면 회사 편집자에게 요청하거나",
+      "profilesGateBodyBeforeLink": "접근 프로필은 에이전트가 사용할 수 있는 도구를 결정합니다. 회사 편집자에게 설정을 요청하거나"
+    },
+    "skillPackagePreview": {
+      "loadPreview": "미리보기 불러오기"
+    },
+    "tools": {
+      "loadToolsAndAccess": "도구 및 접근 관리 불러오기"
+    },
+    "setMyUserSecret": {
+      "valueReplacedToast": "내 값을 교체했습니다",
+      "valueSavedToast": "내 값을 저장했습니다",
+      "replaceYourValue": "내 값 교체",
+      "replaceYourValueFor": "{{name}}의 내 값 교체",
+      "setYourValueFor": "{{name}}의 내 값 설정",
+      "description": "이 값은 본인만 입력합니다. 에이전트가 본인을 위해 일할 때 사용합니다.",
+      "externalReferenceLabel": "값이 저장된 위치",
+      "referencePlaceholder": "참조 또는 ARN",
+      "externalReferenceHelp": "회사 보관소에 있는 본인 시크릿을 가리킵니다. Paperclip은 값이 아니라 참조를 저장합니다.",
+      "tokenPlaceholder": "토큰 또는 키를 붙여 넣으세요",
+      "encryptedHelp": "저장할 때 암호화됩니다. 이후에는 교체만 할 수 있고 다시 볼 수는 없습니다.",
+      "replaceValue": "값 교체"
+    },
+    "userSecretDefinitions": {
+      "loadDefinitions": "정의 불러오기"
+    },
+    "proposalReview": {
+      "accessApproved": "접근을 승인했습니다",
+      "accessFallback": "접근",
+      "approveAndSaveSecret": "승인하고 시크릿 저장",
+      "approveAccess": "접근 승인",
+      "approveAccessAndSaveSecret": "접근 승인 및 시크릿 저장",
+      "approveSecretDescription": "에이전트가 기록한 값을 그대로 저장합니다. 저장하기 전에 이름을 바꾸거나 다른 폴더로 옮길 수 있습니다.",
+      "approveAccessDescription": "에이전트에게 이 시크릿에 대한 접근을 허용합니다. 접근은 내 권한으로 부여됩니다.",
+      "savedAs": "저장될 이름",
+      "storedIn": "저장 위치",
+      "saveSameStepAccess": "같은 단계에서 저장합니다. 이 시크릿 없이는 접근을 승인할 수 없습니다.",
+      "useRequestsRejected": ". 이 시크릿 사용 요청도 거부됩니다."
+    },
+    "importSkillsFromProject": {
+      "loadProjects": "프로젝트 불러오기",
+      "loadFolder": "폴더 불러오기",
+      "noProjects": "이 회사에는 아직 프로젝트가 없습니다.",
+      "importedAsReferencesOne": "{{project}}에서 스킬 {{count}}개를 참조로 가져왔습니다.",
+      "importedAsReferencesOther": "{{project}}에서 스킬 {{count}}개를 참조로 가져왔습니다.",
+      "theProject": "프로젝트",
+      "projectFallback": "프로젝트",
+      "scanGrantBody": "이 계정에는 이 회사에 스킬을 추가할 권한이 없습니다. 소유자에게 스킬 권한을 요청한 뒤 다시 시도하세요.",
+      "noProjectsMatch": "\"{{filter}}\"와 일치하는 프로젝트가 없습니다."
+    },
+    "auditTab": {
+      "typeLabel": "유형",
+      "filtersAriaLabel": "도구 감사 필터",
+      "loadActivity": "활동 불러오기",
+      "allTime": "전체 기간",
+      "lifecycleRecorded": "이 연결 변경은 앱 활동 기록에 남았습니다."
+    },
+    "gatewaysTab": {
+      "loadGateways": "게이트웨이 불러오기"
+    },
+    "pasteConfig": {
+      "signInWindowClosed": "로그인 창이 닫혔습니다. 연결을 마치려면 다시 시도하세요.",
+      "signInCancelled": "로그인이 취소되었습니다. 준비되면 다시 시도하세요.",
+      "signInFailed": "로그인하지 못했습니다. 연결을 마치려면 다시 시도하세요.",
+      "manualClientRequired": "이 서버는 제공업체 설정의 OAuth 클라이언트 정보가 필요합니다. 설정에서 계속 진행해 추가하세요.",
+      "checkConfig": "설정 확인",
+      "checkApp": "앱 확인",
+      "finishSetup": "설정 완료",
+      "intro": "도구 README에 있는 MCP 설정 스니펫을 붙여 넣으면 알기 쉬운 설정 화면으로 바꿔 드립니다."
+    },
+    "profilesTab": {
+      "checkAgentAccess": "이 에이전트의 접근 권한 확인",
+      "loadProfiles": "프로필 불러오기",
+      "noProfilesDescription": "프로필을 만들어 도구 선택자를 묶은 뒤 회사 또는 특정 에이전트에 연결하세요."
+    },
+    "connectionDialogs": {
+      "catalogTitlePrefix": "도구 카탈로그 —",
+      "loadToolCatalog": "도구 카탈로그 불러오기",
+      "probeConnection": "연결 점검",
+      "applicationPlaceholder": "예: GitHub 분류",
+      "connectionPlaceholder": "예: 운영 GitHub"
+    },
+    "profileDetail": {
+      "loadProfile": "프로필 불러오기",
+      "loadNewTools": "새 도구 불러오기",
+      "chooseWhichOnes": "이 프로필에서 허용할 도구를 선택하세요.",
+      "stayBlockedTitle": "검토 전까지 차단",
+      "stayBlockedBody": "새 도구는 자동으로 사용할 수 있게 되지 않습니다.",
+      "allowedAutomaticallyTitle": "자동 허용",
+      "allowedAutomaticallyBody": "선택한 앱의 새 도구를 바로 사용할 수 있습니다.",
+      "removeOrgDefaultDescription": "회사 기본값을 제거하면 이 기본값을 쓰는 모든 에이전트의 접근 권한이 바뀝니다.",
+      "removeFromLabel": "{{label}}에서 이 프로필을 제거합니다.",
+      "organization": "회사"
+    }
+  }
+}

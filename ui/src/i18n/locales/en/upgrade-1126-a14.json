@@ -1,0 +1,198 @@
+{
+  "upgrade1126A14": {
+    "pluginMarketplace": {
+      "seeAll": "See all",
+      "seeAllAria": "See all {{title}}",
+      "categories": {
+        "productivity": "Productivity",
+        "communication": "Communication",
+        "ai": "AI models & agents",
+        "data": "Data",
+        "analytics": "Analytics",
+        "content": "Content",
+        "commerce": "Commerce"
+      }
+    },
+    "pluginPage": {
+      "apiKey": "API key",
+      "noSignIn": "No sign-in",
+      "signInJoiner": " or ",
+      "needsAttentionAria": "{{name}} needs attention",
+      "connectedAria": "{{name}} connected",
+      "docs": "Docs",
+      "connectAria": "Connect {{name}}",
+      "connector": "Connector",
+      "information": "Information",
+      "signIn": "Sign-in"
+    },
+    "pluginPermissions": {
+      "allGroup": "All {{group}}",
+      "loadActionsAction": "load this account’s actions",
+      "loadingActions": "Loading actions…",
+      "noActions": "This account hasn’t listed any actions yet.",
+      "reads": "Reads",
+      "writes": "Writes",
+      "staleNotice": "Couldn’t refresh these permissions, so changes are paused.",
+      "saveFailed": "Couldn’t save that. {{error}}",
+      "title": "Tool permissions",
+      "accountAria": "Account: {{name}}",
+      "askFirstNote": "Ask first sends the action to Review before it runs.",
+      "moreSettings": "Agent access and more settings"
+    },
+    "pluginSkills": {
+      "builtIn": {
+        "slack": "How to read and post in Slack through the governed Slack tools.",
+        "agentmail": "How to send, read and reply to email from an assigned inbox.",
+        "browserUseCloud": "How to drive a cloud browser session for web tasks.",
+        "speko": "How to place and handle phone calls with Speko."
+      },
+      "loadAction": "load the skills that come with {{name}}",
+      "listAria": "Skills that come with {{name}}",
+      "addedForAgents": "Added for agents assigned {{name}}",
+      "approved": "Approved",
+      "review": "Review",
+      "openInSkills": "Open in Skills",
+      "addedChooseAgents": "Added · choose agents",
+      "addAria": "Add {{name}}",
+      "footer": "Skills stay editable in Skills, where you choose which agents use them."
+    },
+    "pluginsHeader": {
+      "reviewCountAria": "{{count}} to review, open Reviews",
+      "openReviewsAria": "Open Reviews",
+      "toReview": "{{count}} to review",
+      "reviews": "Reviews",
+      "description": "Connect the apps your agents work in. Some come with skills you can add along the way."
+    },
+    "tailscale": {
+      "cardDescription": "Connect your tailnet to use its machines in SSH environments.",
+      "manageAria": "Manage Tailscale",
+      "connectAria": "Connect Tailscale",
+      "loadConnectionsAction": "load Tailscale connections",
+      "selectOrganization": "Select an organization to connect Tailscale.",
+      "checkingAccess": "Checking Tailscale management access…",
+      "checkAccessAction": "check Tailscale management access",
+      "askAdmin": "Ask an instance administrator to connect or manage Tailscale networks.",
+      "returnCancelled": "Tailscale authorization was canceled. Try again to connect your network.",
+      "returnFailed": "Tailscale authorization could not be completed. Try again.",
+      "intro": "Give Paperclip access to your tailnet, then choose one of its machines when creating an SSH environment. Agents can use any harness supported by that environment.",
+      "loadingConnections": "Loading tailnet connections…",
+      "status": {
+        "waitingForSignIn": "Waiting for sign-in",
+        "disconnected": "Disconnected",
+        "signInExpired": "Sign-in expired",
+        "authorizationNotCompleted": "Authorization not completed"
+      },
+      "createSshEnvironment": "Create SSH environment",
+      "backToConnectors": "Back to connectors",
+      "connectNetwork": "Connect Tailscale Network"
+    },
+    "tailscaleSignIn": {
+      "expired": "Sign-in expired. Cancel and connect again.",
+      "needsApproval": "Waiting for a Tailscale administrator to approve this device.",
+      "approve": "Approve the connection in Tailscale. This page will update when you finish.",
+      "checkSignInAction": "check Tailscale sign-in",
+      "continue": "Continue to Tailscale",
+      "openDevices": "Open Tailscale devices",
+      "cancelSignIn": "Cancel sign-in"
+    },
+    "appReadError": {
+      "loadToolsAction": "load tools for this app"
+    },
+    "browserUse": {
+      "maxCost": "Maximum cost per browser run (USD)",
+      "maxCostPlaceholder": "Use the remaining Paperclip budget",
+      "maxCostHelp": "The agent can choose a lower limit. Paperclip also applies any remaining hard budget limit.",
+      "allowedProfiles": "Allowed saved profiles",
+      "profilesHelpBefore": "Fresh browsers are the default. Selected profiles let agents use their saved website logins. Manage profiles in",
+      "profilesHelpAfter": ".",
+      "noProfiles": "No saved profiles.",
+      "loadProfilesAction": "load profiles",
+      "loadSettingsAction": "load browser settings",
+      "saveFailed": "Could not save browser settings. Check your credential access and try again.",
+      "saved": "Browser settings saved.",
+      "save": "Save browser settings",
+      "title": "Browser settings",
+      "credential": "Credential",
+      "personalCredential": "Personal credential {{number}}",
+      "sharedCredential": "Shared credential {{number}}",
+      "noAccess": "The credential owner or a shared connection manager can configure saved profiles and cost limits."
+    },
+    "setupPanel": {
+      "showMoreNewActions": "Show more new actions"
+    },
+    "storedContent": {
+      "toolCalls_one": "{{n}} tool call",
+      "toolCalls_other": "{{n}} tool calls",
+      "approvals_one": "{{n}} approval request",
+      "approvals_other": "{{n}} approval requests",
+      "appViews_one": "{{n}} app view",
+      "appViews_other": "{{n}} app views",
+      "fullTranscripts_one": "the full transcripts of {{n}} run",
+      "fullTranscripts_other": "the full transcripts of {{n}} runs",
+      "noData": "Paperclip found no saved data from {{appName}}'s tool calls. You can still delete to check again.",
+      "listAnd": "{{items}} and {{last}}",
+      "willDelete": "Paperclip will delete what it saved from {{list}} that used {{appName}}.",
+      "willDeleteWithResults": "Paperclip will delete what it saved from {{list}} that used {{appName}} or received its results.",
+      "autoDeleting": "Access to this app ended, so Paperclip is deleting this data automatically. It waits for runs that are still working, and keeps trying until every step succeeds.",
+      "interrupted": "Deleting was interrupted. Paperclip keeps trying until it finishes.",
+      "deletingNow": "Deleting now. You can close this window.",
+      "lastDeletedSkipped_one": "Last deleted {{time}}. {{n}} run was still working and kept their data.",
+      "lastDeletedSkipped_other": "Last deleted {{time}}. {{n}} runs were still working and kept their data.",
+      "lastDeleted": "Last deleted {{time}}.",
+      "rowTitle": "Delete data read through this app",
+      "rowDescription": "Permanently removes the results and run transcripts Paperclip saved from this app's tool calls.",
+      "deleteData": "Delete data",
+      "deleteFailed": "Couldn't delete the data",
+      "dialogTitle": "Delete data read through {{appName}}?",
+      "counting": "Counting saved data…",
+      "wholeTranscripts": "Whole transcripts are deleted, including other steps of those runs. Call times, sizes and outcomes stay in the activity history.",
+      "notRemoved": "This does not remove anything your agents wrote into tasks, such as comments, documents and files. Delete or edit those yourself.",
+      "inProgress_one": "{{n}} run is still working and will be skipped. Delete again after it finishes.",
+      "inProgress_other": "{{n}} runs are still working and will be skipped. Delete again after they finish.",
+      "cannotUndo": "This cannot be undone."
+    },
+    "githubSponsor": {
+      "searchMembers": "Search members…"
+    },
+    "secrets": {
+      "setInPlaces_one": "Set in {{count}} place",
+      "setInPlaces_other": "Set in {{count}} places",
+      "agentCount": "{{count}} agents",
+      "organization": "Organization",
+      "howSecretsWork": "How secrets work",
+      "howStep1": "Add a secret once. The organization provides one shared value, or each user adds their own.",
+      "howStep2": "Choose which agents can use it, here or in an agent's settings. A project can set it for every task in that project.",
+      "howStep3Before": "When a run starts, the agent finds it as an environment variable, such as",
+      "howStep3After": ". The value is never shown again.",
+      "secretCount_one": "{{count}} secret",
+      "secretCount_other": "{{count}} secrets",
+      "origins": {
+        "models": {
+          "label": "Model sign-ins",
+          "detail": "Accounts and keys for the models your agents run on"
+        },
+        "connections": {
+          "label": "Connections",
+          "detail": "Tokens for the apps you connected"
+        },
+        "chat": {
+          "label": "Chat channels",
+          "detail": "Credentials for chat apps your agents answer in"
+        },
+        "routines": {
+          "label": "Routine webhooks",
+          "detail": "Signing secrets for routine triggers"
+        },
+        "observability": {
+          "label": "Agent observability",
+          "detail": "Headers for your trace exporter"
+        }
+      },
+      "managed": {
+        "routineWebhook": "Routine webhook secret",
+        "traceExporterHeaders": "Trace exporter headers",
+        "modelProviderKey": "Model provider key"
+      }
+    }
+  }
+}

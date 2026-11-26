@@ -1,0 +1,217 @@
+import type { AgentConfigurationDocument, AgentConfigurationInput, AgentConfigurationWarning } from "@paperclipai/shared";
+import { agentsApi } from "../../api/agents";
+import { secretsApi } from "../../api/secrets";
+import { agentConfigurationPatch } from "../agent-configuration-yaml";
+import { equal, loadAgentConfiguration, ownedAdapterKeys, type AgentConfigurationSnapshot } from "./load";
+import { planToolChanges } from "./tools";
+import { planChannelChanges } from "./channels";
+import { requireItem, unique, type ConfigurationStep, type AddConfigurationStep } from "./steps";
+import { resolveAgentConfiguration } from "./resolve";
+import { t } from "@/i18n";
+
+export interface ConfigurationReceipt { label: string; id: string; token?: string }
+export class ConfigurationSaveInterrupted extends Error {
+  constructor(label: string, completed: string[], cause: unknown) {
+    const reason = cause instanceof Error ? cause.message : t("upgrade1126A12.agentConfig.save.requestFailed");
+    super(completed.length
+      ? t("upgrade1126A12.agentConfig.save.interruptedWithSaved", { steps: completed.join(", "), label, reason })
+      : t("upgrade1126A12.agentConfig.save.interrupted", { label, reason }));
+  }
+}
+
+function planInstructions(snapshot: AgentConfigurationSnapshot, document: AgentConfigurationDocument, add: AddConfigurationStep) {
+  const next = document.spec.instructions;
+  if (!next) return;
+  const previous = snapshot.document.spec.instructions!;
+  if (equal(previous, next)) return;
+  if (!snapshot.bundle.editable && !next.mode) throw new Error(t("upgrade1126A12.agentConfig.save.chooseModeBeforeFiles"));
+  if (next.mode === null && previous.mode !== null) throw new Error(t("upgrade1126A12.agentConfig.save.chooseMode"));
+  if (next.mode === "external" && !next.rootPath?.startsWith("/")) throw new Error(t("upgrade1126A12.agentConfig.save.externalRootPath"));
+  if (Object.hasOwn(previous.files, next.entryFile) && !Object.hasOwn(next.files, next.entryFile)) throw new Error(t("upgrade1126A12.agentConfig.save.entryFileRequired"));
+  for (const path of Object.keys(next.files)) {
+    const existing = snapshot.bundle.files.find(file => file.path === path);
+    if (existing && (!existing.editable || existing.binary || existing.virtual)) throw new Error(t("upgrade1126A12.agentConfig.resolve.instructionFileNotText", { path }));
+  }
+  const bundleChanged = previous.mode !== next.mode || previous.rootPath !== next.rootPath || previous.entryFile !== next.entryFile;
+  if (bundleChanged) {
+    if (!equal(previous.files, next.files)) throw new Error(t("upgrade1126A12.agentConfig.save.saveLocationFirst"));
+    if (next.mode === "managed" && previous.mode === "managed" && next.rootPath !== previous.rootPath) {
+      throw new Error(t("upgrade1126A12.agentConfig.save.managedRoot"));
+    }
+    add(t("upgrade1126A12.agentConfig.save.stepInstructionsLocation"), () => agentsApi.updateInstructionsBundle(snapshot.agent.id, {
+      ...(next.mode ? { mode: next.mode } : {}), rootPath: next.rootPath, entryFile: next.entryFile,
+    }, snapshot.agent.companyId));
+    return;
+  }
+  const currentFiles = snapshot.files;
+  for (const [path, content] of Object.entries(next.files)) {
+    if (previous.files[path] === content) continue;
+    add(t("upgrade1126A12.agentConfig.save.stepInstructionsFile", { path }), () => {
+      const file = currentFiles.get(path);
+      if (file?.content === content) return Promise.resolve();
+      return agentsApi.saveInstructionsFile(snapshot.agent.id, {
+        path, content, baseHash: file?.contentHash ?? null, baseRevisionId: file?.revision?.id ?? null,
+      }, snapshot.agent.companyId);
+    });
+  }
+  for (const path of Object.keys(previous.files)) {
+    if (Object.hasOwn(next.files, path)) continue;
+    add(t("upgrade1126A12.agentConfig.save.stepRemoveInstructionFile", { path }), async () => {
+      const file = currentFiles.get(path);
+      if (!file) return;
+      return agentsApi.deleteInstructionsFile(snapshot.agent.id, path, snapshot.agent.companyId, file.contentHash);
+    });
+  }
+}
+
+function planSecrets(snapshot: AgentConfigurationSnapshot, document: AgentConfigurationDocument, add: AddConfigurationStep, receipt: (value: ConfigurationReceipt) => void) {
+  const next = document.spec.secrets;
+  if (!next) return;
+  const { id, companyId } = snapshot.agent;
+  unique(next.rotate.map(row => row.id), "secrets.rotate");
+  unique(next.update.map(row => row.id), "secrets.update");
+  unique(next.proposals.map(row => row.id), "secrets.proposals");
+  unique(next.create.map(row => row.secret.key ?? row.secret.name), "secrets.create");
+  for (const operation of [...next.rotate, ...next.update]) requireItem(snapshot.secrets, secret => secret.id === operation.id, t("upgrade1126A12.agentConfig.items.secret", { id: operation.id }));
+  unique(next.create.flatMap(operation => operation.bind.env), "secrets.create.bind.env");
+  unique(next.create.flatMap(operation => operation.bind.api), "secrets.create.bind.api");
+  const env = (config: Record<string, unknown>) => config.env && typeof config.env === "object" && !Array.isArray(config.env) ? config.env as Record<string, unknown> : {};
+  for (const operation of next.create) {
+    for (const key of operation.bind.env) {
+      if (!equal(env(document.spec.adapterConfig)[key], env(snapshot.document.spec.adapterConfig)[key])) throw new Error(t("upgrade1126A12.agentConfig.save.envBothPlaces", { key }));
+    }
+    for (const alias of operation.bind.api) {
+      if (!equal(document.spec.adapterConfig[`access.${alias}`], snapshot.document.spec.adapterConfig[`access.${alias}`])) throw new Error(t("upgrade1126A12.agentConfig.save.accessBothPlaces", { alias }));
+    }
+    const assertBindingsCurrent = (config: Record<string, unknown>) => {
+      for (const key of operation.bind.env) if (!equal(env(config)[key], env(snapshot.document.spec.adapterConfig)[key])) throw new Error(t("upgrade1126A12.agentConfig.save.envChangedBeforeBinding", { key }));
+      for (const alias of operation.bind.api) if (!equal(config[`access.${alias}`], snapshot.document.spec.adapterConfig[`access.${alias}`])) throw new Error(t("upgrade1126A12.agentConfig.save.accessChangedBeforeBinding", { alias }));
+    };
+    add(t("upgrade1126A12.agentConfig.save.stepCreateSecret", { name: operation.secret.name }), async () => {
+      if (operation.bind.env.length || operation.bind.api.length) assertBindingsCurrent((await agentsApi.getConfiguration(id, companyId)).adapterConfig);
+      const created = await secretsApi.create(companyId, operation.secret);
+      receipt({ label: t("upgrade1126A12.agentConfig.save.receiptSecret", { name: created.name }), id: created.id });
+      if (!operation.bind.env.length && !operation.bind.api.length) return;
+      const current = await agentsApi.getConfiguration(id, companyId);
+      assertBindingsCurrent(current.adapterConfig);
+      const adapterConfig = { ...current.adapterConfig };
+      const binding = { type: "secret_ref", secretId: created.id, version: "latest" };
+      if (operation.bind.env.length) adapterConfig.env = { ...(adapterConfig.env as Record<string, unknown> ?? {}),
+        ...Object.fromEntries(operation.bind.env.map(key => [key, binding])) };
+      for (const alias of operation.bind.api) adapterConfig[`access.${alias}`] = binding;
+      await agentsApi.update(id, { adapterConfig, replaceAdapterConfig: true, expectedConfigurationRevision: current.configurationRevision }, companyId);
+    });
+  }
+  for (const operation of next.rotate) add(t("upgrade1126A12.agentConfig.save.stepRotateSecret", { id: operation.id }), () => secretsApi.rotate(operation.id, operation.input));
+  for (const operation of next.update) add(t("upgrade1126A12.agentConfig.save.stepUpdateSecret", { id: operation.id }), () => secretsApi.update(operation.id, operation.input));
+  for (const operation of next.proposals) {
+    requireItem(snapshot.proposals, proposal => proposal.id === operation.id && (proposal.target?.id === id || proposal.proposedBy.id === id), t("upgrade1126A12.agentConfig.items.secretProposal", { id: operation.id }));
+    if (operation.decision === "reject" && !operation.reason?.trim()) throw new Error(t("upgrade1126A12.agentConfig.save.rejectReasonRequired"));
+    add(t("upgrade1126A12.agentConfig.save.stepSecretProposal", { id: operation.id }), () => operation.decision === "approve"
+      ? secretsApi.approveProposal(companyId, operation.id)
+      : secretsApi.rejectProposal(companyId, operation.id, { reason: operation.reason! }));
+  }
+}
+
+export function planAgentConfiguration(snapshot: AgentConfigurationSnapshot, input: AgentConfigurationInput, receipt: (value: ConfigurationReceipt) => void = () => {}) {
+  return planResolvedConfiguration(snapshot, resolveAgentConfiguration(snapshot, input), receipt);
+}
+
+function planResolvedConfiguration(snapshot: AgentConfigurationSnapshot, document: AgentConfigurationDocument, receipt: (value: ConfigurationReceipt) => void) {
+  const steps: ConfigurationStep[] = [];
+  const add: AddConfigurationStep = (label, apply) => { steps.push({ label, apply }); };
+  if (!equal(document.observed, snapshot.document.observed)) throw new Error(t("upgrade1126A12.agentConfig.save.observedReadOnly"));
+  for (const key of ownedAdapterKeys) if (Object.hasOwn(document.spec.adapterConfig, key)) throw new Error(key === "paperclipSkillSync" ? t("upgrade1126A12.agentConfig.save.useSkillsSection", { key }) : t("upgrade1126A12.agentConfig.save.useInstructionsSection", { key }));
+  const adapterConfig = { ...document.spec.adapterConfig };
+  for (const key of ownedAdapterKeys) if (Object.hasOwn(snapshot.core.adapterConfig, key)) adapterConfig[key] = snapshot.core.adapterConfig[key];
+  const corePatch = agentConfigurationPatch({ ...document, spec: { ...document.spec, adapterConfig } }, snapshot.core);
+  if (Object.keys(corePatch).length) add(t("upgrade1126A12.agentConfig.save.stepAgentConfiguration"), () => agentsApi.update(snapshot.agent.id, {
+    ...corePatch, expectedConfigurationRevision: snapshot.core.configurationRevision,
+  }, snapshot.agent.companyId));
+  if (document.spec.permissions && !document.spec.permissions.canAssignTasks && (document.spec.role === "ceo" || document.spec.permissions.canCreateAgents)) {
+    throw new Error(t("upgrade1126A12.agentConfig.save.ceoAssignTasks"));
+  }
+  planInstructions(snapshot, document, add);
+  if (document.spec.skills && !equal(document.spec.skills, snapshot.document.spec.skills)) {
+    unique(document.spec.skills.map(skill => typeof skill === "string" ? skill : skill.key), "skills");
+    add(t("upgrade1126A12.agentConfig.save.stepSkills"), () => agentsApi.syncSkills(snapshot.agent.id, document.spec.skills!, "replace", snapshot.agent.companyId));
+  }
+  planToolChanges(snapshot, document, add);
+  planChannelChanges(snapshot, document, add);
+  planSecrets(snapshot, document, add, receipt);
+  if (document.spec.permissions && !equal(document.spec.permissions, snapshot.document.spec.permissions)) {
+    add(t("upgrade1126A12.agentConfig.save.stepPermissions"), () => agentsApi.updatePermissions(snapshot.agent.id, { ...document.spec.permissions!,
+      authorizationPolicy: document.spec.permissions!.authorizationPolicy ?? {},
+    }, snapshot.agent.companyId));
+  }
+  const keys = document.spec.apiKeys;
+  if (keys) {
+    unique(keys.revoke, "apiKeys.revoke");
+    unique(keys.create.map(key => key.name), "apiKeys.create");
+    for (const id of keys.revoke) {
+      const key = requireItem(snapshot.keys, key => key.id === id, t("upgrade1126A12.agentConfig.items.apiKey", { id }));
+      if (!key.revokedAt) add(t("upgrade1126A12.agentConfig.save.stepRevokeApiKey", { name: key.name }), () => agentsApi.revokeKey(snapshot.agent.id, id, snapshot.agent.companyId));
+    }
+    for (const input of keys.create) add(t("upgrade1126A12.agentConfig.save.stepCreateApiKey", { name: input.name }), async () => {
+      const key = await agentsApi.createKey(snapshot.agent.id, input.name, snapshot.agent.companyId, input.scope);
+      receipt({ label: t("upgrade1126A12.agentConfig.save.receiptApiKey", { name: key.name }), id: key.id, token: key.token });
+    });
+  }
+  if (document.spec.revisions?.restore) {
+    const id = document.spec.revisions.restore;
+    requireItem(snapshot.revisions, revision => revision.id === id, t("upgrade1126A12.agentConfig.items.revision", { id }));
+    if (steps.length) throw new Error(t("upgrade1126A12.agentConfig.save.restoreOwnSave"));
+    add(t("upgrade1126A12.agentConfig.save.stepRestoreRevision"), () => agentsApi.rollbackConfigRevision(snapshot.agent.id, id, snapshot.agent.companyId));
+  }
+  return steps;
+}
+
+export async function saveAgentConfiguration(snapshot: AgentConfigurationSnapshot, input: AgentConfigurationInput,
+  onReceipt: (receipt: ConfigurationReceipt) => void, onProgress: (label: string) => void) {
+  const document = resolveAgentConfiguration(snapshot, input);
+  const initialPlan = planResolvedConfiguration(snapshot, document, onReceipt);
+  if (!initialPlan.length) return snapshot;
+  const current = await loadAgentConfiguration(snapshot.agent.id, snapshot.agent.companyId);
+  if (current.core.configurationRevision !== snapshot.core.configurationRevision) throw new Error(t("upgrade1126A12.agentConfig.save.configChangedWhileEditing"));
+  for (const key of ["permissions", "instructions", "skills", "tools", "channels"] as const) {
+    if (document.spec[key] !== undefined && !equal(document.spec[key], snapshot.document.spec[key]) && !equal(current.document.spec[key], snapshot.document.spec[key])) {
+      throw new Error(t("upgrade1126A12.agentConfig.save.sectionChangedWhileEditing", { section: key }));
+    }
+  }
+  const spec = { ...document.spec };
+  for (const key of ["permissions", "instructions", "skills", "tools", "channels"] as const) {
+    if (equal(document.spec[key], snapshot.document.spec[key])) Object.assign(spec, { [key]: current.document.spec[key] });
+  }
+  for (const operation of [...(document.spec.secrets?.rotate ?? []), ...(document.spec.secrets?.update ?? [])]) {
+    const previous = snapshot.secrets.find(secret => secret.id === operation.id);
+    if (!equal(previous, current.secrets.find(secret => secret.id === operation.id))) throw new Error(t("upgrade1126A12.agentConfig.save.secretChanged", { id: operation.id }));
+  }
+  for (const profile of document.spec.tools?.profiles ?? []) {
+    if (!profile.profileId) continue;
+    const originalRow = snapshot.document.spec.tools?.profiles.find(value => value.profileId === profile.profileId);
+    if (originalRow && equal(originalRow, profile)) continue;
+    const before = snapshot.profiles.find(value => value.id === profile.profileId);
+    const fresh = current.profiles.find(value => value.id === profile.profileId);
+    if (!equal(before, fresh)) throw new Error(t("upgrade1126A12.agentConfig.save.toolProfileChanged", { id: profile.profileId }));
+  }
+  const steps = planResolvedConfiguration(current, { ...document, spec, observed: current.document.observed }, onReceipt);
+  const completed: string[] = [];
+  const warnings: AgentConfigurationWarning[] = [];
+  for (const step of steps) {
+    onProgress(step.label);
+    try {
+      const result = await step.apply();
+      if (result && typeof result === "object" && "configurationWarnings" in result && Array.isArray(result.configurationWarnings)) {
+        warnings.push(...result.configurationWarnings as AgentConfigurationWarning[]);
+      }
+      completed.push(step.label);
+    }
+    catch (cause) { throw new ConfigurationSaveInterrupted(step.label, completed, cause); }
+  }
+  try {
+    const refreshed = await loadAgentConfiguration(snapshot.agent.id, snapshot.agent.companyId);
+    if (warnings.length) refreshed.agent = { ...refreshed.agent, configurationWarnings: warnings };
+    return refreshed;
+  }
+  catch (cause) { throw new ConfigurationSaveInterrupted(t("upgrade1126A12.agentConfig.save.refreshingLabel"), completed, cause); }
+}

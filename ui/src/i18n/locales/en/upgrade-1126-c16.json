@@ -1,0 +1,83 @@
+{
+  "upgrade1126C16": {
+    "connectorsToolbar": {
+      "searchPlugins": "Search plugins",
+      "searchPluginsPlaceholder": "Search plugins…"
+    },
+    "executorManagement": {
+      "descriptionBefore": "Choose where to manage accounts for ",
+      "descriptionAfter": ". Include your workspace path."
+    },
+    "actions": {
+      "loadComposioAccounts": "load Composio accounts",
+      "loadConnectionReviews": "load connection reviews",
+      "loadEveryConnector": "load every connector",
+      "loadAiAccountDefaults": "load AI account defaults",
+      "loadProviderApps": "load {{name}} apps",
+      "loadTestAgents": "load the agents available for testing",
+      "loadAgentPermissions": "load {{name}}'s permissions",
+      "loadResumeAction": "load the resume action"
+    },
+    "reviewQueue": {
+      "requestsToReview": "Requests to review",
+      "loadingRequest": "Loading request…",
+      "actionInApp": "{{action}} in {{app}}",
+      "approveToolAccess": "Approve tool access",
+      "fromAgent": "from {{name}}",
+      "moreFor": "More for {{action}}",
+      "alwaysAllowHint": "This agent can run this action on this connection without asking again.",
+      "askFirstInApp": "{{action}} is set to Ask first in {{app}}, so it waits for your OK.",
+      "askFirst": "This action is set to Ask first, so it waits for your OK.",
+      "allowOnceRunsNow": " Allow once runs it now.",
+      "requestedBy": "Requested by {{name}}.",
+      "openTaskChatWith": "Open task · Chat with {{name}}",
+      "policyRequiresApproval": "An agent wants to run this action. Your connection policy requires approval first.",
+      "alwaysAllowScope": "Always allow lets this agent use this action with different arguments on this connection, within the current project when present.",
+      "risk": {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk",
+        "critical": "Critical risk",
+        "read": "Reads data",
+        "write": "Changes data",
+        "destructive": "Destructive"
+      }
+    },
+    "connections": {
+      "stillAvailableOne": "{{name}} still has {{count}} active connection available to agents.",
+      "stillAvailableMany": "{{name}} still has {{count}} active connections available to agents.",
+      "noLongerAvailable": "{{name}} is no longer available to agents and its credentials are deleted. Connecting it again needs a new sign-in or key."
+    },
+    "browse": {
+      "removedDeletingData": "Connection removed. Deleting its saved data.",
+      "tailscaleDescription": "Connect your tailnet to use its machines in SSH environments.",
+      "plugin": "Plugin",
+      "addOptions": {
+        "mcpDescription": "A custom or self-hosted MCP server.",
+        "configDescription": "Connect from an existing setup snippet.",
+        "assistantTitle": "Assistant connection",
+        "assistantDescription": "Use Paperclip from Codex, Claude or OpenCode."
+      },
+      "connectorKind": "Connector · {{category}}",
+      "accounts": "Accounts",
+      "pluginNotInCatalog": "This plugin isn’t in the catalog anymore.",
+      "backToPlugins": "Back to Plugins",
+      "mostUsed": "Most used",
+      "newAndNoteworthy": "New and noteworthy",
+      "pageRange": "{{start}}–{{end}} of {{total}} connectors",
+      "appAccountNumbered": "{{name}} account {{index}}",
+      "removeTitleBefore": "Remove ",
+      "removeTitleAfter": " connection?",
+      "deleteStoredContent": "Also delete data read through this connection",
+      "deleteStoredContentHint": "Permanently removes saved tool results and the transcripts of runs that used it. This cannot be undone.",
+      "setupNotFinished": "Setup not finished"
+    },
+    "permissionsPanel": {
+      "showMoreRead": "Show more read actions",
+      "showMoreWrite": "Show more write actions"
+    },
+    "actionTest": {
+      "afterReconnecting": "After reconnecting, run this action again."
+    }
+  }
+}

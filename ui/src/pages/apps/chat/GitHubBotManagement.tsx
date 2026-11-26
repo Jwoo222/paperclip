@@ -2,6 +2,7 @@ import { t as tNewUi } from "@/i18n";
 import { t } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import {
   ExternalLink,
   GitPullRequest,
@@ -39,6 +40,8 @@ import {
   GitHubToggle,
 } from "./GitHubBotConfiguration";
 import { ChatExecutionDefaults } from "./ChatExecutionDefaults";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export function GitHubRepositoryAccess({
   endpointId,
@@ -67,6 +70,7 @@ export function GitHubRepositoryAccess({
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
   });
+  const listView = useQueryView(list);
   const rows = list.data?.pages.flatMap((page) => page.items) ?? [];
   const summary = list.data?.pages[0];
   const disableAll = (summary?.enabledCount ?? 0) > 0;
@@ -74,13 +78,13 @@ export function GitHubRepositoryAccess({
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [search]);
   useEffect(() => {
-    if (!list.hasNextPage || list.isFetching || list.isError || pending || !more.current || typeof IntersectionObserver === "undefined") return;
+    if (!list.hasNextPage || list.isFetching || list.isError || listView.kind === "error" || pending || !more.current || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) void list.fetchNextPage({ cancelRefetch: false });
     }, { root: scroller.current });
     observer.observe(more.current);
     return () => observer.disconnect();
-  }, [list.hasNextPage, list.isFetching, list.isError, list.fetchNextPage, pending]);
+  }, [list.hasNextPage, list.isFetching, list.isError, listView.kind, list.fetchNextPage, pending]);
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -95,7 +99,7 @@ export function GitHubRepositoryAccess({
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
             <DropdownMenuItem asChild>
               <a href={managementUrl} target="_blank" rel="noreferrer">
                 {t("upgrade1029ConflictsE.manageOnGithub")}
@@ -127,9 +131,9 @@ export function GitHubRepositoryAccess({
       {summary && <p className="text-xs text-muted-foreground">
         {t("upgrade1029ConflictsE.repositoriesEnabledSummary", { enabled: summary.enabledCount, total: summary.totalCount })}
       </p>}
-      {list.isError && <p role="alert" className="text-sm text-destructive">
-        {t("upgrade1029ConflictsE.couldNotLoadRepositories")} <Button variant="link" size="sm" onClick={() => void list.refetch()}>{tNewUi("newUi.kd8b8392e2c54")}</Button>
-      </p>}
+      {listView.kind === "error" && (
+        <QueryErrorState error={list.error} action={t("upgrade1126C17.githubBotManagement.loadRepositories")} onRetry={listView.retry} retrying={listView.isFetching} />
+      )}
       <div ref={scroller} role="region" aria-label={tNewUi("newUi.k1e32af87ea74")} tabIndex={0}
         className="max-h-96 overflow-y-auto overscroll-contain border-y border-border">
         <div className="divide-y divide-border">
@@ -167,7 +171,7 @@ export function GitHubRepositoryAccess({
           </div>
         ))}
         </div>
-        {list.isPending ? <p role="status" className="py-4 text-sm text-muted-foreground">{t("upgrade1029ConflictsE.loadingRepositories")}</p> : rows.length === 0 && !list.isError && (
+        {list.isPending || listView.kind === "reconnecting" ? <p role="status" className="py-4 text-sm text-muted-foreground">{t("upgrade1029ConflictsE.loadingRepositories")}</p> : (listView.kind === "ready" || listView.kind === "stale") && rows.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
             {search ? t("upgrade1029ConflictsE.noRepositoriesMatch") : t("upgrade1029ConflictsE.noRepositoriesAvailable")}
           </p>
@@ -195,6 +199,7 @@ export function GitHubBotManagement({
     queryKey: ["github-bot-configuration", endpoint.id],
     queryFn: () => githubChatApi.configuration(endpoint.id),
   });
+  const configurationView = useQueryView(query);
   const [draft, setDraft] = useState<GitHubConfigurationRecord | null>(null);
   const [editorVersion, setEditorVersion] = useState(0);
   const [scoreText, setScoreText] = useState<string | null>(null);
@@ -228,24 +233,19 @@ export function GitHubBotManagement({
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : tNewUi("newUi.ka1b18c56f151"));
+      setError(describeError(e).body);
     } finally {
       setPending(false);
     }
   };
-  if (query.isError)
+  if (configurationView.kind === "error")
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {tNewUi("newUi.k520186526fb3")}{" "}
-        <Button
-          variant="link"
-          onClick={() => {
-            void query.refetch();
-          }}
-        >
-          {tNewUi("newUi.kd8b8392e2c54")}
-        </Button>
-      </p>
+      <QueryErrorState
+        error={query.error}
+        action={t("upgrade1126C17.githubBotManagement.loadTheBotConfiguration")}
+        onRetry={configurationView.retry}
+        retrying={configurationView.isFetching}
+      />
     );
   if (!record)
     return (
@@ -608,38 +608,42 @@ export function GitHubReviews({
     queryFn: async () => reviewId ? [await githubChatApi.review(endpointId, reviewId)] : githubChatApi.reviews(endpointId),
     refetchInterval: 5000,
   });
-  if (query.isError)
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {reviewId ? t("upgrade1029ConflictsE.reviewNotLoaded") : tNewUi("newUi.k58b6d1547d53")}{" "}
-        <Button variant="link" onClick={() => void query.refetch()}>
-          {tNewUi("newUi.kd8b8392e2c54")}
-        </Button>
+  const view = useQueryView(query);
+  const missingReview = (
+    <div className="space-y-3">
+      <p role="alert" className="text-sm text-muted-foreground">
+        {t("upgrade1029ConflictsE.reviewNotFound")}
       </p>
+      <Link
+        to={`/apps/chat/${endpointId}/reviews`}
+        className="text-sm underline"
+      >
+        {t("upgrade1029ConflictsE.allReviews")}
+      </Link>
+    </div>
+  );
+  if (view.kind === "error") {
+    if (reviewId && view.errorKind === "not_found") return missingReview;
+    return (
+      <QueryErrorState
+        error={query.error}
+        action={reviewId ? t("upgrade1126C17.githubBotManagement.loadTheReview") : t("upgrade1126C17.githubBotManagement.loadReviews")}
+        onRetry={view.retry}
+        retrying={view.isFetching}
+      />
     );
-  if (query.isPending)
+  }
+  if (query.isPending || view.kind === "reconnecting")
     return (
       <p role="status" className="text-sm text-muted-foreground">
         {tNewUi("newUi.k510c765f211f")}
       </p>
     );
   if (reviewId) {
-    const review = query.data.find((review) => review.id === reviewId);
+    const review = query.data?.find((review) => review.id === reviewId);
     return review ? (
       <GitHubReviewDetail endpointId={endpointId} review={review} />
-    ) : (
-      <div className="space-y-3">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t("upgrade1029ConflictsE.reviewNotFound")}
-        </p>
-        <Link
-          to={`/apps/chat/${endpointId}/reviews`}
-          className="text-sm underline"
-        >
-          {t("upgrade1029ConflictsE.allReviews")}
-        </Link>
-      </div>
-    );
+    ) : missingReview;
   }
-  return <GitHubReviewList endpointId={endpointId} reviews={query.data} />;
+  return <GitHubReviewList endpointId={endpointId} reviews={query.data ?? []} />;
 }

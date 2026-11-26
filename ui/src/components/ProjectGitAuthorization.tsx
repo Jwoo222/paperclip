@@ -5,6 +5,8 @@ import type { Project } from "@paperclipai/shared";
 import { projectsApi } from "@/api/projects";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 export function ProjectGitAuthorization({ project }: { project: Project }) {
   const client = useQueryClient();
@@ -29,7 +31,7 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
         {t("upgrade1029NewComponents.projectGitAuthorization.description")}
       </p>
       {data?.grantId && (
-        <p role="status" className="text-sm">
+        <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>
           {t("upgrade1029NewComponents.projectGitAuthorization.authorized")}{" "}
           {data.options.find((option) => option.grantId === data.grantId)?.login ??
             t("upgrade1029NewComponents.projectGitAuthorization.selectedGrantUnavailable")}
@@ -38,12 +40,12 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
       {data && (
         <div className="flex flex-wrap gap-2">
           <Select value={selected} onValueChange={setSelected} disabled={save.isPending}>
-            <SelectTrigger aria-label={t("upgrade1029NewComponents.projectGitAuthorization.yourAuthorization")}>
+            <SelectTrigger aria-label={t("upgrade1029NewComponents.projectGitAuthorization.yourAuthorization")} className={ANALYTICS_MASK_CLASS}>
               <SelectValue placeholder={t("upgrade1029NewComponents.projectGitAuthorization.selectAccount")} />
             </SelectTrigger>
             <SelectContent>
               {data.options.map((option) => (
-                <SelectItem key={option.grantId} value={option.grantId}>
+                <SelectItem key={option.grantId} value={option.grantId} className={ANALYTICS_MASK_CLASS}>
                   {option.login} · {option.connectionName}
                 </SelectItem>
               ))}

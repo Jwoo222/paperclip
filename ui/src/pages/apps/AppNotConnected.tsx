@@ -7,6 +7,7 @@ import { useCompany } from "@/context/CompanyContext";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { queryKeys } from "@/lib/queryKeys";
 import { toolsApi } from "@/api/tools";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLogo } from "./AppLogo";
@@ -76,12 +77,15 @@ export function AppNotConnected() {
     queryFn: () => toolsApi.listConnectionGrants(previousConnection!.id),
     enabled: !!previousConnection && !!activeTab,
   });
+  const applicationsView = useQueryView(applicationsQuery);
+  const connectionsView = useQueryView(connectionsQuery);
+  const grantsView = useQueryView(grantsQuery);
 
   const appName = application?.name ?? t("integrations.common.apps");
   useEffect(() => {
     if (!activeTab) return;
     setBreadcrumbs([
-      { label: "Connectors", href: "/apps" },
+      { label: t("integrations.common.plugins"), href: "/apps" },
       { label: appName, href: appApplicationTabHref(applicationId, "permissions") },
       { label: appTabLabel(activeTab) },
     ]);
@@ -100,7 +104,22 @@ export function AppNotConnected() {
   if (!applicationId || !activeTab) {
     return <Navigate to={applicationId ? appApplicationTabHref(applicationId, "permissions") : "/apps"} replace />;
   }
-  if (applicationsQuery.isLoading || connectionsQuery.isLoading) {
+  const loadFailure = [applicationsView, connectionsView].find((view) => view.kind === "error");
+  if (loadFailure) {
+    return (
+      <QueryErrorState
+        size="page"
+        error={loadFailure.error}
+        action={t("upgrade1126A13.appNotConnected.loadThisApp")}
+        onRetry={loadFailure.retry}
+        retrying={loadFailure.isFetching}
+      />
+    );
+  }
+  if (
+    applicationsQuery.isLoading || connectionsQuery.isLoading
+    || applicationsView.kind === "reconnecting" || connectionsView.kind === "reconnecting"
+  ) {
     return (
       <div className="max-w-3xl space-y-3">
         <Skeleton className="h-10 w-64" />
@@ -149,14 +168,14 @@ export function AppNotConnected() {
         && grantsQuery.data?.capabilities.canConnectAsCurrentUser,
       )
       : grantsQuery.data?.capabilities.canConfigure === true);
-  const reconnectUnavailableMessage = grantsQuery.isLoading
-    ? "Checking who can reconnect this identity…"
-    : grantsQuery.isError
-      ? "We couldn't verify who can reconnect this identity. Reload the page to try again."
+  const reconnectUnavailableMessage = grantsQuery.isLoading || grantsView.kind === "reconnecting"
+    ? t("upgrade1126A13.appNotConnected.checkingReconnect")
+    : grantsView.kind === "error"
+      ? t("upgrade1126A13.appNotConnected.verifyReconnectFailed")
       : previousConnection?.credentialPolicy === "per_user"
         && retainedPersonalUserId !== grantsQuery.data?.currentUserId
-        ? "The person this connection belongs to must reconnect it."
-        : "You don't have permission to reconnect this identity.";
+        ? t("upgrade1126A13.appNotConnected.ownerMustReconnect")
+        : t("upgrade1126A13.appNotConnected.noReconnectPermission");
   const connectHref = newConnectionHref({
     applicationId,
     appName: application.name,

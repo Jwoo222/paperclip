@@ -1,7 +1,9 @@
 import { t as tNewUi } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { queryKeys } from "@/lib/queryKeys";
 import { AgentMultiSelect } from "@/components/AgentMultiSelect";
 import { RadioCardGroup } from "@/components/ui/radio-card";
@@ -34,19 +36,25 @@ export function EmailConnectionAccess({
       });
     },
   });
-  if (grants.isLoading || installs.isLoading)
-    return <p className="text-sm text-muted-foreground">{tNewUi("newUi.ka55b4d69fcfd")}</p>;
-  if (grants.error || installs.error)
+  const grantsView = useQueryView(grants);
+  const installsView = useQueryView(installs);
+  const failedView = [grantsView, installsView].find((view) => view.kind === "error");
+  if (failedView)
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {tNewUi("newUi.k95339012793d")}
-      </p>
+      <QueryErrorState
+        error={failedView.error}
+        action={tNewUi("upgrade1126C02.emailConnectionAccess.loadAction")}
+        onRetry={failedView.retry}
+        retrying={failedView.isFetching}
+      />
     );
+  if (grants.isLoading || installs.isLoading || grantsView.kind === "reconnecting" || installsView.kind === "reconnecting")
+    return <p className="text-sm text-muted-foreground">{tNewUi("newUi.ka55b4d69fcfd")}</p>;
   const active = grants.data?.grants.filter((g) => g.status === "active") ?? [];
   const everyone = active.some((g) => g.kind === "organization");
   const personal = active.find((g) => g.kind === "user");
   const humanLabel = everyone
-    ? tNewUi("newUi.ke6b1c6693f54")
+    ? tNewUi("upgrade1126C02.emailConnectionAccess.anyHuman")
     : personal
       ? personal.subjectUserId === grants.data?.currentUserId
         ? tNewUi("newUi.k3a4b4df869c7")
@@ -112,7 +120,7 @@ export function EmailConnectionAccess({
         </p>
         {save.error && (
           <p role="alert" className="text-sm text-destructive">
-            {save.error.message}
+            {describeError(save.error).body}
           </p>
         )}
       </section>

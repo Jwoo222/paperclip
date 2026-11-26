@@ -1,0 +1,106 @@
+{
+  "upgrade1126C01": {
+    "agentLifecycleStatus": {
+      "retryChecksSavedConfig": "Retry now checks the saved configuration again immediately."
+    },
+    "agentChatPicker": {
+      "unreadOne": "{{count}} unread message from {{name}}",
+      "unreadMany": "{{count}} unread messages from {{name}}"
+    },
+    "agentConversationSidebar": {
+      "chatContacts": "Chat contacts",
+      "searchChats": "Search chats",
+      "unreadFrom": "Unread messages from {{name}}",
+      "browseChats": "Browse chats"
+    },
+    "appsSidebar": {
+      "allPlugins": "All plugins"
+    },
+    "errors": {
+      "codes": {
+        "queueChanged": {
+          "title": "Queue changed",
+          "body": "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue."
+        },
+        "queuedMessageChanged": {
+          "title": "Queued message changed",
+          "body": "This queued message was already sent or removed. Your text is still here; you can queue it as a new message."
+        }
+      },
+      "actions": {
+        "loadAdapterModels": "load adapter models",
+        "loadAgentSetupData": "load agent setup data"
+      }
+    },
+    "agentSecretAccessEditor": {
+      "envKeyExistsTitle": "${{key}} already exists — click to choose a new name or confirm replacement",
+      "bindAsEnvTitle": "Bind as ${{key}} under Environment variables",
+      "alsoBindAsEnvVar": "Also bind as env var",
+      "alreadyExistsUnderEnv": " already exists under Environment variables.",
+      "bindAs": "Bind as {{key}}",
+      "replaceKey": "Replace {{key}}",
+      "noCompanySecretReferences": "No company secret references are bound to this agent yet.",
+      "apiAccessHiddenBefore": "Processes and shell scripts will not see",
+      "apiAccessHiddenAfter": " for API-access secrets.",
+      "exposeAsEnvBefore": "To expose a secret as",
+      "exposeAsEnvAfter": ", bind it under Environment variables above.",
+      "aliasLooksLikeSecret": "Looks like a secret value — enter an alias name (e.g. GH_TOKEN), not the token itself"
+    },
+    "agentActionButtons": {
+      "rawTracingTitle": "Exact provider traffic will be captured for future runs and retained for up to 24 hours.",
+      "rawTracingOn": "Raw tracing on",
+      "duplicateAgent": "Duplicate agent",
+      "copyAgentId": "Copy agent ID",
+      "resetSessions": "Reset sessions",
+      "chatWith": "Chat with {{name}}",
+      "chatWithThisAgent": "Chat with this agent"
+    },
+    "codexConfigFields": {
+      "cursorCloudOption": "Cursor Cloud (experimental)",
+      "cursorCloudIntro": "Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages command permissions; effective model identity is unavailable. Agent environment settings support only CURSOR_API_KEY. Configure hosted secrets in your Cursor Cloud environment.",
+      "repoUrlHint": "Select a repository or a named Cursor cloud environment.",
+      "startingRef": "Starting ref",
+      "repositoryDefault": "Repository default",
+      "pullRequestUrl": "Pull request URL",
+      "cursorCloudEnvironment": "Cursor cloud environment",
+      "useInsteadOfRepository": "Use instead of a repository",
+      "workOnCurrentBranch": "Work on current branch",
+      "autoCreatePr": "Auto-create pull request",
+      "skipReviewerRequest": "Skip reviewer request",
+      "acpAgentHint": "Choose a qualified harness and enter its exact model ID.",
+      "runnerLifecycle": "Runner lifecycle",
+      "runnerLifecycleHint": "Automatic keeps Codex and OpenCode warm on this computer for 5 minutes after a run, so a follow-up starts faster, and runs other harnesses turn by turn. Turn by turn suspends after each run. Warm keeps the same provider process available between governed runs.",
+      "lifecycleAutomatic": "Automatic",
+      "lifecyclePerTurn": "Turn by turn",
+      "lifecycleWarm": "Warm session"
+    },
+    "adapterLoginChrome": {
+      "thenPasteRedirectUrl": " then paste the redirect URL below",
+      "thenReturnHere": " then return here",
+      "signInExpired": "This sign-in expired",
+      "signInDidntFinish": "Sign-in didn’t finish",
+      "retryForFreshCode": "Retry sign-in to get a fresh code. Your setup is saved.",
+      "retrySignIn": "Retry sign-in",
+      "finishingSignIn": "Finishing sign-in…",
+      "optionalRedirectBefore": "Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the",
+      "optionalRedirectAfter": " redirect page won’t load, copy the full URL from your address bar and paste it below.",
+      "requiredRedirectBefore": "After signing in to Antigravity, your browser will redirect to a",
+      "requiredRedirectAfter": " page that won’t load. Copy the full URL from your browser’s address bar and paste it below.",
+      "redirectUrlLabel": "Antigravity redirect URL",
+      "redirectUrlPlaceholder": "Paste http://127.0.0.1:... URL here",
+      "submitRedirectUrl": "Submit redirect URL",
+      "finishInAntigravityWindow": "Finish signing in in the Antigravity browser window, then return here."
+    },
+    "agentConfigForm": {
+      "envConflict": {
+        "title": "Environment variable already exists",
+        "alreadySetAsCompanySecret": " is already set as another company secret.",
+        "alreadySetAsUserSecret": " is already set as a user secret.",
+        "alreadySetAsPlainValue": " is already set as a plain value.",
+        "chooseBefore": " Choose ",
+        "chooseAfter": " to keep the existing variable, or confirm replacing it."
+      },
+      "otherModels": "Other models"
+    }
+  }
+}

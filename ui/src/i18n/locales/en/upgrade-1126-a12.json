@@ -1,0 +1,413 @@
+{
+  "upgrade1126A12": {
+    "agentConfig": {
+      "yaml": {
+        "nestingTooDeep": "Configuration nesting must not exceed 50 levels.",
+        "unsupportedKey": "Unsupported configuration key: {{key}}",
+        "jsonOnly": "Configuration must contain only JSON-compatible values (no NaN or infinity).",
+        "tooLarge": "Configuration must be smaller than 8 MiB.",
+        "useYaml12": "Use YAML 1.2.",
+        "aliasesUnsupported": "YAML aliases are not supported. Write each value explicitly.",
+        "anchorsUnsupported": "YAML anchors are not supported.",
+        "tagsUnsupported": "YAML tags are not supported."
+      },
+      "steps": {
+        "duplicateEntries": "{{field}} contains duplicate entries.",
+        "notInSaved": "{{label}} is not in this agent’s saved configuration. Reload before editing it.",
+        "keepExplicit": "Keep {{path}}.{{key}} explicit; use null, false, an empty string, or an empty list to clear it where supported."
+      },
+      "items": {
+        "channel": "Channel {{id}}",
+        "channelResource": "Channel resource {{id}}",
+        "identity": "Identity {{id}}",
+        "secret": "Secret {{id}}",
+        "secretProposal": "Secret proposal {{id}}",
+        "apiKey": "API key {{id}}",
+        "revision": "Revision {{id}}",
+        "connection": "Connection {{id}}",
+        "profile": "Profile {{id}}",
+        "agentPolicy": "Agent policy {{id}}"
+      },
+      "channels": {
+        "providerImmutable": "A channel provider cannot be changed. Create a new channel instead.",
+        "stepSettings": "Channel settings: {{id}}",
+        "stepResources": "Channel resources: {{id}}",
+        "stepRemove": "Remove channel: {{id}}",
+        "stepCreate": "Create {{provider}} channel",
+        "editedAndRemoved": "Channel {{id}} cannot be edited and removed in the same save.",
+        "removedAndConfigured": "Channel {{id}} is both removed and configured.",
+        "stepSetup": "Channel {{action}}: {{id}}",
+        "removedAndIdentities": "Channel {{id}} cannot be removed and have its identities edited in the same save.",
+        "stepRevokeIdentity": "Revoke channel identity: {{id}}"
+      },
+      "load": {
+        "channelOwnershipChanged": "Channel ownership changed. Reload configuration."
+      },
+      "resolve": {
+        "observedReadOnlyRemove": "observed is read-only. Remove this block and edit spec to change configuration.",
+        "instructionFileNotText": "Instruction file {{path}} cannot be edited as text."
+      },
+      "save": {
+        "interrupted": "Could not complete {{label}}: {{reason}}. Some changes may have been saved. Reload saved before saving again.",
+        "interruptedWithSaved": "Saved: {{steps}}. Could not complete {{label}}: {{reason}}. Some changes may have been saved. Reload saved before saving again.",
+        "requestFailed": "Request failed",
+        "refreshingLabel": "refreshing the saved configuration",
+        "chooseModeBeforeFiles": "Choose managed or external instructions mode before adding files.",
+        "chooseMode": "Choose managed or external instructions mode.",
+        "externalRootPath": "External instructions require an absolute rootPath.",
+        "entryFileRequired": "The instructions entry file cannot be removed.",
+        "saveLocationFirst": "Save the instructions location or entry file first, then edit the files loaded from that location.",
+        "managedRoot": "The managed instructions root is assigned by Paperclip. Choose external mode to use another folder.",
+        "stepInstructionsLocation": "Instructions location (load the destination files)",
+        "stepInstructionsFile": "Instructions: {{path}}",
+        "stepRemoveInstructionFile": "Remove instruction file: {{path}}",
+        "envBothPlaces": "Set env.{{key}} either in adapterConfig or secrets.create.bind, not both in one save.",
+        "accessBothPlaces": "Set access.{{alias}} either in adapterConfig or secrets.create.bind, not both in one save.",
+        "envChangedBeforeBinding": "env.{{key}} changed before secret binding. Reload saved before saving.",
+        "accessChangedBeforeBinding": "access.{{alias}} changed before secret binding. Reload saved before saving.",
+        "stepCreateSecret": "Create secret: {{name}}",
+        "receiptSecret": "Secret: {{name}}",
+        "stepRotateSecret": "Rotate secret: {{id}}",
+        "stepUpdateSecret": "Update secret: {{id}}",
+        "rejectReasonRequired": "A rejected secret proposal requires a reason.",
+        "stepSecretProposal": "Secret proposal: {{id}}",
+        "observedReadOnly": "observed is read-only. Edit spec to change configuration.",
+        "useSkillsSection": "Use the skills section instead of adapterConfig.{{key}}.",
+        "useInstructionsSection": "Use the instructions section instead of adapterConfig.{{key}}.",
+        "stepAgentConfiguration": "Agent configuration",
+        "ceoAssignTasks": "CEO agents and agents that can create agents also have task assignment authority. Set canAssignTasks to true.",
+        "stepSkills": "Skills and version pins",
+        "stepPermissions": "Permissions and trust",
+        "stepRevokeApiKey": "Revoke API key: {{name}}",
+        "stepCreateApiKey": "Create API key: {{name}}",
+        "receiptApiKey": "API key: {{name}}",
+        "restoreOwnSave": "Restore a revision in its own save, then edit the restored configuration.",
+        "stepRestoreRevision": "Restore configuration revision",
+        "configChangedWhileEditing": "Agent configuration changed while you were editing. Reload saved before saving.",
+        "sectionChangedWhileEditing": "{{section}} changed while you were editing. Reload saved before saving.",
+        "secretChanged": "Secret {{id}} changed. Reload saved before saving.",
+        "toolProfileChanged": "Tool profile {{id}} changed while you were editing. Reload saved before saving."
+      },
+      "tools": {
+        "installedOrgWide": "{{name}} is installed organization-wide. Its inherited installation cannot be overridden for one agent.",
+        "stepToolInstallation": "Tool installation: {{name}}",
+        "installationChanged": "Installation for {{name}} changed. Reload before saving.",
+        "profileShared": "Profile {{name}} is shared with other targets. Set updateSharedDefinition: true to change its shared definition, or create a separate profile with profileId: null.",
+        "stepToolProfile": "Tool profile: {{name}}",
+        "stepToolProfileShared": "Tool profile (shared definition): {{name}}",
+        "stepUnbindToolProfile": "Unbind tool profile: {{name}}",
+        "policiesScoped": "tools.policies must be scoped only to this agent.",
+        "stepToolPolicy": "Tool policy: {{name}}",
+        "stepRemoveToolPolicy": "Remove tool policy: {{name}}"
+      }
+    },
+    "agentRoster": {
+      "localCredentials": "Local credentials",
+      "responsibleUserDefault": "Responsible user's default",
+      "connectionPool": "Connection pool",
+      "assignedConnection": "Assigned connection",
+      "notAvailableYet": "Not available yet"
+    },
+    "attentionViews": {
+      "views": {
+        "mine": "For you",
+        "unassigned": "Unassigned",
+        "company": "Company",
+        "archived": "Archived",
+        "all": "Everyone"
+      },
+      "unassignedBanner_one": "{{count}} card needs an owner",
+      "unassignedBanner_other": "{{count}} cards need an owner",
+      "poolAudience": "No owner yet. Any board member can answer it.",
+      "companyAudience": "Company alert for operators",
+      "noClaim": "It has no task to assign, so it can't be claimed.",
+      "transferredBy": "Transferred by",
+      "someone": "someone",
+      "responders": {
+        "onlyYou": "Only you can answer it.",
+        "onlyPerson": "Only @{{name}} can answer it.",
+        "theAddressedPerson": "the addressed person",
+        "anyBoardMember": "Any board member can answer it.",
+        "anyBoardMemberToo": "Any board member can answer it too.",
+        "agentOrBoard": "{{name}} or any board member can answer it.",
+        "agentOrBoardToo": "{{name}} or any board member can answer it too.",
+        "theAddressedAgent": "The addressed agent",
+        "anyoneExcept": "Anyone except {{name}} can answer it.",
+        "anyoneExceptToo": "Anyone except {{name}} can answer it too.",
+        "theAgentThatAsked": "the agent that asked",
+        "anyoneElseToo": "Anyone else can answer it too.",
+        "anyone": "Anyone can answer it."
+      },
+      "noOwnerWithResponders": "No owner yet. {{responders}}"
+    },
+    "coordinatorAttention": {
+      "getMoving": "Get “{{title}}” moving again",
+      "agentError": "{{agent}} hit an error and needs help",
+      "review": "Review “{{title}}”",
+      "approve": "Approve “{{title}}”?",
+      "letJoin": "Let {{title}} join the company?",
+      "blockerHolding_one": "It's holding up {{count}} task, and no one is working on it. Unblock it, reassign it, or nudge its owner.",
+      "blockerHolding_other": "It's holding up {{count}} tasks, and no one is working on it. Unblock it, reassign it, or nudge its owner.",
+      "blockerIdle": "No one is working on it. Unblock it, reassign it, or nudge its owner.",
+      "outcomeClosedWithTask": "Closed with task",
+      "scopeMine": "Handled by me or for me",
+      "scopeAll": "Everyone",
+      "withdrawnBy": "Withdrawn by @{{name}}",
+      "approvalContext": "Approval · {{title}}"
+    },
+    "githubLink": {
+      "pullRequest": "GitHub pull request: {{label}}",
+      "issue": "GitHub issue: {{label}}",
+      "repository": "GitHub repository: {{repo}}"
+    },
+    "issueFilters": {
+      "last3Days": "Last 3 days",
+      "customRange": "Custom range"
+    },
+    "modelRetry": {
+      "stillUnavailableBody": "The selected model is still unavailable.",
+      "title": "Model still unavailable",
+      "openSettings": "Open {{name}} model settings",
+      "agentFallback": "agent"
+    },
+    "nativeRunStop": {
+      "runChanged": "Stop was not accepted because the run changed.",
+      "sessionChanged": "Stop was not accepted because your session changed.",
+      "otherOperator": "This Stop request belongs to another operator."
+    },
+    "onboardingConnectionTest": {
+      "timeout": "The connection test took too long. Try connecting again."
+    },
+    "responsibilities": {
+      "health": {
+        "behind": "Behind",
+        "atRisk": "At risk",
+        "onTrack": "On track",
+        "notMeasured": "Not measured"
+      },
+      "reading": {
+        "yes": "Yes",
+        "no": "No",
+        "targetYes": "yes",
+        "asTheBarAsks": "as the bar asks",
+        "theBarIsYes": "the bar is yes",
+        "noAnswerYet": "no answer yet",
+        "noRangeSet": "no range set",
+        "noReadingYet": "no reading yet",
+        "noRangeSummary": "{{name}}: {{current}}, no range set",
+        "range": "range {{range}}",
+        "rangeSummary": "{{name}}: {{current}}, range {{range}}",
+        "targetAtMost": "target at most {{target}}",
+        "target": "target {{target}}",
+        "noTargetSet": "no target set",
+        "noReadingSummary": "{{name}}: no reading yet, {{targetLabel}}",
+        "noTargetSummary": "{{name}}: {{current}}, no target set",
+        "vsAtMost": "vs. at most {{target}}",
+        "atMostSummary": "{{name}}: {{current}}, target at most {{target}}",
+        "of": "of {{target}}",
+        "ofSummary": "{{current}} of {{target}} {{name}}"
+      },
+      "age": {
+        "today": "today",
+        "yesterday": "yesterday",
+        "daysAgo": "{{days}} days ago",
+        "onDate": "on {{date}}"
+      },
+      "stale_one": "Not updated in {{count}} day",
+      "stale_other": "Not updated in {{count}} days",
+      "direction": {
+        "atLeast": "At least (higher is better)",
+        "atMost": "At most (lower is better)"
+      },
+      "agentWork": {
+        "tasks_one": "{{count}} task",
+        "tasks_other": "{{count}} tasks",
+        "routines_one": "{{count}} routine",
+        "routines_other": "{{count}} routines",
+        "leadsProjects_one": "leads {{count}} project",
+        "leadsProjects_other": "leads {{count}} projects"
+      },
+      "barField": {
+        "standard": "the bar",
+        "metricName": "what you measure",
+        "metricTarget": "a target",
+        "metricCurrent": "the current reading",
+        "metricUnit": "the unit",
+        "metricLow": "a low bound",
+        "metricHigh": "a high bound"
+      },
+      "joinFields": "{{list}} and {{last}}",
+      "problems": {
+        "shareRange": "A share from 0 to 100",
+        "aboveLow": "Above the low bound"
+      },
+      "delegation": {
+        "planWithMeTitle": "Plan it with me",
+        "planWithMeDescription": "The agent proposes a plan and waits for your approval before doing the work.",
+        "prepareTitle": "Prepare it, I decide",
+        "prepareDescription": "The agent does the groundwork and brings the decision back to you.",
+        "handleTitle": "Handle it and tell me",
+        "handleDescription": "The agent does it end to end and tells you what it did."
+      },
+      "backOnSchedule": "Get “{{name}}” back on schedule",
+      "noOpenTasks": "No open tasks",
+      "agentShare": "{{agentTasks}} of {{openTasks}}",
+      "noneOwned": "You do not own any responsibilities yet."
+    },
+    "responsibilityAutomation": {
+      "shareLabel": "{{percent}}% automated",
+      "automations_one": "{{count}} automation",
+      "automations_other": "{{count}} automations",
+      "manualTasks_one": "{{count}} manual task",
+      "manualTasks_other": "{{count}} manual tasks",
+      "nothingFiled": "Nothing is filed under this yet.",
+      "noAutomationsNoManual": "No automations and no recent manual tasks.",
+      "candidatesTail_one": "{{count}} manual task could be automated.",
+      "candidatesTail_other": "{{count}} manual tasks could be automated.",
+      "everyHasWithTail": "Every responsibility you own has something automated; {{tail}}",
+      "everythingAutomated": "Everything you own is automated.",
+      "leadSingleAllManual": "Your responsibility has nothing automated yet",
+      "leadAllManual": "None of your {{total}} responsibilities has anything automated yet",
+      "leadSomeManual_one": "{{count}} of your {{total}} responsibilities has nothing automated yet",
+      "leadSomeManual_other": "{{count}} of your {{total}} responsibilities have nothing automated yet",
+      "leadWithTail": "{{lead}}; {{tail}}",
+      "leadOnly": "{{lead}}.",
+      "anAgent": "an agent",
+      "itsAgent": "its agent",
+      "yourAgent": "your agent",
+      "yourAgentCapital": "Your agent",
+      "minutesAgo_one": "{{count}} minute ago",
+      "minutesAgo_other": "{{count}} minutes ago",
+      "hoursAgo_one": "{{count}} hour ago",
+      "hoursAgo_other": "{{count}} hours ago",
+      "triggerSchedule": "On a schedule",
+      "triggerWebhook": "From a webhook",
+      "triggerStandingCheck": "Standing check",
+      "triggerOnRequest": "On request",
+      "webhookDetail": "when another system calls it",
+      "lastCalled": "Last called {{age}}",
+      "notCalledYet": "Not called yet",
+      "standingDetail": "on each wake-up",
+      "lastChecked": "Last checked {{age}}: {{result}}",
+      "acted": "acted",
+      "actedWithNote": "acted ({{note}})",
+      "nothingNeeded": "nothing needed",
+      "notCheckedYet": "Not checked yet",
+      "onRequestDetail": "when someone runs it",
+      "noAgentToRun": "No agent to run it",
+      "noWakeups": "Not running: {{agent}} doesn’t wake up on its own (heartbeat off)",
+      "offeredGeneric": "An agent offered to repeat it",
+      "offered": "{{agent}} offered: {{cadence}}",
+      "doneByAgent": "Done by {{agent}} {{age}}",
+      "doneByHand": "Done by hand {{age}}",
+      "withAgentNow": "With {{agent}} now",
+      "reviewProposal": "Review {{who}}’s proposal",
+      "continueWith": "Continue with {{who}}",
+      "automateWith": "Automate with {{who}}",
+      "nothingElseWorth": "Nothing else here looks worth automating.",
+      "automationsCovering": "The automations are covering the work.",
+      "noRecentManual": "No recent manual tasks to automate."
+    },
+    "responsibilityViews": {
+      "dashboardViews": {
+        "full": "Full",
+        "outline": "Outline",
+        "outlineV2": "Outline v2",
+        "board": "Board",
+        "exceptions": "Exceptions",
+        "automation": "Automation",
+        "agentStatus": "Agent status"
+      },
+      "pageViews": {
+        "full": "Full",
+        "scorecard": "Scorecard",
+        "moving": "What's moving",
+        "oneScreen": "One screen",
+        "oneScreenV2": "One screen v2"
+      },
+      "overall": {
+        "behindOnly_one": "{{count}} responsibility is behind.",
+        "behindOnly_other": "{{count}} responsibilities are behind.",
+        "behindAndAtRisk_one": "{{count}} responsibility is behind and {{atRiskClause}}.",
+        "behindAndAtRisk_other": "{{count}} responsibilities are behind and {{atRiskClause}}.",
+        "atRiskClause_one": "{{count}} is at risk",
+        "atRiskClause_other": "{{count}} are at risk",
+        "nothingBehindAtRisk_one": "Nothing is behind. {{count}} responsibility is at risk.",
+        "nothingBehindAtRisk_other": "Nothing is behind. {{count}} responsibilities are at risk.",
+        "allOnTrack": "Everything you own is on track.",
+        "notMeasuredYet_one": "Nothing is behind or at risk. {{count}} responsibility is not measured yet.",
+        "notMeasuredYet_other": "Nothing is behind or at risk. {{count}} responsibilities are not measured yet.",
+        "nothingMeasured": "Nothing you own is measured yet."
+      },
+      "onTrackShare": "{{percent}}% on track",
+      "ownedLabel_one": "{{count}} responsibility you own",
+      "ownedLabel_other": "{{count}} responsibilities you own",
+      "snapshot": {
+        "areasBehind": "{{n}} with something behind",
+        "noneAreasBehind": "None with anything behind",
+        "behind": "{{n}} behind",
+        "noneBehind": "None behind",
+        "late": "{{n}} late",
+        "noneLate": "None late",
+        "blocked": "{{n}} blocked",
+        "noneBlocked": "None blocked"
+      },
+      "onTrackLine": "{{area}}: {{onTrack}} of {{total}} on track",
+      "notInArea": "Not in an area",
+      "lateDate": "Late · {{date}}",
+      "dueDate": "Due {{date}}",
+      "failedLastRun": "Failed on its last run",
+      "workCounts": {
+        "failed": "{{n}} failed",
+        "paused": "{{n}} paused",
+        "withAgents": "{{n}} with agents",
+        "noneWithAgents": "none with agents",
+        "noneFailedOrPaused": "None failed or paused"
+      },
+      "gap": {
+        "points_one": "{{points}} point",
+        "points_other": "{{points}} points",
+        "belowRange": "{{amount}} below the range {{range}}",
+        "aboveRange": "{{amount}} above the range {{range}}",
+        "insideRange": "Inside the range {{range}}",
+        "overLimit": "{{amount}} over the limit of {{target}}",
+        "insideLimit": "{{amount}} inside the limit of {{target}}",
+        "atLimit": "Right at the limit of {{target}}",
+        "short": "{{amount}} short of {{target}}",
+        "past": "{{amount}} past the target of {{target}}",
+        "atTarget": "Right at the target of {{target}}",
+        "notYet": "Not yet"
+      },
+      "limit": "limit {{target}}",
+      "missing": {
+        "noNumber": "No number set: add what you measure and a target.",
+        "noAnswer": "No answer yet.",
+        "noRange": "No range set for {{name}}.",
+        "noTarget": "No target set for {{name}}.",
+        "noReading": "No reading of {{name}} yet."
+      },
+      "markedWithNote": "You marked it {{label}}: {{note}}",
+      "marked": "You marked it {{label}}.",
+      "noWork": "No work is filed under this yet.",
+      "noOpenWork": "Nothing under this is open right now.",
+      "bearing": {
+        "daysLate_one": "{{count}} day late (due {{date}})",
+        "daysLate_other": "{{count}} days late (due {{date}})",
+        "dueInProgress": "Due {{date}}, in progress",
+        "ledBy": "led by {{agent}}",
+        "notStarted": "Not started",
+        "stateDue": "{{state}}, due {{date}}",
+        "notAssigned": "Not assigned to anyone",
+        "inProgressWith": "In progress with {{name}}",
+        "inReviewWith": "In review with {{name}}",
+        "withNotStarted": "With {{name}}, not started",
+        "with": "With {{name}}",
+        "you": "you",
+        "aPerson": "a person",
+        "noAgentRuns": "No agent runs it",
+        "activeWith": "Active, {{detail}}",
+        "completed": "Completed {{age}}"
+      }
+    }
+  }
+}

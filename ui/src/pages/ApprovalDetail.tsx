@@ -1,3 +1,4 @@
+import { describeError } from "../api/errors";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "@/lib/router";
@@ -17,6 +18,8 @@ import { CheckCircle2, ChevronRight, Sparkles } from "lucide-react";
 import type { ApprovalComment } from "@paperclipai/shared";
 import { MarkdownBody } from "../components/MarkdownBody";
 import { useTranslation } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 export function ApprovalDetail() {
   const { t } = useTranslation();
@@ -69,7 +72,7 @@ export function ApprovalDetail() {
   useEffect(() => {
     setBreadcrumbs([
       { label: t("work.approval.approvals"), href: "/approvals" },
-      { label: approval?.id?.slice(0, 8) ?? approvalId ?? t("work.approval.approvals") },
+      { label: approval?.id?.slice(0, 8) ?? approvalId ?? t("upgrade1126C10.approvalDetail.approvalFallback") },
     ]);
   }, [setBreadcrumbs, approval, approvalId, t]);
 
@@ -94,7 +97,7 @@ export function ApprovalDetail() {
       refresh();
       navigate(`/approvals/${approvalId}?resolved=approved`, { replace: true });
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.approve")),
+    onError: (err) => setError(describeError(err, { action: t("upgrade1126C10.actions.approveThisRequest") }).body),
   });
 
   const rejectMutation = useMutation({
@@ -103,7 +106,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.reject")),
+    onError: (err) => setError(describeError(err, { action: t("upgrade1126C10.actions.rejectThisRequest") }).body),
   });
 
   const revisionMutation = useMutation({
@@ -112,7 +115,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.requestRevision")),
+    onError: (err) => setError(describeError(err, { action: t("upgrade1126C10.actions.requestRevision") }).body),
   });
 
   const resubmitMutation = useMutation({
@@ -121,7 +124,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.markResubmitted")),
+    onError: (err) => setError(describeError(err, { action: t("upgrade1126C10.actions.resubmitThisRequest") }).body),
   });
 
   const addCommentMutation = useMutation({
@@ -131,7 +134,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.postComment")),
+    onError: (err) => setError(err instanceof Error ? err.message : t("upgrade1126C10.approvalDetail.commentFailed")),
   });
 
   const deleteAgentMutation = useMutation({
@@ -141,7 +144,7 @@ export function ApprovalDetail() {
       refresh();
       navigate("/approvals");
     },
-    onError: (err) => setError(err instanceof Error ? err.message : t("work.approval.deleteDisapprovedAgent")),
+    onError: (err) => setError(err instanceof Error ? err.message : t("upgrade1126C10.approvalDetail.deleteFailed")),
   });
 
   if (isLoading) return <PageSkeleton variant="detail" />;
@@ -232,7 +235,7 @@ export function ApprovalDetail() {
             {t("work.approval.seeFullRequest")}
           </button>
           {showRawPayload && (
-            <pre className="text-xs bg-muted/40 rounded-md p-3 overflow-x-auto">
+            <pre className={cn("text-xs bg-muted/40 rounded-md p-3 overflow-x-auto", ANALYTICS_MASK_CLASS)}>
               {JSON.stringify(payload, null, 2)}
             </pre>
           )}
@@ -286,7 +289,7 @@ export function ApprovalDetail() {
           )}
           {isBudgetApproval && approval.status === "pending" && (
             <p className="text-sm text-muted-foreground">
-              {t("work.approval.budgetStop")}
+              {t("upgrade1126C10.approvalDetail.budgetStopBeforeLink")}{" "}<Link to="/costs" className="underline underline-offset-2">/costs</Link>{t("upgrade1126C10.approvalDetail.budgetStopAfterLink")}
             </p>
           )}
           {approval.status === "pending" && (

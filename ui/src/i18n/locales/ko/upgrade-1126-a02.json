@@ -1,0 +1,100 @@
+{
+  "upgrade1126A02": {
+    "coordinatorSidebar": {
+      "recents": "최근 항목",
+      "workspaceNavigation": "작업공간 탐색",
+      "unreadChats": "읽지 않은 채팅",
+      "moreWorkspacePages": "작업공간 페이지 더 보기"
+    },
+    "decisionHistory": {
+      "noTask": "업무 없음",
+      "otherAgents": "기타 에이전트",
+      "controls": "결정 기록 도구",
+      "searchLabel": "결정 기록 검색",
+      "searchPlaceholder": "결정 또는 업무 ID 검색…",
+      "scopeLabel": "누구의 결정 기록",
+      "scopeHeading": "누구의 결정",
+      "outcomeLabel": "결정 결과 필터",
+      "handledForMe": "나 대신 처리됨",
+      "sortLabel": "결정 기록 정렬",
+      "agentLabel": "에이전트별 결정 기록 필터",
+      "projectLabel": "프로젝트별 결정 기록 필터",
+      "groupLabel": "결정 기록 묶기",
+      "noGrouping": "묶지 않음",
+      "byTask": "업무별",
+      "loading": "결정을 불러오는 중…",
+      "emptyMine": "아직 내가 처리했거나 나 대신 처리된 결정이 없습니다.",
+      "emptyFiltered": "이 필터에 맞는 결정이 없습니다.",
+      "showEveryone": "모든 사람의 결정 보기",
+      "loadMore": "결정 더 불러오기"
+    },
+    "documentAnnotation": {
+      "reactions": "반응",
+      "thumbsUp": "좋아요"
+    },
+    "imageGallery": {
+      "title": "이미지 갤러리",
+      "openOriginal": "원본 열기",
+      "openOriginalFile": "{{filename}} 원본 열기"
+    },
+    "updatedRange": {
+      "updatedFrom": "업데이트 시작일",
+      "updatedTo": "업데이트 종료일"
+    },
+    "linkPreview": {
+      "statusUnknown": "상태 알 수 없음",
+      "mergeConflicts": "병합 충돌",
+      "updated": "업데이트",
+      "loadingPullRequest": "풀 리퀘스트를 불러오는 중…"
+    },
+    "newProject": {
+      "create": "프로젝트 만들기",
+      "close": "새 프로젝트 닫기",
+      "availableIn": "사용 가능한 환경",
+      "selectEnvironments": "환경 선택",
+      "environmentsHelp": "이 환경들은 이 프로젝트의 작업 파일을 공유할 수 있습니다. 저장소 선택은 프로젝트에 그대로 유지됩니다.",
+      "loadingEnvironments": "환경을 불러오는 중…",
+      "loadEnvironmentsAction": "프로젝트 환경 불러오기"
+    },
+    "orgChartControls": {
+      "controls": "조직도 도구",
+      "camera": "조직도 보기 조절"
+    },
+    "pendingSendNotice": {
+      "nouns": {
+        "message": "메시지",
+        "comment": "댓글",
+        "task": "업무",
+        "update": "업데이트"
+      },
+      "unconfirmed": "{{noun}} 전송 여부를 확인하지 못했습니다.",
+      "stalled": "아직 {{noun}} 전송을 완료하지 못했습니다.",
+      "waiting": "다시 연결되면 보냅니다…",
+      "saved": "{{noun}} 내용이 이 기기에 저장되어 있습니다.",
+      "noStorage": "브라우저 저장소를 사용할 수 없습니다. 이 탭을 열어 두거나, 나가기 전에 글을 복사해 두세요.",
+      "mayAlreadyBeSent": "이미 대화에 올라가 있을 수 있습니다. 다시 보내기 전에 확인하세요. 취소해도 글은 남아 있습니다.",
+      "resendNow": "지금 다시 보내기"
+    },
+    "productAnalytics": {
+      "title": "제품 분석",
+      "replayDescription": "Paperclip 개선을 돕기 위해 이 브라우저의 사용 분석 데이터와 세션 녹화를 공유합니다. 녹화에서는 입력한 내용과 메시지, 문서, 연결된 계정이 가려지지만 업무 제목 같은 페이지 이름은 보일 수 있습니다.",
+      "description": "Paperclip 개선을 돕기 위해 이 브라우저의 사용 분석 데이터를 공유합니다.",
+      "blocked": "브라우저가 사이트에 추적하지 말 것을 요청하고 있어 분석은 꺼진 상태로 유지됩니다.",
+      "privacyPolicy": "개인정보 처리방침"
+    },
+    "routineSuggestion": {
+      "defaultOffer": "자주 반복되는 일로 보입니다. 일정에 맞춰 제가 처리할까요?",
+      "routineSetUp": "루틴 설정됨:",
+      "settingUp": "루틴을 설정하는 중…",
+      "yourAgent": "내 에이전트",
+      "offerLabel": "{{title}} 반복 제안",
+      "noThanks": "괜찮습니다",
+      "makeRoutine": "루틴으로 만들기"
+    },
+    "githubStarPrompt": {
+      "title": "업무 {{total}}개를 완료했습니다!",
+      "description": "Paperclip이 마음에 드신다면 GitHub에서 별을 눌러 주세요!",
+      "star": "GitHub에서 별 주기"
+    }
+  }
+}

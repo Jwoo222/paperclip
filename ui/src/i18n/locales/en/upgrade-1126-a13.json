@@ -1,0 +1,172 @@
+{
+  "upgrade1126A13": {
+    "routineListView": {
+      "enabled": "Enabled"
+    },
+    "textPreview": {
+      "couldNotLoad": "Could not load file ({{status}}).",
+      "emptyResponse": "The file response is empty.",
+      "tooLarge": "This file is too large to preview. Download it instead.",
+      "binary": "This file contains binary data. Download it instead.",
+      "unavailable": "File preview is unavailable. Download the file to view it."
+    },
+    "agentAdvanced": {
+      "invalidYaml": "Invalid YAML",
+      "reloadBeforeSaving": "Reload saved before saving again.",
+      "intro": "Omitted settings stay unchanged. Instruction file contents, inherited access, and history are available in their settings tabs.",
+      "createdCredentials": "Created credentials",
+      "copyKeyNow": "Copy this key now. It won’t be shown again after leaving this page.",
+      "tokenLabel": "{{label}} token",
+      "changesToApply_one": "{{count}} change to apply",
+      "changesToApply_other": "{{count}} changes to apply",
+      "changeOrder": "Changes save in this order. If one fails, earlier changes remain saved.",
+      "reloadSaved": "Reload saved",
+      "savingProgress": "Saving: {{progress}}…",
+      "configurationFallback": "configuration",
+      "noConfigurationChanges": "No configuration changes",
+      "noUnsavedChanges": "No unsaved changes",
+      "yamlEditorLabel": "Agent YAML configuration"
+    },
+    "agentBudgets": {
+      "loadFailed": "Budget data could not be loaded. Showing the agent's saved monthly budget.",
+      "updateFailed": "Could not update {{name}}'s budget. Review the amount and try again.",
+      "keepPausedFailed": "Could not keep this agent paused.",
+      "raiseFailed": "Could not raise the budget and resume."
+    },
+    "agentCosts": {
+      "costPeriod": "Cost period",
+      "loadFailed": "{{name}}'s costs could not be loaded. Please try again shortly.",
+      "noEvents": "No cost events for {{name}} in this period.",
+      "ledgerEvents": "{{events}} ledger events",
+      "tokensDescription": "in {{input}} ({{cached}} cached) · out {{output}}",
+      "runsDescription": "{{api}} api · {{subscription}} subscription",
+      "byModel": "By model",
+      "noModelBreakdown": "No model breakdown for this period.",
+      "tokenCount": "{{tokens}} tok"
+    },
+    "coordinatorTasks": {
+      "pendingDecisionsLoadFailed": "Some tasks with pending decisions couldn’t load.",
+      "noMatches": "No tasks match this view",
+      "noArchived": "No archived tasks",
+      "noneNeedDecision": "No tasks need a decision.",
+      "noTasks": "No tasks in this organization",
+      "selectOrganization": "Select an organization to view tasks.",
+      "signInForArchived": "Sign in to view archived tasks.",
+      "loadFailed": "Could not load tasks",
+      "detailsLoadFailed": "Task details couldn’t load.",
+      "loadedCount": "{{loaded}} tasks loaded. Load more to include them in filters.",
+      "loadMore": "Load more tasks"
+    },
+    "costs": {
+      "dateRange": "Cost date range"
+    },
+    "goals": {
+      "selectOrganization": "Select an organization to view goals.",
+      "loadGoals": "load goals"
+    },
+    "projectDetail": {
+      "loadProjectTasks": "load project tasks",
+      "projectSaved": "Project saved"
+    },
+    "responsibilities": {
+      "draftedBy": "Drafted by {{name}} during onboarding.",
+      "drafted": "Drafted during onboarding.",
+      "confirmedOn": " Confirmed by you on {{date}}.",
+      "loadDashboard": "load your dashboard",
+      "searchDashboard": "Search your dashboard",
+      "intro": "What you own, whether each one is meeting its bar, and the work underneath.",
+      "newArea": "New area",
+      "addArea": "Add area",
+      "addResponsibility": "Add responsibility",
+      "restoreFailed": "Couldn’t restore the area. {{detail}}",
+      "loadResponsibilities": "load your responsibilities",
+      "loadAgents": "load your agents"
+    },
+    "responsibilityDetail": {
+      "saveFailed": "Couldn’t save the change. {{detail}}",
+      "removed": "Removed “{{label}}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.",
+      "unlinkFailed": "Couldn’t remove it from this responsibility. {{detail}}",
+      "relinkFailed": "Couldn’t put it back. {{detail}}",
+      "deleteTitle": "Delete {{title}}?",
+      "deleteBody": "This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it stay. To stop owning it but keep its history, let it go instead.",
+      "deleteFailed": "Couldn’t delete it. {{detail}}",
+      "keepIt": "Keep it",
+      "deleteResponsibility": "Delete responsibility",
+      "loadResponsibility": "load this responsibility",
+      "notAvailable": "This responsibility is not available",
+      "notAvailableBody": "It may have been deleted, or it belongs to someone else.",
+      "backToDashboard": "Back to the dashboard",
+      "otherOrganization": "This responsibility belongs to another organization"
+    },
+    "agentAllowedConnectors": {
+      "title": "Allowed connectors",
+      "manage": "Manage connectors",
+      "resolving": "Resolving access…",
+      "loadFailed": "Couldn’t load this agent’s connectors.",
+      "none": "No connectors are allowed yet.",
+      "list": "Connectors"
+    },
+    "agentConfigSaveBar": {
+      "label": "Unsaved agent changes",
+      "saved": "Saved changes"
+    },
+    "agentDirectReports": {
+      "more": "+{{hidden}} more"
+    },
+    "agentHistory": {
+      "keys": {
+        "name": "name",
+        "title": "title",
+        "role": "role",
+        "reportsTo": "reporting line",
+        "capabilities": "capabilities",
+        "adapterType": "harness",
+        "adapterConfig": "harness settings",
+        "runtimeConfig": "runtime settings",
+        "budgetMonthlyCents": "budget",
+        "permissions": "permissions",
+        "metadata": "metadata"
+      },
+      "restored": "Restored an earlier version",
+      "noTrackedChanges": "Saved with no tracked changes",
+      "listSeparator": ", ",
+      "listLast": "{{items}} and {{last}}",
+      "changed": "Changed {{sentence}}",
+      "anAgent": "An agent",
+      "formerMember": "Former member",
+      "restoreFailed": "Could not restore that version.",
+      "title": "Agent history",
+      "description": "Every saved change to {{name}}’s identity and configuration. Restore any version.",
+      "loadFailed": "Could not load agent history.",
+      "loading": "Loading agent history…",
+      "empty": "No saved changes yet.",
+      "teamMember": "Team member",
+      "dateConfigured": "Date configured",
+      "confirmTitle": "Restore this version?",
+      "confirmBody": "Continuing will restore {{name}}’s identity and configuration to the version saved on {{date}}. Anything changed since then will be replaced. The current version stays in Agent history.",
+      "by": "{{date}} · By: {{author}}",
+      "restoreVersion": "Restore version"
+    },
+    "instructionsBundle": {
+      "rootPathInvalid": "Use an absolute path that starts with / or ~.",
+      "entryOutsideRoot": "The entry file has to sit inside the root path.",
+      "readFailed": "Couldn’t read {{entry}} in {{root}}.",
+      "switchFailed": "Couldn’t switch back to the managed bundle.",
+      "advancedManagement": "Advanced management",
+      "externalManagement": "External management",
+      "externalDescription": "Point this agent at a directory on disk. Paperclip checks that the root file exists before it switches over.",
+      "rootFile": "Root file",
+      "useManaged": "Use managed bundle",
+      "saveFilesFirst": "Save or discard your file changes first.",
+      "loaded": "Loaded {{entry}} from {{root}}",
+      "loadProfile": "Load profile"
+    },
+    "appNotConnected": {
+      "loadThisApp": "load this app",
+      "checkingReconnect": "Checking who can reconnect this identity…",
+      "verifyReconnectFailed": "We couldn't verify who can reconnect this identity. Reload the page to try again.",
+      "ownerMustReconnect": "The person this connection belongs to must reconnect it.",
+      "noReconnectPermission": "You don't have permission to reconnect this identity."
+    }
+  }
+}

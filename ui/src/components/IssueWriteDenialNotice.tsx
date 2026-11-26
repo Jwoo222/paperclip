@@ -123,6 +123,19 @@ function localizedIssueWriteDenial(code: IssueWriteDenialCode, context: IssueWri
         whoCanAct: t("taskDetailExtra.denialRunLockWho", { assignee }),
         sanctionedPath: t("taskDetailExtra.denialRunLockPath", { assignee }),
       };
+    case "issue_status_change_live_run": {
+      const identifier = nonEmpty(context.issueIdentifier);
+      const path = nonEmpty(context.issuePath);
+      const taskLink = identifier && path ? `[${identifier}](${path})` : issue;
+      return {
+        ...base,
+        boundary: t("upgrade1126Desk.denial.liveRunBoundary"),
+        title: t("upgrade1126Desk.denial.liveRunTitle"),
+        description: t("upgrade1126Desk.denial.liveRunDescription", { issue }),
+        whoCanAct: t("upgrade1126Desk.denial.liveRunWho", { assignee }),
+        sanctionedPath: t("upgrade1126Desk.denial.liveRunPath", { taskLink }),
+      };
+    }
     case "cross_issue_influence_cap_exceeded": {
       const cap = context.cap ?? 20;
       const count = context.count ?? null;

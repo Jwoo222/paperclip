@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ExternalLink, Loader2, MoreHorizontal, Plus, Search, Trash2, X } from "lucide-react";
 import { aiConnectionRouterAppDefinition, type AiConnectionPool, type AiConnectionPoolConfig, type AiConnectionPoolMember, type AiManagedConnectionSummary, type ToolConnection } from "@paperclipai/shared";
+import { PAPERCLIP_RUNNER_DEFAULT_MODELS } from "@paperclipai/adapter-utils";
 import { aiConnectionsApi } from "@/api/ai-connections";
 import { aiConnectionPoolsApi, type PoolInspection } from "@/api/ai-connection-pools";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
 import { agentsApi } from "@/api/agents";
 import { useCompany } from "@/context/CompanyContext";
@@ -15,6 +17,7 @@ import { AppLogo } from "@/pages/apps/AppLogo";
 import { AppDetailHeader } from "@/pages/apps/AppDetail";
 import { StepHeader } from "@/features/connections/ConnectionSetupHeader";
 import { Button } from "@/components/ui/button";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -24,11 +27,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AiConnectionUsagePanel } from "./AiConnectionUsagePanel";
 import { AI_PROVIDERS, aiMethodLabel } from "./model";
 import { t } from "@/i18n";
+import { cn } from "@/lib/utils";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 const configOf = ({ name, enabled, members, mode, thresholdPercent }: AiConnectionPoolConfig): AiConnectionPoolConfig => ({ name, enabled, members, mode, thresholdPercent });
 const emptyConfig = (): AiConnectionPoolConfig => ({ name: "AI connection pool", enabled: false, members: [], mode: "round_robin", thresholdPercent: 90 });
 function memberOf(account: AiManagedConnectionSummary): AiConnectionPoolMember {
-  const profile: AiConnectionPoolMember["profile"] = account.provider === "openai" ? { provider: "codex", model: "gpt-5.6-sol" }
+  const profile: AiConnectionPoolMember["profile"] = account.provider === "openai" ? { provider: "codex", model: PAPERCLIP_RUNNER_DEFAULT_MODELS.codex }
     : account.provider === "anthropic" ? { provider: "acpx", acpxAgent: "claude", model: "claude-sonnet-5" }
     : account.provider === "xai" ? { provider: "acpx", acpxAgent: "grok", model: "grok-4.7" }
     : { provider: "opencode", model: "openrouter/anthropic/claude-sonnet-4.6" };
@@ -48,6 +53,9 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
   const accountsQuery = useQuery({ queryKey: ["pool-accounts", companyId], queryFn: () => aiConnectionsApi.list(companyId) });
   const poolsQuery = useQuery({ queryKey: ["ai-connection-pools", companyId], queryFn: () => aiConnectionPoolsApi.list(companyId), enabled: accountsQuery.data?.canManageConnections === true });
   const galleryQuery = useQuery({ queryKey: queryKeys.apps.gallery(companyId), queryFn: () => toolsApi.listGallery(companyId) });
+  const accountsView = useQueryView(accountsQuery);
+  const poolsView = useQueryView(poolsQuery);
+  const galleryView = useQueryView(galleryQuery);
   const [editing, setEditing] = useState<AiConnectionPool>();
   const [draft, setDraft] = useState(emptyConfig);
   const [step, setStep] = useState(0);
@@ -66,6 +74,7 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
   const canManage = Boolean(accountsQuery.data?.canManageConnections);
   const disabled = busy || !canManage || unavailable;
   const agentsQuery = useQuery({ queryKey: queryKeys.agents.list(companyId), queryFn: () => agentsApi.list(companyId), enabled: Boolean(connection) && canManage });
+  const agentsView = useQueryView(agentsQuery);
   const usingAgents = (agentsQuery.data ?? []).filter(agent => agent.status !== "terminated" && agent.runtimeConfig?.aiConnection?.mode === "router" && agent.runtimeConfig.aiConnection.connectionId === connection?.id).sort((a, b) => a.name.localeCompare(b.name));
   useEffect(() => {
     if (connection && !editing && canManage) {
@@ -74,7 +83,7 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
     }
   }, [poolsQuery.data, connection, editing, pluginKey, canManage]);
   useEffect(() => {
-    setBreadcrumbs([{ label: t("shell.connectors"), href: "/apps" }, { label: connection ? draft.name : t("upgrade1029NewComponents.aiConnectionPoolConnector.addPool") }]);
+    setBreadcrumbs([{ label: t("pluginsSettings.plugins"), href: "/apps" }, { label: connection ? draft.name : t("upgrade1029NewComponents.aiConnectionPoolConnector.addPool") }]);
     return () => setBreadcrumbs([]);
   }, [connection, draft.name, setBreadcrumbs]);
   useEffect(() => {
@@ -99,23 +108,25 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
       await invalidate();
       pushToast({ title: connection ? t("upgrade1029NewComponents.aiConnectionPoolConnector.poolSaved") : t("upgrade1029NewComponents.aiConnectionPoolConnector.poolCreated"), tone: "success" });
       if (!connection) navigate(`/apps/${saved.id}/permissions`);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+    } catch (cause) { setError(describeError(cause).body); }
     finally { setBusy(false); }
   }
   async function remove() {
     if (!editing) return;
     setBusy(true); setError("");
     try { await aiConnectionPoolsApi.remove(companyId, editing.id, editing.revision); await invalidate(); navigate("/apps"); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+    catch (cause) { setError(describeError(cause).body); }
     finally { setBusy(false); }
   }
   function move(index: number, offset: number) {
     setDraft(value => { const members = [...value.members]; [members[index], members[index + offset]] = [members[index + offset]!, members[index]!]; return { ...value, members }; });
   }
-  const loadError = accountsQuery.error ?? poolsQuery.error ?? galleryQuery.error;
-  if (accountsQuery.isSuccess && !canManage) return <p role="alert" className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.managerCanViewEdit")}</p>;
-  if (loadError) return <div className="space-y-4"><p role="alert" className="text-sm text-destructive">{loadError.message}</p><Button variant="outline" onClick={() => { void accountsQuery.refetch(); void poolsQuery.refetch(); void galleryQuery.refetch(); }}>{t("appsConnect.common.tryAgain")}</Button></div>;
-  if (accountsQuery.isPending || poolsQuery.isPending || galleryQuery.isPending || (connection && !editing && poolsQuery.data?.some(pool => pool.id === connection.id))) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("upgrade1029NewComponents.aiConnectionPoolConnector.loadingConnections")}</p>;
+  // Loaded data stays on screen through a transient refetch failure; only a real failure replaces the pool.
+  const failedViews = [accountsView, poolsView, galleryView].filter(view => view.kind === "error");
+  const reconnecting = [accountsView, poolsView, galleryView].some(view => view.kind === "reconnecting");
+  if (accountsQuery.data && !canManage) return <p role="alert" className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.managerCanViewEdit")}</p>;
+  if (failedViews.length > 0) return <QueryErrorState error={failedViews[0]!.error} action={t("upgrade1126C06.actions.loadConnections")} onRetry={() => failedViews.forEach(view => view.retry())} retrying={failedViews.some(view => view.isFetching)} />;
+  if (accountsQuery.isPending || poolsQuery.isPending || galleryQuery.isPending || reconnecting || (connection && !editing && poolsQuery.data?.some(pool => pool.id === connection.id))) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("upgrade1029NewComponents.aiConnectionPoolConnector.loadingConnections")}</p>;
   if (connection && !editing) return <p role="alert">{t("upgrade1029NewComponents.aiConnectionPoolConnector.poolNoLongerAvailable")}</p>;
   const name = entry?.name ?? "AI connection pool";
   const logoEntry = entry ?? aiConnectionRouterAppDefinition(pluginKey, { name, description: "Use existing AI connections." });
@@ -126,7 +137,7 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
       return <li key={member.id} className="flex items-center gap-3 px-4 py-3">
         <span className="w-4 text-center text-xs text-muted-foreground">{index + 1}</span>
         <AppLogo name={provider.name} logoUrl={provider.logo} size={32} />
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{account?.name ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionUnavailable")}</p><p className="text-xs text-muted-foreground">{account ? aiMethodLabel(account.provider, account.method) : t("upgrade1029NewComponents.aiConnectionPoolConnector.restoreAccess")}</p>{connection && draft.mode === "usage_aware" && account && <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer">{t("upgrade2610Apps.usage.title")}</summary><div className="pt-3">{inspectionError ? <p role="status">{inspectionError}</p> : <AiConnectionUsagePanel account={account} cachedOnly observation={inspection[member.id]?.usage} />}</div></details>}</div>
+        <div className="min-w-0 flex-1"><p className={cn("truncate text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account?.name ?? "Connection unavailable"}</p><p className="text-xs text-muted-foreground">{account ? aiMethodLabel(account.provider, account.method) : t("upgrade1029NewComponents.aiConnectionPoolConnector.restoreAccess")}</p>{connection && draft.mode === "usage_aware" && account && <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer">{t("upgrade2610Apps.usage.title")}</summary><div className="pt-3">{inspectionError ? <p role="status">{inspectionError}</p> : <AiConnectionUsagePanel account={account} cachedOnly observation={inspection[member.id]?.usage} />}</div></details>}</div>
         <div className="flex shrink-0 items-center gap-1">
           <Button type="button" variant="ghost" size="icon-sm" disabled={disabled || index === 0} aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.moveUp", { name: account?.name ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionFallback") })} onClick={() => move(index, -1)}><ArrowUp className="size-4" /></Button>
           <Button type="button" variant="ghost" size="icon-sm" disabled={disabled || index === draft.members.length - 1} aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.moveDown", { name: account?.name ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionFallback") })} onClick={() => move(index, 1)}><ArrowDown className="size-4" /></Button>
@@ -139,12 +150,12 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
   return <div className={connection ? "space-y-6" : "mx-auto max-w-2xl"}>
     {connection ? <div className="flex items-start justify-between gap-4">
       <AppDetailHeader appName={draft.name} connection={connection} logoEntry={logoEntry} brandKey={logoEntry.slug} allowRemoteLogo canRename={!disabled} status={editing?.enabled ? { label: t("appDetail.status.connected"), tone: "connected" } : { label: t("appDetail.status.paused"), tone: "paused" }} actionCount={null} renaming={renaming} nameDraft={nameDraft} renamePending={disabled} onNameDraftChange={setNameDraft} onRenameStart={() => { if (!disabled) { setNameDraft(draft.name); setRenaming(true); } }} onRenameCancel={() => setRenaming(false)} onRenameSubmit={value => void save({ ...draft, name: value })} />
-      <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.managePool")}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem variant="destructive" disabled={busy || !canManage} onSelect={() => { setError(""); setRemoving(true); }}><Trash2 />{t("newUi.ke9e9e26c6c2f")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+      <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.managePool")}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end"><DropdownMenuItem variant="destructive" disabled={busy || !canManage} onSelect={() => { setError(""); setRemoving(true); }}><Trash2 />{t("newUi.ke9e9e26c6c2f")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
     </div> : <StepHeader title={t("upgrade1029NewComponents.aiConnectionPoolConnector.addPool")} subtitle={step === 0 ? t("upgrade1029NewComponents.aiConnectionPoolConnector.chooseExisting") : t("upgrade1029NewComponents.aiConnectionPoolConnector.rotateOrder")} step="connect" activeIndex={step} labels={[t("coreWorkflow.connections"), t("upgrade1029NewComponents.aiConnectionPoolConnector.order")]} appIdentity={{ name, logoUrl: logoEntry.branding.logoUrl }} />}
     {unavailable && <p role="alert" className="text-sm text-destructive">{entry?.availability?.reason ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.enablePlugin")}</p>}
     {!canManage && <p role="alert" className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.managerCanEdit")}</p>}
     {error && !removing && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {!connection && step === 0 ? <ConnectionPicker accounts={accounts} selected={draft.members} disabled={disabled} onChange={members => setDraft({ ...draft, members })} onRefresh={() => void accountsQuery.refetch()} /> : <div className="space-y-4">
+    {!connection && step === 0 ? <ConnectionPicker accounts={accounts} selected={draft.members} disabled={disabled} onChange={members => setDraft({ ...draft, members })} onRefresh={() => void accountsQuery.refetch()} /> : <div className={cn("space-y-4", ANALYTICS_MASK_CLASS)}>
       {connection && <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">{t("coreWorkflow.connections")}</h2><Button variant="outline" size="sm" disabled={disabled} onClick={() => { setPickerMembers(draft.members); setPickerOpen(true); }}><Plus className="size-4" />{t("upgrade1029NewComponents.aiConnectionPoolConnector.addConnections")}</Button></div>}
       {orderedMembers}
       <p className="text-xs text-muted-foreground">{connection ? t("upgrade1029NewComponents.aiConnectionPoolConnector.orderAppliesToNew") : t("upgrade1029NewComponents.aiConnectionPoolConnector.createdPaused")}</p>
@@ -153,12 +164,12 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
         <details className="rounded-lg border border-border"><summary className="cursor-pointer px-4 py-3 text-sm font-medium">{t("agentDetailResidual.advanced")}</summary><fieldset disabled={disabled} className="space-y-4 border-t border-border p-4">
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={draft.mode === "usage_aware"} onCheckedChange={checked => setDraft({ ...draft, mode: checked ? "usage_aware" : "round_robin" })} />{t("upgrade1029NewComponents.aiConnectionPoolConnector.skipNearLimit")}</label>
           {draft.mode === "usage_aware" && <label className="flex items-center gap-3 text-sm">{t("upgrade1029NewComponents.aiConnectionPoolConnector.skipAt")}<Input className="w-20" aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.usageThreshold")} type="number" min={1} max={100} step={1} value={draft.thresholdPercent} onChange={event => setDraft({ ...draft, thresholdPercent: Number(event.target.value) })} />{t("upgrade1029NewComponents.aiConnectionPoolConnector.percentUsage")}</label>}
-          {draft.members.map((member, index) => <div key={member.id} className="space-y-2"><p className="text-sm font-medium">{accounts.find(account => account.id === member.binding.connectionId)?.name ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionUnavailable")}</p><div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs text-muted-foreground">{t("agentManagement.form.model")}<Input aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.modelFor", { number: index + 1 })} value={member.profile.model} onChange={event => setDraft({ ...draft, members: draft.members.map(row => row.id === member.id ? { ...row, profile: { ...row.profile, model: event.target.value } } : row) })} /></label><label className="space-y-1 text-xs text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.effortOptional")}<Input aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.effortFor", { number: index + 1 })} value={member.profile.effort ?? ""} onChange={event => { const { effort: _old, ...profile } = member.profile; setDraft({ ...draft, members: draft.members.map(row => row.id === member.id ? { ...row, profile: { ...profile, ...(event.target.value.trim() ? { effort: event.target.value.trim() } : {}) } } : row) }); }} /></label></div></div>)}
+          {draft.members.map((member, index) => <div key={member.id} className="space-y-2"><p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>{accounts.find(account => account.id === member.binding.connectionId)?.name ?? t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionUnavailable")}</p><div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs text-muted-foreground">{t("agentManagement.form.model")}<Input aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.modelFor", { number: index + 1 })} value={member.profile.model} onChange={event => setDraft({ ...draft, members: draft.members.map(row => row.id === member.id ? { ...row, profile: { ...row.profile, model: event.target.value } } : row) })} /></label><label className="space-y-1 text-xs text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.effortOptional")}<Input aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.effortFor", { number: index + 1 })} value={member.profile.effort ?? ""} onChange={event => { const { effort: _old, ...profile } = member.profile; setDraft({ ...draft, members: draft.members.map(row => row.id === member.id ? { ...row, profile: { ...profile, ...(event.target.value.trim() ? { effort: event.target.value.trim() } : {}) } } : row) }); }} /></label></div></div>)}
         </fieldset></details>
         <section aria-labelledby="pool-used-by" className="space-y-3">
           <h2 id="pool-used-by" className="text-sm font-semibold">{t("newUi.k681bf81aba87")}</h2>
-          {agentsQuery.isPending ? <p role="status" className="text-sm text-muted-foreground">{t("secretsMain.loading.agents")}</p>
-            : agentsQuery.isError ? <div className="flex items-center gap-2"><p role="alert" className="text-sm text-muted-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.loadAgentsFailed")}</p><Button variant="ghost" size="sm" onClick={() => void agentsQuery.refetch()}>{t("adapterImportVault.retry")}</Button></div>
+          {agentsQuery.isPending || agentsView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">{t("secretsMain.loading.agents")}</p>
+            : agentsView.kind === "error" ? <QueryErrorState size="inline" error={agentsQuery.error} action={t("upgrade1126C06.actions.loadAgents")} onRetry={agentsView.retry} retrying={agentsView.isFetching} />
             : usingAgents.length ? <ul className="flex flex-wrap gap-x-6 gap-y-3">{usingAgents.map(agent => <li key={agent.id} className="min-w-0 max-w-full"><Link to={`/agents/${agent.id}`} className="inline-flex max-w-full rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><AgentIdentity agent={agent} /></Link></li>)}</ul>
             : <p className="text-sm text-muted-foreground">{t("commonControls.noAgentsYet")}</p>}
         </section>
@@ -168,17 +179,17 @@ function PoolConnector({ companyId, pluginKey, connection }: { companyId: string
       <Button variant="ghost" disabled={busy} onClick={() => connection ? navigate("/apps") : step ? setStep(0) : navigate("/apps")}>{!connection && step ? t("appsConnect.common.back") : t("adapterImport.skillsReview.cancel")}</Button>
       <Button disabled={disabled || draft.members.length === 0 || !Number.isInteger(draft.thresholdPercent) || draft.thresholdPercent < 1 || draft.thresholdPercent > 100} onClick={() => !connection && step === 0 ? setStep(1) : void save()}>{busy && <Loader2 className="size-4 animate-spin" />}{busy ? t("agentManagement.actions.saving") : connection ? t("companySkills.saveChanges") : step ? t("upgrade1029NewComponents.aiConnectionPoolConnector.createPool") : t("appsConnect.common.continue")}</Button>
     </div>
-    <Dialog open={pickerOpen} onOpenChange={setPickerOpen}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>{t("upgrade1029NewComponents.aiConnectionPoolConnector.addConnections")}</DialogTitle><DialogDescription>{t("upgrade1029NewComponents.aiConnectionPoolConnector.chooseExisting")}</DialogDescription></DialogHeader><ConnectionPicker accounts={accounts} selected={pickerMembers} disabled={disabled} onChange={setPickerMembers} onRefresh={() => void accountsQuery.refetch()} /><div className="flex items-center justify-between gap-3"><Button variant="ghost" onClick={() => setPickerOpen(false)}>{t("adapterImport.skillsReview.cancel")}</Button><Button onClick={() => { setDraft({ ...draft, members: pickerMembers }); setPickerOpen(false); }}>{t("agentManagement.actions.done")}</Button></div></DialogContent></Dialog>
-    <AlertDialog open={removing} onOpenChange={open => { if (!busy) setRemoving(open); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("upgrade1029NewComponents.aiConnectionPoolConnector.removeTitle", { name: draft.name })}</AlertDialogTitle><AlertDialogDescription>{t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionsKept")}</AlertDialogDescription></AlertDialogHeader>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<AlertDialogFooter className="sm:justify-between"><AlertDialogCancel disabled={busy}>{t("adapterImport.skillsReview.cancel")}</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={busy} onClick={event => { event.preventDefault(); void remove(); }}>{busy ? t("adapterTools.adapterManager.removing") : t("newUi.ke9e9e26c6c2f")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <Dialog open={pickerOpen} onOpenChange={setPickerOpen}><DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}><DialogHeader><DialogTitle>{t("upgrade1029NewComponents.aiConnectionPoolConnector.addConnections")}</DialogTitle><DialogDescription>{t("upgrade1029NewComponents.aiConnectionPoolConnector.chooseExisting")}</DialogDescription></DialogHeader><ConnectionPicker accounts={accounts} selected={pickerMembers} disabled={disabled} onChange={setPickerMembers} onRefresh={() => void accountsQuery.refetch()} /><div className="flex items-center justify-between gap-3"><Button variant="ghost" onClick={() => setPickerOpen(false)}>{t("adapterImport.skillsReview.cancel")}</Button><Button onClick={() => { setDraft({ ...draft, members: pickerMembers }); setPickerOpen(false); }}>{t("agentManagement.actions.done")}</Button></div></DialogContent></Dialog>
+    <AlertDialog open={removing} onOpenChange={open => { if (!busy) setRemoving(open); }}><AlertDialogContent className={ANALYTICS_MASK_CLASS}><AlertDialogHeader><AlertDialogTitle className={ANALYTICS_MASK_CLASS}>Remove {draft.name}?</AlertDialogTitle><AlertDialogDescription>{t("upgrade1029NewComponents.aiConnectionPoolConnector.connectionsKept")}</AlertDialogDescription></AlertDialogHeader>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<AlertDialogFooter className="sm:justify-between"><AlertDialogCancel disabled={busy}>{t("adapterImport.skillsReview.cancel")}</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={busy} onClick={event => { event.preventDefault(); void remove(); }}>{busy ? t("adapterTools.adapterManager.removing") : t("newUi.ke9e9e26c6c2f")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
 }
 function ConnectionPicker({ accounts, selected, disabled, onChange, onRefresh }: { accounts: AiManagedConnectionSummary[]; selected: AiConnectionPoolMember[]; disabled: boolean; onChange: (members: AiConnectionPoolMember[]) => void; onRefresh: () => void }) {
   const [search, setSearch] = useState("");
   const filtered = accounts.filter(account => `${account.name} ${AI_PROVIDERS[account.provider].name}`.toLowerCase().includes(search.toLowerCase()));
-  return <div className="space-y-4">
+  return <div className={cn("space-y-4", ANALYTICS_MASK_CLASS)}>
     <div className="relative"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label={t("upgrade1029NewComponents.aiConnectionPoolConnector.searchConnections")} placeholder={t("upgrade1029NewComponents.aiConnectionPoolConnector.searchConnectionsPlaceholder")} value={search} onChange={event => setSearch(event.target.value)} className="pl-9" /></div>
     <div className="max-h-80 overflow-y-auto rounded-lg border border-border divide-y divide-border">
-      {filtered.map(account => { const existing = selected.find(member => member.binding.connectionId === account.id); const checked = existing?.binding.grantId === account.grantId; return <label key={account.grantId} className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-accent/50"><Checkbox checked={checked} disabled={disabled || (!checked && (account.status !== "connected" || Boolean(existing)))} onCheckedChange={value => onChange(value ? [...selected, memberOf(account)] : selected.filter(member => member.binding.connectionId !== account.id))} aria-label={account.name} /><AppLogo name={AI_PROVIDERS[account.provider].name} logoUrl={AI_PROVIDERS[account.provider].logo} size={32} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{account.name}</span><span className="block text-xs text-muted-foreground">{aiMethodLabel(account.provider, account.method)} · {account.ownership === "shared" ? t("upgrade1029NewComponents.aiConnectionPoolConnector.shared") : t("newUi.k845f9286400f")}</span></span>{account.status !== "connected" && <span className="text-xs text-muted-foreground">{t("appDetail.status.needsAttention")}</span>}</label>; })}
+      {filtered.map(account => { const existing = selected.find(member => member.binding.connectionId === account.id); const checked = existing?.binding.grantId === account.grantId; return <label key={account.grantId} className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-accent/50"><Checkbox checked={checked} disabled={disabled || (!checked && (account.status !== "connected" || Boolean(existing)))} onCheckedChange={value => onChange(value ? [...selected, memberOf(account)] : selected.filter(member => member.binding.connectionId !== account.id))} aria-label={account.name} /><AppLogo name={AI_PROVIDERS[account.provider].name} logoUrl={AI_PROVIDERS[account.provider].logo} size={32} /><span className="min-w-0 flex-1"><span className={cn("block truncate text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account.name}</span><span className="block text-xs text-muted-foreground">{aiMethodLabel(account.provider, account.method)} · {account.ownership === "shared" ? t("upgrade1029NewComponents.aiConnectionPoolConnector.shared") : t("newUi.k845f9286400f")}</span></span>{account.status !== "connected" && <span className="text-xs text-muted-foreground">{t("appDetail.status.needsAttention")}</span>}</label>; })}
       {filtered.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground">{accounts.length ? t("upgrade1029NewComponents.aiConnectionPoolConnector.noMatching") : t("upgrade1029NewComponents.aiConnectionPoolConnector.noAiConnections")}</p>}
     </div>
     <div className="flex items-center justify-between gap-3 text-sm"><Link to="/apps" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">{t("upgrade1029NewComponents.aiConnectionPoolConnector.connectNewAccount")}<ExternalLink className="size-3.5" /></Link><Button variant="ghost" size="sm" onClick={onRefresh}>{t("commonControls.refresh")}</Button></div>

@@ -1,0 +1,256 @@
+{
+  "upgrade1126C14": {
+    "vault": {
+      "paperclipEncrypted": "Paperclip-encrypted",
+      "defaultSuffix": " (default)",
+      "paperclipDefault": "Paperclip's default"
+    },
+    "errors": {
+      "providerNotSetUp": "{{provider}} is not set up on this Paperclip server.",
+      "chooseReadyVault": "Choose a vault that is ready, or ask your administrator to set it up.",
+      "vaultDisabled": "This vault is disabled.",
+      "vaultComingSoon": "Paperclip can't store or read secrets in this vault yet.",
+      "vaultUnreachable": "Paperclip couldn't reach this vault.",
+      "loadSecrets": "load secrets",
+      "loadVaults": "load vaults"
+    },
+    "create": {
+      "errors": {
+        "nameRequired": "Give the secret a name.",
+        "valueRequired": "Paste the value to store.",
+        "externalRefRequired": "Paste the secret's ARN or path.",
+        "keyRequired": "Add the environment variable name agents will read.",
+        "invalidEnvKey": "Agents can only read names made of letters, digits and underscores that don't start with a digit. Rename the secret, or remove the agents and give access later."
+      },
+      "editTitle": "Edit {{name}}",
+      "editDescription": "Change this secret's name, description and instructions.",
+      "description": "Add a secret your agents can use.",
+      "agentsReadAsBefore": "Agents read it as",
+      "agentsReadAsAfter": ".",
+      "folderHint": "Use a slash to put it in a folder, like staging/API_KEY.",
+      "pasteHint": "Tip: paste NAME=value and both fields fill in.",
+      "whoProvides": "Who provides the value",
+      "organizationDescription": "One value, shared by every agent you choose.",
+      "eachUserDescription": "Every member adds their own under My secrets.",
+      "hideValue": "Hide value",
+      "showValue": "Show value",
+      "valueHintShort": "After saving it can be replaced, never viewed.",
+      "valueHint": "Encrypted and stored in Paperclip. After saving it can be replaced, never viewed.",
+      "awsPathBefore": "It will be created in AWS at",
+      "awsPathAfter": ".",
+      "useExisting": "Use a secret that already exists in {{vault}} instead",
+      "existingIn": "Existing secret in {{vault}}",
+      "externalHint": "Paperclip reads the value from your vault when a run starts. Change the value there.",
+      "storeNewInstead": "Store a new value instead",
+      "instructionsLabel": "Instructions for members",
+      "instructionsPlaceholder": "Where to create the key and which permissions it needs",
+      "instructionsHint": "Members without a value are asked for one. An agent uses the value of the person it is working for.",
+      "storedInLabel": "Stored in",
+      "unavailable": "unavailable",
+      "chooseAnotherVault": "Choose another vault",
+      "chooseAnotherVaultOr": "Choose another vault, or",
+      "fixInVaults": "fix it in Vaults",
+      "agentsLabel": "Agents that can use it",
+      "addAgent": "Add agent",
+      "accessLaterHint": "You can also give access later from the secret or from an agent's settings.",
+      "descriptionPlaceholder": "What it is for",
+      "envVarLabel": "Environment variable",
+      "keyHintEditing": "The name agents read. It can't change after creation.",
+      "keyHintUser": "The name agents read. It follows the secret's name unless you change it, and stays fixed after creation.",
+      "keyHintCompany": "A stable ID for the CLI and API. It follows the name unless you change it, and stays fixed after creation.",
+      "linkSecret": "Link secret"
+    },
+    "vaultForm": {
+      "errors": {
+        "nameRequired": "Give the vault a name your team will recognize.",
+        "regionRequired": "Enter the AWS region, such as us-east-1."
+      },
+      "connectAws": "Connect AWS Secrets Manager",
+      "addPaperclipVault": "Add a Paperclip-encrypted vault",
+      "addProviderVault": "Add a {{provider}} vault",
+      "awsDescription": "Paperclip connects with the AWS role its server runs as. No access keys are stored.",
+      "description": "Only settings are saved here. Credentials stay with Paperclip's server.",
+      "namePlaceholder": "Production vault",
+      "disabledNotice": "This vault is disabled. Enable it from the vault's menu to use it for secrets.",
+      "comingSoonNotice": "{{provider}} vaults can be saved, but Paperclip can't store or read secrets in them yet.",
+      "useByDefault": "Use for new secrets by default",
+      "useByDefaultForProvider": "Use for new {{provider}} secrets by default",
+      "existingStay": "Existing secrets stay where they are.",
+      "namingAndTags": "Naming and tags",
+      "connectVault": "Connect vault",
+      "addVault": "Add vault",
+      "backupAcknowledgement": "I understand that restoring a backup needs both the database and Paperclip's encryption key file."
+    },
+    "toasts": {
+      "secretUpdated": "Secret updated",
+      "accessPartialTitle": "Some agents were not given access",
+      "accessPartialBody": "{{failures}} Add them from the secret's details.",
+      "valueReplaced": "Value replaced",
+      "valueReplacedBody": "{{name}} is now on version {{version}}",
+      "vaultUpdated": "Vault updated",
+      "vaultConnected": "Vault connected",
+      "vaultUnreachable": "{{name}} can't be reached",
+      "vaultCheckFailed": "Couldn't check {{name}}",
+      "vaultCheckFailedBody": "{{error}} The vault is saved. Use Check connection in its menu to try again.",
+      "vaultDisabled": "Vault disabled",
+      "vaultEnabled": "Vault enabled",
+      "enableFailed": "Enable failed",
+      "vaultRemoved": "Vault removed",
+      "healthUnreachable": "The vault can't be reached",
+      "healthWorking": "The vault is working"
+    },
+    "actions": {
+      "replaceValue": "Replace value",
+      "detailsAndAccess": "Details and agent access",
+      "enable": "Enable",
+      "restore": "Restore",
+      "copied": "Copied"
+    },
+    "list": {
+      "linkedFrom": "Linked from {{location}}",
+      "storedIn": "Stored in {{location}}",
+      "vaultUnavailable": "Vault unavailable",
+      "updatedTooltipCompany": "Updated: {{updated}}\nValue replaced: {{replaced}}\nLast used: {{used}}",
+      "updatedTooltipUser": "Updated: {{updated}}",
+      "searchMatches": "{{count}} {{label}} across all folders",
+      "noTeamMatch": "None of the secrets your team added match.",
+      "noTeamSecrets": "Your team hasn't added a secret yet.",
+      "usedBy": "Used by"
+    },
+    "labels": {
+      "organization": "Organization"
+    },
+    "page": {
+      "selectOrganization": "Select an organization to manage secrets.",
+      "moreActions": "More secret actions",
+      "importFromVault": "Import from a vault",
+      "subtitle": "API keys and tokens your agents use while they work.",
+      "toolbarAria": "Secrets controls",
+      "searchPlaceholder": "Search all secrets"
+    },
+    "tabs": {
+      "vaults": "Vaults"
+    },
+    "empty": {
+      "title": "No secrets yet",
+      "message": "Add an API key or token once,\nthen choose which agents can use it."
+    },
+    "managed": {
+      "title": "Managed by Paperclip",
+      "description": "Saved by your connections and sign-ins, and kept up to date for you"
+    },
+    "detail": {
+      "srDescription": "{{provider}} secret {{key}}",
+      "copyKey": "Copy key",
+      "disabledNotice": "Disabled secrets are not given to agents. A run that needs it will say so.",
+      "archivedNotice": "Archived secrets are not given to agents and stay out of the list.",
+      "alsoSetIn": "Also set in",
+      "activity": "Activity",
+      "userSrDescription": "Secret each user provides, {{key}}",
+      "userDisabledNotice": "Disabled secrets are not given to agents, and members are not asked for a value.",
+      "members": "Members",
+      "instructions": "Instructions",
+      "linkedFromLabel": "Linked from",
+      "vaultBlocked": "Agents can't read this secret until the vault is fixed.",
+      "referenceChanged": "Reference changed",
+      "valueReplaced": "Value replaced",
+      "version": "version {{version}}",
+      "lastUsed": "Last used"
+    },
+    "rotate": {
+      "managedDescription": "Agents get the new value from their next run. The old one is kept as an earlier version.",
+      "referenceDescription": "Points Paperclip at a different secret in your vault. The value in the vault is not changed.",
+      "valueDescription": "Writes the new value to the secret in your vault. Everything that reads that secret gets it, inside and outside Paperclip.",
+      "keepStorage": "Keeps using the storage this secret already has.",
+      "newRef": "New ARN or path",
+      "referenceHint": "Change the value in your vault first, then point Paperclip at it here.",
+      "saveReference": "Save reference",
+      "saveValue": "Save new value"
+    },
+    "confirm": {
+      "deleteSecretAfter": ". Agents and projects that use it will fail until you give them another secret.",
+      "deleteUserSecretAfter": " for the whole organization. Members' saved values stop being used, and agents that rely on it will fail until you give them another secret.",
+      "removeVaultIntro": "This removes the vault from Paperclip only.",
+      "removeVaultAws": "Nothing is deleted in AWS.",
+      "removeVaultOther": "Nothing is deleted in the vault itself.",
+      "removeVaultImpact": "Secrets stored in it stop working until you move them to another vault.",
+      "removeVault": "Remove vault"
+    },
+    "filters": {
+      "anyone": "Anyone",
+      "anyVault": "Any vault",
+      "activeAndDisabled": "Active and disabled",
+      "disabledOnly": "Disabled only"
+    },
+    "vaults": {
+      "loading": "Loading vaults",
+      "description": "Where secret values are kept. Paperclip encrypts them itself unless you connect a vault of your own.",
+      "paperclipEncryptedVault": "Paperclip-encrypted vault",
+      "builtInDescription": "Encrypted and stored by Paperclip. Always available.",
+      "notAvailableYet": "Not available yet",
+      "disabledNotice": "Secrets can't be stored in or read from this vault while it is disabled.",
+      "comingSoonNotice": "Paperclip can't store or read secrets here yet.",
+      "checkAgain": "Check again",
+      "workingWithWarning": "Working, with a warning",
+      "working": "Working",
+      "checkedAt": "checked {{time}}",
+      "notChecked": "Not checked yet",
+      "editConnection": "Edit connection",
+      "checkConnection": "Check connection",
+      "importSecrets": "Import secrets from it"
+    },
+    "discovery": {
+      "description": "Looks at secret names and tags in this region to confirm Paperclip can reach it and to suggest naming settings. Values are not read.",
+      "checkAws": "Check AWS",
+      "regionFirst": "Enter an AWS region first.",
+      "checking": "Checking AWS",
+      "noCandidates": "Paperclip reached AWS. There was nothing to suggest, so fill in naming settings yourself if you need them.",
+      "unspecifiedRegion": "unspecified",
+      "candidatesSummary": "{{candidates}} {{candidateLabel}} from {{sampled}} {{sampledLabel}}",
+      "candidateOne": "candidate",
+      "candidateMany": "candidates",
+      "sampledSecretOne": "sampled secret",
+      "sampledSecretMany": "sampled secrets"
+    },
+    "coverage": {
+      "addedOfTotal": "{{configured}} of {{total}} added",
+      "unavailable": "Member counts are unavailable right now.",
+      "membersAdded": "{{configured}} of {{total}} {{members}} added their value.",
+      "memberHas": "member has",
+      "membersHave": "members have",
+      "valuesOff": "{{count}} {{values}} turned off.",
+      "valueIs": "value is",
+      "valuesAre": "values are",
+      "hint": "Members without a value are asked for one when an agent working for them needs it. Each person adds theirs under My secrets."
+    },
+    "access": {
+      "allHaveAccess": "Every agent already has access.",
+      "envKeyRule": "Use letters, digits and underscores, and don't start with a digit.",
+      "envKeyHint": "The name the agent reads it under.",
+      "giveAccess": "Give access",
+      "listUnavailable": "The agent list is unavailable. Manage access from each agent's settings instead.",
+      "none": "No agent can use this secret yet.",
+      "companyHint": "An agent gets it as an environment variable when its run starts.",
+      "userHint": "An agent gets the value of the person it is working for when its run starts."
+    },
+    "usage": {
+      "none": "Not set anywhere yet."
+    },
+    "events": {
+      "outcome": {
+        "success": "{{actor}} used it",
+        "failure": "{{actor}} could not read it",
+        "missing": "{{actor}} asked for it, but no value was set",
+        "inactive": "{{actor}} asked for it while it was turned off",
+        "notAllowed": "{{actor}} was refused: no access",
+        "optionalOmitted": "{{actor}} ran without it",
+        "providerError": "{{actor}} could not read it: the vault did not answer"
+      },
+      "someone": "someone",
+      "aMember": "a member",
+      "none": "No activity yet. Each time an agent reads it, that shows here.",
+      "forUser": "for {{name}}",
+      "valueFrom": "value from {{name}}"
+    }
+  }
+}

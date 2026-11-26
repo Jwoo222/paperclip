@@ -43,6 +43,7 @@ export function completedActivitySummary(items: Activity[]) {
     completed: boolean;
     order: number;
   }> = [];
+  const quietGovernance: Array<{ label: string; single: string; icon: ToolIcon; order: number }> = [];
   const notices: Array<{
     summary: string | undefined;
     severity: "info" | "warning" | "error";
@@ -81,6 +82,24 @@ export function completedActivitySummary(items: Activity[]) {
           notices.push({ summary, severity: providerNoticeSeverity(item), icon: p.icon, order });
           continue;
         }
+        if (item.surface === "provider_activity" && (item.family === "hook" || item.family === "safety")) {
+          // A hook or reviewer that stopped an action is the headline of the
+          // group; routine passes only describe a group with nothing else.
+          if (p.tone === "blocked" || p.tone === "failed") add(p.completedLabel, p.icon, -1);
+          else quietGovernance.push({ label: item.family === "hook" ? tNewUi("newUi.kbb7a271beb44") : tNewUi("upgrade1126C08.activitySummary.autoReviewedActions"), single: p.completedLabel, icon: p.icon, order });
+          continue;
+        }
+        if (item.surface === "provider_activity" && item.family === "verification") {
+          // A failed check stays visible even when the compact label truncates.
+          if (item.status === "failed") add(tNewUi("upgrade1126C08.activitySummary.checkFailed"), p.icon, -1);
+          else if (item.details.find((entry) => entry.label === "Status")?.value === "not_run") add(tNewUi("upgrade1126C08.activitySummary.skippedChecks"), p.icon, order);
+          else add(tNewUi("upgrade1126C08.activitySummary.ranChecks"), p.icon, order);
+          continue;
+        }
+        if (item.surface === "provider_activity" && item.eventType === "model.route.changed") {
+          add(tNewUi("newUi.k20b44e9956b3"), p.icon, order);
+          continue;
+        }
         const family =
           item.surface === "provider_activity" ? item.family : item.surface;
         const label =
@@ -98,6 +117,7 @@ export function completedActivitySummary(items: Activity[]) {
               safety: tNewUi("newUi.kb9971493654f"),
               terminal: tNewUi("newUi.k80905baf3aae"),
               wait: tNewUi("newUi.ka1b56198592b"),
+              verification: tNewUi("upgrade1126C08.activitySummary.ranChecks"),
               workspace_change: tNewUi("newUi.k624abb5df7ca"),
               workspace_file: tNewUi("newUi.k3373b282ac12"),
               resource: tNewUi("newUi.k66d79b24a58f"),
@@ -135,6 +155,11 @@ export function completedActivitySummary(items: Activity[]) {
           ? tNewUi("newUi.k624abb5df7ca")
           : labels[tool.family];
     add(label, tool.icon, tool.order);
+  }
+  if (!categories.size) {
+    // One quiet hook or review names itself; several share a category label.
+    if (quietGovernance.length === 1) add(quietGovernance[0]!.single, quietGovernance[0]!.icon, quietGovernance[0]!.order);
+    else for (const quiet of quietGovernance) add(quiet.label, quiet.icon, quiet.order);
   }
   if (!categories.size) {
     if (items.some((item) => item.kind === "thinking"))

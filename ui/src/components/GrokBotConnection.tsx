@@ -1,3 +1,4 @@
+import { describeError } from "@/api/errors";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DotPairing } from "@paperclipai/shared";
@@ -16,7 +17,7 @@ export function GrokBotConnection({ companyId, agentId }: { companyId?: string; 
   const cache = useQueryClient();
   const key = ["grok-binding", companyId, agentId];
   const state = useQuery({ queryKey: key, enabled: !!companyId && !!agentId,
-    queryFn: ({ signal }) => grokBotApi.connection(companyId!, agentId!, signal), retry: false, refetchInterval: 5000 });
+    queryFn: ({ signal }) => grokBotApi.connection(companyId!, agentId!, signal), refetchInterval: 5000 });
   const [pairing, setPairing] = useState<DotPairing | null>(null);
   const [replace, setReplace] = useState(false);
   const [botName, setBotName] = useState("");
@@ -57,8 +58,8 @@ export function GrokBotConnection({ companyId, agentId }: { companyId?: string; 
   return <section aria-label={t("upgrade1029NewComponents.grokBotConnection.sectionLabel")} className="space-y-4 text-sm">
     <p className="text-muted-foreground">{t("upgrade1029NewComponents.grokBotConnection.intro")}</p>
     {state.isPending && <p role="status">{t("upgrade1029NewComponents.grokBotConnection.loading")}</p>}
-    {error && <p role="alert" className="text-destructive">{error.message}</p>}
-    {state.data && !state.data.enabled && <p className="text-muted-foreground">{t("upgrade1029NewComponents.grokBotConnection.enableRequirements")}</p>}
+    {error && <p role="alert" className="text-destructive">{describeError(error).body}</p>}
+    {state.data && !state.data.enabled && <p className="text-muted-foreground">{t("upgrade1126C02.grokBotConnection.enableRequirements")}</p>}
     {binding?.connected ? <>
       <p>{t("upgrade1029NewComponents.grokBotConnection.accessConnected")} {routine?.verified && !recovering ? t("upgrade1029NewComponents.grokBotConnection.roundTripVerified") : t("upgrade1029NewComponents.grokBotConnection.roundTripRequired")}</p>
       <dl className="space-y-2 text-muted-foreground"><div><dt>{t("upgrade1029NewComponents.grokBotConnection.bot")}</dt><dd>{routine?.botName ?? t("upgrade1029NewComponents.grokBotConnection.notConfigured")}</dd></div><div><dt>{t("upgrade1029NewComponents.grokBotConnection.lastVerifiedExchange")}</dt><dd>{routine?.verifiedAt ? new Date(routine.verifiedAt).toLocaleString() : t("upgrade1029NewComponents.grokBotConnection.notYetVerified")}</dd></div><div><dt>{t("upgrade1029NewComponents.grokBotConnection.lastAuthenticatedContact")}</dt><dd>{routine?.lastContactAt ? new Date(routine.lastContactAt).toLocaleString() : t("upgrade1029NewComponents.grokBotConnection.notYetObserved")}</dd></div></dl>

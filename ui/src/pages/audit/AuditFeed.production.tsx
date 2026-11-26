@@ -26,6 +26,8 @@ import { auditApi, type AuditActionRecord, type AuditActionFilters } from "@/api
 import { agentsApi } from "@/api/agents";
 import { accessApi } from "@/api/access";
 import { ApiError } from "@/api/client";
+import { describeError } from "@/api/errors";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useToastActions } from "@/context/ToastContext";
 
 const PAGE_SIZE = 50;
@@ -124,7 +126,7 @@ function AuditActor({
     const profile = userProfileMap.get(record.actorId);
     return (
       <Identity
-        name={profile?.label ?? "User"}
+        name={profile?.label ?? tNewUi("newUi.kb512d97e7cbf")}
         avatarUrl={profile?.image ?? null}
         size="sm"
         className="font-medium text-foreground"
@@ -212,7 +214,7 @@ function AuditRow({
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {showOnBehalf && responsibleLabel ? (
               <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5">
-                {tNewUi("newUi.k653bb65e88db")} {responsibleLabel}
+                {t("auditRuntime.feed.onBehalfOf", { name: responsibleLabel })}
               </span>
             ) : null}
             {record.runId && record.agentId ? (
@@ -247,9 +249,9 @@ function AuditUpsell() {
         <div>
           <p className="text-sm font-medium text-foreground">{t("auditRuntime.feed.enterpriseTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            {tNewUi("newUi.k4e47d168010c")}{" "}
+            {t("upgrade1126C18.audit.enterpriseBefore")}{" "}
             <span className="font-mono text-(length:--text-micro)">{tNewUi("newUi.ka529a7982cdf")}</span>{" "}
-            {tNewUi("newUi.k03d2059c416d")}
+            {t("upgrade1126C18.audit.enterpriseAfter")}
           </p>
         </div>
       </CardContent>
@@ -281,7 +283,6 @@ export function AuditFeed({
   const userDirectory = useQuery({
     queryKey: queryKeys.access.companyUserDirectory(companyId),
     queryFn: () => accessApi.listUserDirectory(companyId),
-    retry: false,
   });
 
   const agentMap = useMemo(
@@ -331,9 +332,11 @@ export function AuditFeed({
       auditApi.listAgentActions(companyId, { ...filters, limit: PAGE_SIZE, cursor: pageParam ?? undefined }),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-    retry: (count, error) => !(error instanceof ApiError && error.status === 403) && count < 2,
+    // The shared retry policy already covers this: a 403 never retries, a
+    // transient failure pauses across an outage and retries with backoff.
   });
 
+  const feedView = useQueryView(feed);
   const permissionDenied = feed.error instanceof ApiError && feed.error.status === 403;
   const hasBasicPage = feed.data?.pages.some((page) => page.accessTier === "basic") ?? false;
   const hasFullPage = feed.data?.pages.some((page) => page.accessTier === "full") ?? false;
@@ -448,7 +451,7 @@ export function AuditFeed({
     } catch (error) {
       pushToast({
         title: tNewUi("newUi.ke94d3ee06ecf"),
-        body: error instanceof Error ? error.message : tNewUi("newUi.ka5a8eccb5930"),
+        body: describeError(error, { action: tNewUi("upgrade1126C18.actions.exportTheAuditLog") }).body,
         tone: "error",
       });
     } finally {
@@ -568,7 +571,7 @@ export function AuditFeed({
             disabled={exporting || feed.isLoading || items.length === 0}
           >
             <Download className="mr-1.5 h-4 w-4" />
-            {exporting ? "Exporting…" : tNewUi("newUi.k91f71c14c8d6")}
+            {exporting ? t("auditRuntime.common.exporting") : tNewUi("newUi.k91f71c14c8d6")}
           </Button>
         </div>
       ) : null}
@@ -579,21 +582,17 @@ export function AuditFeed({
             {t("auditRuntime.feed.refreshing")}
           </CardContent>
         </Card>
-      ) : feed.isLoading ? (
+      ) : feedView.kind === "loading" || feedView.kind === "reconnecting" ? (
         <Card>
           <CardContent className="py-14 text-center text-sm text-muted-foreground">{tNewUi("newUi.kba3bbbe10d8b")}</CardContent>
         </Card>
-      ) : feed.error ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
-            <p className="text-sm text-muted-foreground">
-              {feed.error instanceof Error ? feed.error.message : tNewUi("newUi.k304388ac5e13")}
-            </p>
-            <Button variant="outline" size="sm" onClick={() => feed.refetch()}>
-              {tNewUi("newUi.kd8b8392e2c54")}
-            </Button>
-          </CardContent>
-        </Card>
+      ) : feedView.kind === "error" ? (
+        <QueryErrorState
+          error={feedView.error}
+          action={tNewUi("upgrade1126C18.actions.loadTheAuditLog")}
+          onRetry={feedView.retry}
+          retrying={feedView.isFetching}
+        />
       ) : items.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
@@ -642,7 +641,7 @@ export function AuditFeed({
             onClick={() => feed.fetchNextPage()}
             disabled={feed.isFetchingNextPage}
           >
-            {feed.isFetchingNextPage ? "Loading…" : tNewUi("newUi.kac8991ef0101")}
+            {feed.isFetchingNextPage ? tNewUi("newUi.kba3bbbe10d8b") : tNewUi("newUi.kac8991ef0101")}
           </Button>
         </div>
       ) : null}

@@ -12,6 +12,7 @@
  * by hand-rolled fetches (health, uploads) classify the same way.
  */
 
+import { CancelledError } from "@tanstack/react-query";
 import { t } from "@/i18n";
 
 export type ErrorKind =
@@ -67,27 +68,38 @@ const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again
 // FORK-LOCAL (Korean UI, 2026-10-29 merge): the copy for this table lives in
 // ui/src/i18n/locales/{en,ko}/upgrade-1029-errors.json (English = upstream text)
 // and resolves at call time, so a locale switch applies without a reload.
+// Codes added by the 2026-11-26 merge live in upgrade-1126-c01.json.
 const CODE_COPY_KEYS: Record<string, string> = {
-  tenant_app_unavailable: "tenantAppUnavailable",
-  tenant_app_starting: "tenantAppStarting",
-  WORKER_UNAVAILABLE: "workerUnavailable",
-  TIMEOUT: "timeout",
-  interaction_audience_denied: "interactionAudienceDenied",
-  interaction_forbidden: "interactionForbidden",
-  interaction_settled: "interactionSettled",
-  interaction_submit_failed: "interactionSubmitFailed",
+  tenant_app_unavailable: "upgrade1029Errors.codes.tenantAppUnavailable",
+  tenant_app_starting: "upgrade1029Errors.codes.tenantAppStarting",
+  WORKER_UNAVAILABLE: "upgrade1029Errors.codes.workerUnavailable",
+  TIMEOUT: "upgrade1029Errors.codes.timeout",
+  // Queued message edits. The editor keeps the person's text in every case.
+  queued_comment_revision_conflict: "upgrade1126C01.errors.codes.queueChanged",
+  queued_comment_stale_queue: "upgrade1126C01.errors.codes.queueChanged",
+  queued_comment_stale_target: "upgrade1126C01.errors.codes.queuedMessageChanged",
+  queued_comment_not_pending: "upgrade1126C01.errors.codes.queuedMessageChanged",
+  // Issue-thread interaction resolution (moved from lib/interaction-resolution-error.ts).
+  interaction_audience_denied: "upgrade1029Errors.codes.interactionAudienceDenied",
+  interaction_forbidden: "upgrade1029Errors.codes.interactionForbidden",
+  interaction_settled: "upgrade1029Errors.codes.interactionSettled",
+  interaction_submit_failed: "upgrade1029Errors.codes.interactionSubmitFailed",
 };
 
-function copyFor(group: "codes" | "kinds", key: string): { title: string; body: string } {
+function copyAt(prefix: string): { title: string; body: string } {
   return {
-    title: t(`upgrade1029Errors.${group}.${key}.title`),
-    body: t(`upgrade1029Errors.${group}.${key}.body`),
+    title: t(`${prefix}.title`),
+    body: t(`${prefix}.body`),
   };
 }
 
+function copyFor(group: "codes" | "kinds", key: string): { title: string; body: string } {
+  return copyAt(`upgrade1029Errors.${group}.${key}`);
+}
+
 function codeCopy(code: string): { title: string; body: string } | undefined {
-  const key = CODE_COPY_KEYS[code];
-  return key ? copyFor("codes", key) : undefined;
+  const prefix = Object.hasOwn(CODE_COPY_KEYS, code) ? CODE_COPY_KEYS[code] : undefined;
+  return prefix ? copyAt(prefix) : undefined;
 }
 
 const ERROR_KINDS = new Set<string>(["transient", "auth", "forbidden", "not_found", "conflict", "invalid", "aborted", "unknown"]);
@@ -115,11 +127,41 @@ const ACTION_KEYS: Record<string, string> = {
   "load your chats": "loadYourChats",
   "open this workspace": "openThisWorkspace",
   "save the document": "saveTheDocument",
+  // Added in the 2026-11-26 merge (full key paths).
+  "load adapter models": "upgrade1126C01.errors.actions.loadAdapterModels",
+  "load agent setup data": "upgrade1126C01.errors.actions.loadAgentSetupData",
+  "load projects": "upgrade1126C13.errors.actions.loadProjects",
+  "load your profile": "upgrade1126C13.errors.actions.loadYourProfile",
+  "load this plugin": "upgrade1126C13.errors.actions.loadThisPlugin",
+  "load local folder settings": "upgrade1126C13.errors.actions.loadLocalFolderSettings",
+  "run that search": "upgrade1126C13.errors.actions.runThatSearch",
+  "load routines": "upgrade1126C13.errors.actions.loadRoutines",
+  "load responsible people": "upgrade1126C13.errors.actions.loadResponsiblePeople",
+  "load routine folders": "upgrade1126C13.errors.actions.loadRoutineFolders",
+  "load this routine": "upgrade1126C13.errors.actions.loadThisRoutine",
+  "refresh this routine": "upgrade1126C13.errors.actions.refreshThisRoutine",
+  "load this routine’s responsibilities": "upgrade1126C13.errors.actions.loadThisRoutinesResponsibilities",
+  "load this routine’s tasks": "upgrade1126C13.errors.actions.loadThisRoutinesTasks",
+  "load this routine’s responsibility": "upgrade1126C13.errors.actions.loadThisRoutinesResponsibility",
+  "save the routine": "upgrade1126C13.errors.actions.saveTheRoutine",
+  "reload the routine": "upgrade1126C13.errors.actions.reloadTheRoutine",
+  "restore the webhook": "upgrade1126C13.errors.actions.restoreTheWebhook",
+  "remove the webhook": "upgrade1126C13.errors.actions.removeTheWebhook",
+  "change the routine": "upgrade1126C13.errors.actions.changeTheRoutine",
+  "start the routine run": "upgrade1126C13.errors.actions.startTheRoutineRun",
+  "change this trigger": "upgrade1126C13.errors.actions.changeThisTrigger",
+  "move the selected routines": "upgrade1126C13.errors.actions.moveTheSelectedRoutines",
+  "save the folder": "upgrade1126C13.errors.actions.saveTheFolder",
+  "update the folder": "upgrade1126C13.errors.actions.updateTheFolder",
+  "delete the folder": "upgrade1126C13.errors.actions.deleteTheFolder",
+  "move the routine": "upgrade1126C13.errors.actions.moveTheRoutine",
+  "update the routine": "upgrade1126C13.errors.actions.updateTheRoutine",
 };
 
 function actionPhrase(action: string): string {
-  const key = ACTION_KEYS[action];
-  return key ? t(`upgrade1029Errors.actions.${key}`) : action;
+  const key = Object.hasOwn(ACTION_KEYS, action) ? ACTION_KEYS[action] : undefined;
+  if (!key) return action;
+  return t(key.includes(".") ? key : `upgrade1029Errors.actions.${key}`);
 }
 
 /** Copy for a specific code or kind, for callers that build their own messages. */
@@ -171,13 +213,17 @@ export function errorCodes(err: unknown): string[] {
 export function isRawErrorCode(value: string): boolean {
   const text = value.trim();
   if (!text || /\s/.test(text)) return false;
-  return /^[A-Za-z0-9]+(?:[_.][A-Za-z0-9]+)+$/.test(text) || /^[A-Z][A-Z0-9_]{2,}$/.test(text);
+  return ERROR_KINDS.has(text) || text === "unauthorized"
+    || /^[A-Za-z0-9]+(?:[_.][A-Za-z0-9]+)+$/.test(text) || /^[A-Z][A-Z0-9_]{2,}$/.test(text);
 }
 
 /** A server message that is safe to show: not a raw code, not a generic status line. */
 function readableServerMessage(err: unknown): string | null {
   const error = record(err);
-  const candidates = [stringField(record(error?.body)?.message), stringField(record(error?.body)?.error)];
+  const body = record(error?.body);
+  // OAuth endpoints (RFC 6749) put the readable sentence in `error_description`
+  // and a machine code in `error`.
+  const candidates = [stringField(body?.message), stringField(body?.error), stringField(body?.error_description)];
   if (err instanceof Error) candidates.push(stringField(err.message));
   for (const candidate of candidates) {
     if (!candidate) continue;
@@ -192,8 +238,9 @@ function readableServerMessage(err: unknown): string | null {
 // --- Classification ---------------------------------------------------------------
 
 function isAbortError(err: unknown): boolean {
-  const name = record(err)?.name;
-  return name === "AbortError" || name === "CancelledError";
+  // React Query's `CancelledError` keeps the default `name` ("Error"), so it
+  // can only be recognized by class.
+  return record(err)?.name === "AbortError" || err instanceof CancelledError;
 }
 
 function isNetworkTypeError(err: unknown): boolean {

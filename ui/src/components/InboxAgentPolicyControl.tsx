@@ -3,8 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Inbox, LoaderCircle, Save } from "lucide-react";
 import type { InboxAgentPolicy, InboxAgentPolicyMode } from "@paperclipai/shared";
 import { agentsApi } from "@/api/agents";
+import { describeError } from "@/api/errors";
 import { inboxAgentPolicyApi } from "@/api/inbox-agent-policy";
 import { queryKeys } from "@/lib/queryKeys";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { isAgentTaskTarget } from "@/lib/company-members";
 import { AgentMultiSelect } from "@/components/AgentMultiSelect";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
     queryFn: () => inboxAgentPolicyApi.getMine(companyId!),
     enabled: !!companyId,
   });
+  const policyView = useQueryView(policyQuery);
   const policy = policyQuery.data;
 
   const agentsQuery = useQuery({
@@ -98,15 +101,20 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
     draft && policy && policyKey(draft.mode, draft.allowedAgentIds) !== policyKey(policy.mode, policy.allowedAgentIds),
   );
 
-  if (policyQuery.error) {
+  // A saved policy stays on screen through a failed refetch; only a real
+  // failure, or an outage before the first load, replaces the control.
+  if (policyView.kind === "error") {
     return (
-      <div className="text-sm text-destructive">
-          {policyQuery.error instanceof Error ? policyQuery.error.message : t("settingsSecurity.failedLoadInboxPolicy", { defaultValue: "Failed to load inbox agent policy." })}
-      </div>
+      <QueryErrorState
+        error={policyView.error}
+        action={t("upgrade1126C03.inboxAgentPolicy.loadAction")}
+        onRetry={policyView.retry}
+        retrying={policyView.isFetching}
+      />
     );
   }
 
-  if (policyQuery.isLoading || !draft) {
+  if (policyQuery.isLoading || policyView.kind === "reconnecting" || !draft) {
     return <div className="text-sm text-muted-foreground">{t("settingsSecurity.loadingInboxPolicy", { defaultValue: "Loading inbox agent policy…" })}</div>;
   }
 
@@ -132,7 +140,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
 
       {draft.mode === "allowlist" ? (
         <div className="max-w-2xl space-y-2">
-          <div className="text-sm font-medium">Agents allowed to tidy my inbox</div>
+          <div className="text-sm font-medium">{t("settingsSecurity.allowedInboxAgents")}</div>
           <AgentMultiSelect
             agents={agentOptions}
             selectedAgentIds={selectedAgentIds}
@@ -154,8 +162,8 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
       ) : null}
 
       {updateMutation.error ? (
-        <div className="max-w-2xl rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {updateMutation.error instanceof Error ? updateMutation.error.message : t("settingsSecurity.failedSaveInboxPolicy", { defaultValue: "Failed to save inbox agent policy." })}
+        <div role="alert" className="max-w-2xl rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {describeError(updateMutation.error, { action: t("upgrade1126C03.inboxAgentPolicy.saveAction") }).body}
         </div>
       ) : null}
 

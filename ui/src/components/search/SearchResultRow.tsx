@@ -9,6 +9,8 @@ import { StatusIcon } from "../StatusIcon";
 import { Identity } from "../Identity";
 import { HighlightedText, type HighlightedTextProps } from "./HighlightedText";
 import { useTranslation } from "@/i18n";
+import { taskStatusIconProps } from "@/lib/task-status-presentation";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 type SnippetStyle = {
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -180,7 +182,7 @@ function SearchResultRowImpl({
       data-result-type="issue"
     >
       <div className="mt-1 shrink-0">
-        <StatusIcon status={issue.status} externalConversationState={issue.externalConversationState} />
+        <StatusIcon {...taskStatusIconProps(issue)} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -268,7 +270,7 @@ function SnippetLine({ text, highlights, field, fallbackLabel, multiline = false
       <HighlightedText
         text={text}
         highlights={highlights}
-        className={multiline ? "line-clamp-2 leading-relaxed" : "line-clamp-1 truncate"}
+        className={cn(multiline ? "line-clamp-2 leading-relaxed" : "line-clamp-1 truncate", ANALYTICS_MASK_CLASS)}
       />
     </div>
   );

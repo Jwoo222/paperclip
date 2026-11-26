@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { connectionInstructionsConfig, type ToolConnection } from "@paperclipai/shared";
+import { describeError } from "@/api/errors";
 import { toolsApi } from "@/api/tools";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,7 @@ export function HonchoWorkspaceSettings({ connection, canConfigure }: { connecti
     <label htmlFor={id} className="text-sm font-medium">{t("upgrade1029NewPages.honcho.workspace")}</label>
     <Input id={id} value={value} maxLength={512} disabled={!canConfigure || mutation.isPending} placeholder={t("upgrade1029NewPages.honcho.workspaceIdLabel")} onChange={(event) => setDraft(event.target.value)} />
     {!value.trim() && <InlineBanner tone="warning">{t("upgrade1029NewPages.honcho.enterWorkspace")}</InlineBanner>}
-    {mutation.isError && <div role="alert"><InlineBanner tone="danger">{mutation.error.message}</InlineBanner></div>}
+    {mutation.error && <div role="alert"><InlineBanner tone="danger">{describeError(mutation.error).body}</InlineBanner></div>}
     {draft !== null && draft !== saved && <div className="flex items-center justify-between">
       <Button variant="ghost" disabled={mutation.isPending} onClick={() => { setDraft(null); mutation.reset(); }}>{t("adapterImport.skillsReview.cancel")}</Button>
       <Button disabled={!canConfigure || mutation.isPending || !value.trim()} onClick={() => mutation.mutate()}>{mutation.isPending ? t("agentManagement.actions.saving") : t("upgrade1029NewPages.honcho.saveWorkspace")}</Button>

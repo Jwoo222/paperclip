@@ -1,0 +1,44 @@
+{
+  "upgrade1126C17": {
+    "chatIdentityConfirm": {
+      "loadYourAccount": "load your account",
+      "loadTheIdentityLink": "load the identity link"
+    },
+    "slackToolSettings": {
+      "loadSlackSearchAccess": "load Slack search access"
+    },
+    "emailSetup": {
+      "loadEmailSetupProgress": "load email setup progress",
+      "setupNotFound": "This email setup could not be found. Return to Connectors and start a new connection.",
+      "loadEmailSetup": "load email setup",
+      "loadWorkBoundaryOptions": "load work boundary options",
+      "loadTheInboxes": "load the inboxes",
+      "loadTheEmailInbox": "load the email inbox"
+    },
+    "githubBotManagement": {
+      "loadRepositories": "load repositories",
+      "loadTheBotConfiguration": "load the bot configuration",
+      "loadTheReview": "load the review",
+      "loadReviews": "load reviews"
+    },
+    "githubChatSetup": {
+      "checkGitHubSetup": "check GitHub setup"
+    },
+    "githubBotConfiguration": {
+      "sponsorSelectionLimit": "Only company owners, company admins, and instance admins can select another person as a sponsor or responsible member.",
+      "loadMembersLinkedAccountsAndAccess": "load members, linked accounts, and your access"
+    },
+    "chatEndpointDetail": {
+      "loadTheConnection": "load the connection",
+      "loadConnectionAccess": "load connection access",
+      "loadTheChannels": "load the channels",
+      "loadTheDestinations": "load the destinations",
+      "requireAtMentionInChannels": "Require at-mention in channels",
+      "requireAtMentionInChannelsDetail": "In channels, require an @mention to start a conversation with this bot. Replies in existing threads and direct messages do not require an @mention. Direct messages must be allowed above.",
+      "loadPeople": "load people",
+      "loadingConversations": "Loading conversations…",
+      "loadTheConversations": "load the conversations",
+      "loadTheConnectionActivity": "load the connection activity"
+    }
+  }
+}

@@ -22,6 +22,8 @@ export const TASK_VIEW_KEYS = [
   "blocked",
   "recent",
   "everything",
+  "archived",
+  "needs_attention",
   "all",
   "active",
   "backlog",
@@ -41,6 +43,7 @@ export interface TaskView {
   statuses?: string[];
   /** One-line description shown in the Views menu. */
   hint: string;
+  coordinatorOnly?: boolean;
 }
 
 export interface TaskViewGroup {
@@ -59,13 +62,15 @@ export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
       { key: "blocked", get label() { return t("coreNavigation.inbox.blocked"); }, surface: "inbox", inboxTab: "blocked", get hint() { return t("upgrade2610Shell.taskViews.blockedHint"); } },
       { key: "recent", get label() { return t("coreNavigation.inbox.recent"); }, surface: "inbox", inboxTab: "recent", get hint() { return t("upgrade2610Shell.taskViews.recentHint"); } },
       { key: "everything", get label() { return t("upgrade2610Shell.taskViews.everything"); }, surface: "inbox", inboxTab: "all", get hint() { return t("upgrade2610Shell.taskViews.everythingHint"); } },
+      { key: "archived", get label() { return t("coreNavigation.inbox.archived"); }, surface: "issues", statuses: [], get hint() { return t("upgrade1126C09.taskViews.archivedHint"); } },
     ],
   },
   {
     get label() { return t("shell.organization"); },
     views: [
+      { key: "needs_attention", get label() { return t("upgrade1029Shared.taskListViews.blocked"); }, surface: "issues", statuses: [], get hint() { return t("upgrade1126C09.taskViews.needsAttentionHint"); }, coordinatorOnly: true },
       { key: "all", get label() { return t("upgrade2610Shell.taskViews.allTasks"); }, surface: "issues", statuses: [], get hint() { return t("upgrade2610Shell.taskViews.allTasksHint"); } },
-      { key: "active", get label() { return t("upgrade2610Shell.taskViews.active"); }, surface: "issues", statuses: ["todo", "in_progress", "in_review", "blocked"], get hint() { return t("upgrade2610Shell.taskViews.activeHint"); } },
+      { key: "active", get label() { return t("upgrade2610Shell.taskViews.active"); }, surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], get hint() { return t("upgrade2610Shell.taskViews.activeHint"); } },
       { key: "backlog", get label() { return t("searchStatus.status.backlog"); }, surface: "issues", statuses: ["backlog"], get hint() { return t("upgrade2610Shell.taskViews.backlogHint"); } },
       { key: "done", get label() { return t("searchStatus.status.done"); }, surface: "issues", statuses: ["done", "cancelled"], get hint() { return t("upgrade2610Shell.taskViews.doneHint"); } },
     ],
@@ -76,7 +81,7 @@ const VIEWS_BY_KEY = new Map<TaskViewKey, TaskView>(
   TASK_VIEW_GROUPS.flatMap((group) => group.views.map((view) => [view.key, view] as const)),
 );
 
-export const DEFAULT_TASK_VIEW: TaskViewKey = "mine";
+export const DEFAULT_TASK_VIEW: TaskViewKey = "all";
 export const TASK_VIEW_PARAM = "view";
 export const TASK_LAST_VIEW_KEY = "paperclip:tasks:last-view";
 
@@ -138,6 +143,7 @@ export const ORGANIZATION_SCOPED_PARAMS = [
   "assignee",
   "workspace",
   "participantAgentId",
+  "originKind",
   "q",
 ] as const;
 

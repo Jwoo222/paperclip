@@ -1,0 +1,269 @@
+{
+  "upgrade1126A03": {
+    "routineVariables": {
+      "name": "Name",
+      "default": "Default",
+      "typeOf": "Type of {{name}}",
+      "defaultFor": "Default for {{name}}",
+      "isRequired": "{{name}} is required",
+      "optionsFor": "Options for {{name}}",
+      "optionsPlaceholder": "Options, separated by commas: high, medium, low"
+    },
+    "sidebarProjectTasks": {
+      "loadFailed": "Couldn’t load tasks."
+    },
+    "sidebarSlackFeedback": {
+      "label": "Slack the Paperclip team",
+      "title": "Your private Slack channel",
+      "defaultMessage": "Open your shared channel to talk with the Paperclip team. If you still need to join, check your organization owner’s inbox for the Slack invitation.",
+      "openChannel": "Open Slack channel",
+      "gotIt": "Got it"
+    },
+    "stalledDependency": {
+      "oneNeedsBoard": "A dependency needs the board",
+      "manyNeedBoard": "{{count}} dependencies need the board",
+      "child": "Child",
+      "blocker": "Blocker",
+      "task": "Task",
+      "couldNotLoadState": "Could not load this task's state: {{reason}}",
+      "reload": "Reload",
+      "takingLonger": "Taking longer than usual…",
+      "retryAria": "Retry {{identifier}}",
+      "taskFallback": "task",
+      "retrying": "Retrying…",
+      "retry": "Retry"
+    },
+    "tailscaleSshMachine": {
+      "adminRequired": "An instance administrator must configure this Tailscale machine.",
+      "manageConnector": "Manage Tailscale connector",
+      "tailnetConnection": "Tailnet connection",
+      "chooseConnection": "Choose a connection",
+      "unavailableConnection": "Unavailable connection",
+      "machine": "Machine",
+      "loadingMachines": "Loading machines…",
+      "chooseMachine": "Choose a machine",
+      "offline": "Offline",
+      "preparePairing": "Prepare machine pairing",
+      "pairingInstructions": "Run this on the selected computer as the user who will run tasks. Enter the printed username, workspace, and known hosts below. Paperclip keeps the private key in its vault.",
+      "pairingCommandAria": "Machine pairing command",
+      "connectAction": "connect Tailscale"
+    },
+    "taskDecisionRecord": {
+      "title": "Decision record",
+      "loading": "Loading decision…",
+      "loadFailed": "Could not load this decision.",
+      "retry": "Retry",
+      "notAvailable": "This decision is not available in this task.",
+      "recordedChoice": "Recorded choice",
+      "dismissed": "Dismissed"
+    },
+    "toolActionAuditHashCopy": {
+      "copied": "Copied",
+      "copyFailed": "Couldn’t copy",
+      "copyAuditHash": "Copy audit hash",
+      "copyTitle": "Copy the hash that identifies these exact arguments",
+      "auditHashAria": "Audit hash"
+    },
+    "workspaceFileBrowser": {
+      "sourceAria": "Workspace file source",
+      "liveWorkspace": "Live workspace",
+      "savedCopy": "Saved copy",
+      "savedFrom": "from"
+    },
+    "companySettingsNav": {
+      "general": "General",
+      "export": "Export",
+      "import": "Import",
+      "members": "Members",
+      "secrets": "Secrets",
+      "profile": "Profile",
+      "environments": "Environments",
+      "connections": "Connections",
+      "access": "Access",
+      "experimental": "Experimental",
+      "systemPlugins": "System plugins",
+      "adapters": "Adapters"
+    },
+    "invitesSection": {
+      "loadInvitesAction": "load invites"
+    },
+    "agentRosterFilters": {
+      "model": "Model",
+      "status": "Status",
+      "harness": "Harness",
+      "connection": "Connection",
+      "allModels": "All models",
+      "allStatuses": "All statuses",
+      "allHarnesses": "All harnesses",
+      "allConnections": "All connections",
+      "toolbarAria": "Agent filters",
+      "filterAgents": "Filter agents",
+      "filtersCount": "Filters: {{count}}",
+      "choicesAria": "Agent filter choices",
+      "filters": "Filters",
+      "clearFilters": "Clear filters",
+      "previouslySelected": "Previously selected {{field}}",
+      "agentCountOne": "{{count}} agent",
+      "agentCountOther": "{{count}} agents",
+      "connectionNamesFailed": "Connection names couldn’t be loaded.",
+      "retry": "Retry"
+    },
+    "aiConnectionAccountDetails": {
+      "connectedAccount": "Connected account",
+      "providerAccount": "{{provider}} account",
+      "chatGptWorkspace": "ChatGPT workspace",
+      "organization": "Organization",
+      "checking": "Checking…",
+      "notAvailable": "Not available",
+      "signInMethod": "Sign-in method",
+      "access": "Access",
+      "companyShared": "Company shared",
+      "personal": "Personal · {{owner}}",
+      "accountOwner": "Account owner",
+      "checkingDetails": "Checking account details…",
+      "retryCheck": "Retry account check"
+    },
+    "aiConnectionDefault": {
+      "yourDefaultFor": "Your default for {{provider}}",
+      "reconnectFirst": "Reconnect this account before making it your default.",
+      "defaultFor": "Default for {{provider}}",
+      "setAsDefaultFor": "Set as default for {{provider}}",
+      "couldNotChange": "Couldn’t change your {{provider}} default.",
+      "retry": "Retry"
+    },
+    "useAiConnectionDefaults": {
+      "accountChanged": "Your account changed. Refresh your connections.",
+      "unavailableAsDefault": "This account is unavailable as your default. Refresh or reconnect it, then try again.",
+      "nowDefault": "{{name}} is now your {{provider}} default",
+      "defaultUpdated": "Your {{provider}} default was updated",
+      "latestShown": "The latest saved selection is shown in Connectors.",
+      "couldNotChange": "Couldn’t change your {{provider}} default",
+      "retry": "Retry"
+    },
+    "legacyBoardSendNotice": {
+      "trigger": "Discard saved delivery record",
+      "title": "Discard saved delivery record?",
+      "description": "First check Activity. Discarding this browser record does not cancel an update that was already accepted. It lets you start a new update.",
+      "keep": "Keep record",
+      "discard": "Discard record"
+    },
+    "coordinatorAttentionTasks": {
+      "title": "Tasks",
+      "searchLabel": "Search tasks needing attention",
+      "searchPlaceholder": "Search tasks…",
+      "loadFailed": "Tasks needing attention could not be loaded.",
+      "retry": "Retry",
+      "noMatch": "No tasks match this search.",
+      "noneNeedDecision": "No tasks need a decision.",
+      "pending": "{{count}} pending"
+    },
+    "coordinatorChatDecisionReceipts": {
+      "loadFailed": "Decision updates couldn’t load.",
+      "retry": "Retry",
+      "loadingEarlier": "Loading earlier decisions…",
+      "loadEarlier": "Load earlier decisions"
+    },
+    "workspaceExportRecovery": {
+      "ownerGone": {
+        "environmentRunLeaseActive": {
+          "what": "A sandbox lease from this task’s earlier run",
+          "releasing": "Releasing the sandbox lease…"
+        },
+        "legacyControllerLease": {
+          "what": "This task’s earlier run",
+          "releasing": "Recovering the run…"
+        },
+        "environmentTeardownClaim": {
+          "what": "A sandbox cleanup from this task’s earlier run",
+          "releasing": "Resuming the sandbox cleanup…"
+        },
+        "sandboxCreationIntent": {
+          "what": "A sandbox this task’s earlier run was creating",
+          "releasing": "Reconciling the sandbox…"
+        },
+        "workspaceRuntimeControlOperation": {
+          "what": "A workspace service change from this task’s earlier run",
+          "releasing": "Releasing the workspace…"
+        },
+        "nativeWorkspaceFinalizeAttempt": {
+          "what": "A workspace save from this task’s earlier run",
+          "releasing": "Releasing the workspace save…"
+        },
+        "nativeFinalizerLease": {
+          "what": "The result handling of this task’s earlier run",
+          "releasing": "Resuming the result handling…"
+        },
+        "nativeCleanupLease": {
+          "what": "The cleanup of this task’s earlier run",
+          "releasing": "Resuming the cleanup…"
+        },
+        "default": {
+          "what": "A resource from this task’s earlier run",
+          "releasing": "Releasing the resource…"
+        }
+      },
+      "controllerHost": {
+        "waiting": "This run’s previous server was recorded before Paperclip stored which host it ran on, so Paperclip can’t verify that it stopped. The run’s saved state is kept.",
+        "resuming": "Controller stop recorded. Checking recovery…"
+      },
+      "ownerUnprovableWaiting": "{{what}} was recorded before Paperclip stored which server held it, so Paperclip can’t verify that the server stopped. It stays reserved until then.",
+      "stopQuestion": "How did you confirm that the previous server stopped?",
+      "stopPlaceholder": "For example: the old server container was replaced and is no longer running.",
+      "restoringSavedWork": "Restoring saved work…",
+      "savedWorkNotRecovered": "Saved work is not recovered yet. The agent’s result is saved.",
+      "previousServer": {
+        "waiting": "The previous server stopped while it was saving this task’s files, and Paperclip can’t verify that it stopped. The agent’s result is saved.",
+        "checkingAccess": "Checking access…",
+        "waitingConfirm": "Paperclip is waiting to confirm that the previous server stopped.",
+        "confirm": "Confirm the previous server stopped",
+        "question": "How did you confirm that the previous server and its file copy stopped?",
+        "placeholder": "For example: the old server process exited and was not restarted.",
+        "cancel": "Cancel",
+        "confirming": "Confirming…",
+        "confirmAndResume": "Confirm and resume",
+        "notAccepted": "The confirmation was not accepted. Refresh the task and try again."
+      },
+      "source": {
+        "notInspected": "Paperclip can’t check the saved files’ source here because the run recorded too many sources.",
+        "ownershipAmbiguous": "Paperclip can’t confirm that this run alone used the sandbox that holds the saved files.",
+        "unverified": "Paperclip can’t verify the saved files’ recorded source ({{code}})."
+      },
+      "errors": {
+        "recoveryChanged": "File recovery changed. Inspect its current status before requesting recovery.",
+        "sourceNotVerified": "The saved files’ source could not be verified.",
+        "accountChanged": "Your account changed. Refresh before requesting file recovery.",
+        "previousNotConfirmed": "The previous failed recovery is not confirmed. Check its status before trying again.",
+        "notSavedInBrowser": "The recovery request could not be saved in this browser. No request was sent.",
+        "ackNotConfirmed": "The recovery acknowledgement could not be confirmed.",
+        "requestNotConfirmed": "Recovery request was not confirmed: {{reason}}",
+        "inspectStatus": "Inspect its status.",
+        "couldNotConfirmReuse": "The recovery request could not be confirmed. Check its status before trying again; the saved request will be reused.",
+        "unableToInspect": "Unable to inspect file recovery.",
+        "replacedShowing": "This file recovery was replaced. Showing the task’s current recovery.",
+        "noRequestConfirmed": "No recovery request is confirmed yet. Trying again will reuse the saved request."
+      },
+      "retained": {
+        "recovered": "Saved files recovered. Task recovery is still being checked.",
+        "diskFull": "The sandbox disk was full when Paperclip saved the files. Free space, then use Retry to save them and finish the task.",
+        "gitInProgress": "A Git operation was still in progress when Paperclip saved the files. Finish or abort it, then use Retry to save them and finish the task.",
+        "notFinishedSourceProtected": "File recovery has not finished. The saved source remains protected.",
+        "recovering": "Recovering saved files. Work remains paused until recovery is verified.",
+        "queued": "File recovery is queued. Waiting for verified saved files.",
+        "needsRecovery": "The saved files need recovery before work can continue.",
+        "requesting": "Requesting file recovery…",
+        "tryAgain": "Try file recovery again",
+        "recover": "Recover saved files",
+        "checking": "Checking file recovery…",
+        "checkStatus": "Check file recovery status",
+        "inspectingSource": "Inspecting the recorded file source…",
+        "couldNotInspect": "File recovery could not be inspected. Check its status again.",
+        "notFinishedNotApplied": "File recovery has not finished. The saved files remain protected and are not applied.",
+        "doesNotApplyUnverified": "Paperclip does not apply files it can’t verify.",
+        "replacedCheck": "This file recovery was replaced. Check its status to show the task’s current recovery.",
+        "accessCheckFailed": "Task access could not be checked. Refresh before requesting file recovery.",
+        "checkingAccess": "Checking file recovery access…",
+        "boardMemberCan": "A board member with task access can request file recovery."
+      }
+    }
+  }
+}

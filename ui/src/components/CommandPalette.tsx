@@ -1,5 +1,6 @@
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { useCombinedInboxTasksEnabled } from "@/hooks/useCombinedInboxTasksEnabled";
+import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
 import { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "@/lib/router";
 import { useQuery } from "@tanstack/react-query";
@@ -9,7 +10,6 @@ import { useSidebar } from "../context/SidebarContext";
 import { issuesApi } from "../api/issues";
 import { authApi } from "../api/auth";
 import { agentsApi } from "../api/agents";
-import { projectsApi } from "../api/projects";
 import { instanceSettingsApi } from "../api/instanceSettings";
 import { queryKeys } from "../lib/queryKeys";
 import {
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/command";
 import {
   CircleDot,
+  Compass,
   Bot,
   Hexagon,
   Target,
@@ -44,6 +45,7 @@ import {
   parseSearchQuery,
   type SearchQueryParserContext,
 } from "../lib/search-query-parser";
+import { companyProjectsQuery } from "@/lib/company-projects-query";
 
 const SEARCH_ALL_VALUE = "__paperclip-search-all__";
 
@@ -104,9 +106,9 @@ export function CommandPalette() {
   const { data: experimentalSettings } = useQuery({
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
-    retry: false,
   });
   const { enabled: combinedInboxTasksEnabled } = useCombinedInboxTasksEnabled();
+  const { enabled: responsibilitiesEnabled } = useResponsibilitiesEnabled();
   const fileViewerEnabled = experimentalSettings?.enableExperimentalFileViewer === true;
 
   useEffect(() => {
@@ -132,8 +134,7 @@ export function CommandPalette() {
   });
 
   const { data: allProjects = [] } = useQuery({
-    queryKey: queryKeys.projects.list(selectedCompanyId!),
-    queryFn: () => projectsApi.list(selectedCompanyId!),
+    ...companyProjectsQuery(selectedCompanyId!),
     enabled: !!selectedCompanyId && open,
   });
   const projects = useMemo(
@@ -246,7 +247,7 @@ export function CommandPalette() {
         <CommandEmpty>
           {showSearchAll ? (
             <span>
-              {t("sharedOperationsExtra.noQuickMatches")} {t("sharedOperationsExtra.pressKey")} {" "}
+              {t("sharedOperationsExtra.noQuickMatches")} {t("sharedOperationsExtra.pressKey")}{" "}
               <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-(length:--text-nano)">↵</kbd>{" "}
               {t("sharedOperationsExtra.toSearchAll")} <span className="font-medium">{t("sharedOperationsExtra.searchAll")}</span> {t("sharedOperationsExtra.keepTyping")}
             </span>
@@ -336,7 +337,7 @@ export function CommandPalette() {
               }}
             >
               <FileCode2 className="mr-2 h-4 w-4" />
-            {t("sharedOperationsExtra.openFile")}
+              {t("upgrade1126C02.commandPalette.openFile")}
               <span className="ml-auto text-xs text-muted-foreground">g f</span>
             </CommandItem>
           )}
@@ -358,10 +359,18 @@ export function CommandPalette() {
         <CommandSeparator />
 
         <CommandGroup heading={t("sharedOperationsExtra.pages")}>
-          <CommandItem onSelect={() => go("/dashboard")}>
-            <LayoutDashboard className="mr-2 h-4 w-4" />
-            {t("sharedOperationsExtra.dashboard")}
-          </CommandItem>
+          {/* One Dashboard: the Responsibilities home while that experiment is on, the classic one otherwise. */}
+          {responsibilitiesEnabled ? (
+            <CommandItem onSelect={() => go("/responsibilities")}>
+              <Compass className="mr-2 h-4 w-4" />
+              {t("sharedOperationsExtra.dashboard")}
+            </CommandItem>
+          ) : (
+            <CommandItem onSelect={() => go("/dashboard")}>
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              {t("sharedOperationsExtra.dashboard")}
+            </CommandItem>
+          )}
           <CommandItem onSelect={() => go(combinedInboxTasksEnabled ? "/issues?view=mine" : "/inbox")}>
             <Inbox className="mr-2 h-4 w-4" />
             {combinedInboxTasksEnabled ? t("upgrade2610Shell.myWork") : t("sharedOperationsExtra.inbox")}

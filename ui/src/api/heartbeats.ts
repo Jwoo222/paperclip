@@ -10,6 +10,7 @@ import type {
 } from "@paperclipai/shared";
 import { tenantSessionRecovery } from "@/lib/tenant-session-recovery";
 import { api, type RequestOptions } from "./client";
+import { t } from "@/i18n";
 
 export interface RunLivenessFields {
   livenessState: HeartbeatRun["livenessState"];
@@ -145,6 +146,8 @@ export const heartbeatsApi = {
       `/heartbeat-runs/${runId}/events?view=conversation&afterSeq=${encodeURIComponent(String(afterSeq))}&limit=${encodeURIComponent(String(limit))}`,
       options,
     ),
+  taskPanelActivations: (runId: string, options?: RequestOptions) =>
+    api.get<Array<{ pluginKey: string; slotId: string }>>(`/heartbeat-runs/${encodeURIComponent(runId)}/events?view=plugin-panels`, options),
   events: (runId: string, afterSeq = 0, limit = 200, options?: RequestOptions) =>
     api.get<HeartbeatRunEvent[]>(
       `/heartbeat-runs/${runId}/events?afterSeq=${encodeURIComponent(String(afterSeq))}&limit=${encodeURIComponent(String(limit))}`,
@@ -214,8 +217,20 @@ export const heartbeatsApi = {
     }>(
       `/workspace-operations/${operationId}/log?offset=${encodeURIComponent(String(offset))}&limitBytes=${encodeURIComponent(String(limitBytes))}`,
     ),
-  cancel: (runId: string) =>
-    api.post<void>(`/heartbeat-runs/${runId}/cancel`, {}),
+  cancel: async (runId: string, options?: { cancellationRequestId: string }) => {
+    const run = await api.post<HeartbeatRun | null>(`/heartbeat-runs/${runId}/cancel`, options ?? {});
+    if (options && run?.status !== "cancelled") {
+      const value = run?.resultJson?.nativeCancellation;
+      const intent = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+      const pending = run?.id === runId && intent?.schema === "paperclip.native-cancellation.v1"
+        && intent.runId === runId && intent.companyId === run.companyId
+        && intent.intentId === `native-cancellation:${options.cancellationRequestId}` && intent.scope === "run"
+        && intent.dispatchState === "pending" && intent.dispatched === false
+        && typeof intent.intentAuditId === "string" && intent.intentAuditId.length > 0;
+      if (!pending) throw new Error(t("upgrade1126A01.heartbeats.stopRunChanged"));
+    }
+    return run;
+  },
   resolveRuntimeRequest: (input: {
     runId: string;
     requestId: string;

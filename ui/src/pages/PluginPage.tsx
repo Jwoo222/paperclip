@@ -121,7 +121,7 @@ export function PluginPage() {
       return;
     }
     setBreadcrumbs([
-      { label: t("appsResidualRound3.pluginBreadcrumb"), href: "/company/settings/instance/plugins" },
+      { label: t("upgrade1126C12.pluginPage.systemPlugins"), href: "/company/settings/instance/plugins" },
       { label: pageSlot.pluginDisplayName },
     ]);
   }, [pageSlot, pluginRouteSplat, setBreadcrumbs, routeSidebarActive, t]);

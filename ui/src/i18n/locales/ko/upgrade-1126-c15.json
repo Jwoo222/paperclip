@@ -1,0 +1,79 @@
+{
+  "upgrade1126C15": {
+    "aggregator": {
+      "loadAccountsAction": "{{name}} 계정 불러오기"
+    },
+    "appsReview": {
+      "title": "검토",
+      "selectOrganization": "회사를 선택하면 승인 요청을 검토할 수 있습니다.",
+      "nothingWaiting": "확인을 기다리는 요청이 없습니다.",
+      "requestsWaitingOne": "플러그인 요청 {{count}}개가 확인을 기다리고 있습니다.",
+      "requestsWaitingMany": "플러그인 요청 {{count}}개가 확인을 기다리고 있습니다."
+    },
+    "appsConnect": {
+      "loadComposioAccountsAction": "Composio 계정 불러오기",
+      "loadConnectorAction": "커넥터 불러오기",
+      "connectorUnavailable": "이 커넥터를 사용할 수 없습니다. 인스턴스 관리자에게 플러그인을 켜 달라고 요청하세요.",
+      "backToConnectors": "커넥터로 돌아가기"
+    },
+    "assistant": {
+      "loadConnectionStatusAction": "연결 상태 불러오기",
+      "tileLoadFailed": "연결 상태를 불러오지 못했습니다. 열어서 다시 시도하세요.",
+      "loadSetupAction": "어시스턴트 설정 불러오기",
+      "loadConnectionsAction": "연결 불러오기"
+    },
+    "appDetail": {
+      "loadConnectionAction": "연결 불러오기",
+      "disconnectedBody": "연결을 삭제했습니다. 이제 에이전트가 이 연결을 사용할 수 없습니다.",
+      "disconnectFailed": "연결을 해제하지 못했습니다"
+    },
+    "arcade": {
+      "descriptionPrefix": "다음 연결로 쓸 수 있는 앱을 확인합니다: ",
+      "descriptionSuffix": ". 계정을 동기화하지 않아도 게이트웨이는 작동합니다."
+    },
+    "agentDetailNavigation": {
+      "harnessRuntime": "하네스 / 런타임",
+      "secretsAndVariables": "시크릿 및 변수",
+      "permissionsTrust": "권한 / 신뢰",
+      "agentHistory": "에이전트 기록"
+    },
+    "agentSkills": {
+      "controlsAria": "에이전트 스킬 제어"
+    },
+    "skillSources": {
+      "loadSourcesAction": "스킬 소스 불러오기"
+    },
+    "skillStudio": {
+      "discardAndLoadLatestConfirm": "저장하지 않은 수정 내용을 버리고 마지막으로 저장된 파일을 불러올까요?",
+      "loadLatestFileFailed": "최신 파일을 불러오지 못했습니다",
+      "versionConflict": "이 스킬은 연 뒤에 변경되었습니다. 저장하지 않은 수정 내용은 그대로 남아 있습니다. 변경 사항을 맞추려면 최신 파일을 불러오기 전에 수정 내용을 복사해 두세요.",
+      "loadLatestSavedFile": "마지막으로 저장된 파일 불러오기",
+      "loadingSelectedVersions": "선택한 버전을 불러오는 중…"
+    },
+    "statusCards": {
+      "loadMatchedIssuesAction": "일치하는 업무 불러오기",
+      "loadStatusCardsAction": "상태 카드 불러오기"
+    },
+    "teamCatalog": {
+      "controlsAria": "팀 제어",
+      "loadCatalogAction": "팀 카탈로그 불러오기"
+    },
+    "whatNeedsMe": {
+      "decisionHistory": "의사결정 기록",
+      "loadDecisionsAction": "의사결정 불러오기",
+      "noArchivedSnoozedBelow": "보관한 카드가 없습니다. 다시 알림 대기 카드는 아래에 있습니다.",
+      "caughtUp": {
+        "unassigned": "담당자가 필요한 카드가 없습니다.",
+        "company": "지금은 회사 알림이 없습니다.",
+        "archived": "보관한 항목이 없습니다.",
+        "all": "누구에게도 열린 카드가 없습니다."
+      },
+      "zeroState": {
+        "unassigned": "열린 카드에 모두 담당자가 있습니다.",
+        "company": "실패한 실행, 에이전트 오류, 예산 중지, 참여 요청이 없습니다.",
+        "archived": "내가 보관하거나 다시 알림을 설정한 카드가 여기에 표시됩니다. 다시 보려면 카드를 복원하세요.",
+        "all": "지금 대기 중인 카드가 있는 사람이 없습니다."
+      }
+    }
+  }
+}

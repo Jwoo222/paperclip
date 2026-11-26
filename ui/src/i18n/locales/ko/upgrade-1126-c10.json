@@ -1,0 +1,120 @@
+{
+  "upgrade1126C10": {
+    "agentChat": {
+      "disabledBeforeLink": "이 인스턴스에서 에이전트 채팅이 꺼져 있습니다. 관리자는",
+      "experimentalSettings": "실험적 설정",
+      "disabledAfterLink": "에서 켤 수 있습니다. 작업공간 기본 설정으로는 채팅 사용 여부가 바뀌지 않습니다. 기존 내역은 업무 링크로 계속 볼 수 있습니다.",
+      "welcomeCouldNotStart": "환영 메시지를 시작하지 못했습니다.",
+      "retryWelcome": "환영 메시지 다시 시도"
+    },
+    "agentChats": {
+      "offBeforeLink": "이 인스턴스에서 에이전트 채팅이 꺼져 있습니다. 관리자는",
+      "offAfterLink": "에서 켤 수 있습니다. 작업공간 기본 설정으로는 채팅 사용 여부가 바뀌지 않습니다."
+    },
+    "actions": {
+      "approveThisRequest": "이 요청 승인",
+      "rejectThisRequest": "이 요청 거절",
+      "loadApprovals": "승인 목록 불러오기",
+      "loadArtifacts": "산출물 불러오기",
+      "loadBoardClaimChallenge": "운영자 소유권 확인 요청 불러오기",
+      "checkSignIn": "로그인 상태 확인",
+      "loadCliAuthChallenge": "CLI 인증 요청 불러오기",
+      "requestRevision": "수정 요청",
+      "resubmitThisRequest": "이 요청 다시 제출",
+      "loadOrganizationMembers": "회사 구성원 불러오기",
+      "loadAgents": "에이전트 불러오기"
+    },
+    "artifacts": {
+      "noArtifacts": "산출물이 아직 없습니다. 업무에 첨부된 결과물이 여기에 표시됩니다."
+    },
+    "boardClaim": {
+      "claimDescription": "사용자를 인스턴스 관리자로 승격하고 로컬 신뢰 모드의 회사 소유권 접근 권한을 이전합니다."
+    },
+    "companyAccess": {
+      "noMemberPermission": "회사 구성원을 관리할 권한이 없습니다.",
+      "organizationMembers": "회사 구성원"
+    },
+    "agents": {
+      "chatWithName": "{{name}}와(과) 채팅",
+      "chatWithThisAgent": "이 에이전트와 채팅",
+      "noFilterMatches": "선택한 필터에 맞는 에이전트가 없습니다.",
+      "loadingEnvironment": "환경을 불러오는 중"
+    },
+    "agentDetail": {
+      "failedToStopRun": "실행을 중지하지 못했습니다",
+      "viewDescription": {
+        "runtime": "{{name}}의 실행 방식: 하네스, 모델, 환경입니다.",
+        "secrets": "이 에이전트가 사용할 수 있는 시크릿입니다. 값은 여기에 표시되지 않습니다.",
+        "permissions": "{{name}}이(가) 묻지 않고 할 수 있는 일과 그 범위입니다.",
+        "activity": "{{name}}이(가) 한 모든 일과 {{name}}에게 이루어진 모든 일입니다.",
+        "runs": "{{name}}의 모든 실행입니다. 최신순으로 표시합니다.",
+        "costs": "{{name}}이(가) 모델별로 쓴 비용입니다."
+      },
+      "saveBeforeChangeTitle": "제목을 바꾸기 전에 저장하지 않은 변경 사항을 저장하거나 버리세요.",
+      "saveBeforeChangeName": "이름을 바꾸기 전에 저장하지 않은 변경 사항을 저장하거나 버리세요.",
+      "couldNotSaveChange": "변경 사항을 저장하지 못했습니다",
+      "avatarLabel": "{{name}} 아바타",
+      "openHarnessSettings": "{{label}} 하네스 설정 열기",
+      "agentHistory": "에이전트 기록",
+      "discardUnsavedTitle": "저장하지 않은 변경 사항을 버릴까요?",
+      "discardUnsavedDescription": "{{name}}의 {{section}}에 저장하지 않은 변경 사항이 있습니다. 계속하면 변경 사항이 사라집니다.",
+      "unsavedSection": {
+        "harnessSettings": "하네스 설정",
+        "secretsAndVariables": "시크릿 및 변수",
+        "configuration": "구성",
+        "instructions": "지침"
+      },
+      "overview": {
+        "eventsThisWeek": "이번 주 이벤트",
+        "failedRecently": "최근 2일 동안 {{value}}건 실패",
+        "monthToDate": "이번 달 누계",
+        "budgetUsed": "예산 사용률",
+        "noMonthlyBudget": "월 예산이 설정되지 않았습니다",
+        "ofBudgetThisMonth": "이번 달 예산 {{amount}} 중",
+        "profile": "프로필",
+        "createdByOn": "{{name}} 생성 · {{date}}",
+        "createdOn": "{{date}} 생성",
+        "directReports": "직속 보고자:",
+        "skillsEnabled": "{{value}}개 사용 중",
+        "exploreSkills": "스킬 둘러보기",
+        "seeAllTasks": "모든 업무 보기",
+        "startWithSuggestion": "제안된 업무로 시작하기",
+        "suggestionResearch": "주제를 조사하고 핵심 결과를 요약하기",
+        "suggestionPlan": "프로젝트의 단계별 계획 세우기",
+        "suggestionReview": "문서를 검토하고 개선점 제안하기"
+      },
+      "files": {
+        "nameExists": "같은 이름의 파일이 이미 있습니다.",
+        "nameRules": "영문자, 숫자, 하이픈(-), 밑줄(_)만 사용하세요.",
+        "markdownFileName": "Markdown 파일 이름",
+        "renamePath": "{{path}} 이름 바꾸기",
+        "managedByYou": "직접 관리",
+        "fileCopied": "파일을 복사했습니다",
+        "stopEditingFile": "{{file}} 편집 중지",
+        "editFile": "{{file}} 편집",
+        "fileRequired": "필수 파일입니다",
+        "deleteFile": "{{file}} 삭제",
+        "editFileContents": "{{file}} 내용 편집",
+        "emptyInstructionFile": "지침 파일이 비어 있습니다.",
+        "rootBadge": "루트",
+        "reloadBeforeRename": "이름을 바꾸기 전에 이 파일을 다시 불러오세요. 작성 중인 초안은 유지됩니다.",
+        "couldNotSaveFile": "파일을 저장하지 못했습니다. 저장하지 않은 수정 내용은 유지됩니다."
+      }
+    },
+    "approvalDetail": {
+      "approvalFallback": "승인",
+      "commentFailed": "댓글을 등록하지 못했습니다",
+      "deleteFailed": "삭제하지 못했습니다",
+      "budgetStopBeforeLink": "이 예산 중지는",
+      "budgetStopAfterLink": "의 예산 제어에서 해결하세요."
+    },
+    "cases": {
+      "selectCompany": "케이스를 보려면 회사를 선택하세요."
+    },
+    "cliAuth": {
+      "requestBody": "CLI 클라이언트가 이 인스턴스에서 접근할 수 있는 모든 회사에 대한 전체 보드 권한을 요청하고 있습니다. 직접 터미널에서 시작한 요청일 때만 승인하세요.",
+      "auditOrganization": "감사 기록용 회사",
+      "noOrganizationAccess": "요청한 회사에 접근 권한이 없습니다."
+    }
+  }
+}

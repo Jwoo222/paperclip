@@ -31,7 +31,6 @@ import { normalizeAgentUrlKey } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 import { ApiError } from "../../api/client";
 import { companySkillsApi } from "../../api/companySkills";
-import { projectsApi } from "../../api/projects";
 import { useToastActions } from "../../context/ToastContext";
 import { queryKeys } from "../../lib/queryKeys";
 import { skillStudioRoute } from "../../lib/company-skill-routes";
@@ -47,8 +46,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { EmptyState } from "../../components/EmptyState";
 import { cn } from "../../lib/utils";
+import { describeError } from "@/api/errors";
+import { companyProjectsQuery } from "@/lib/company-projects-query";
 
 type Step = "pick" | "scanning" | "select" | "result";
 export type SkillSelection = { workspaceId: string; path: string; slug?: string };
@@ -219,11 +221,7 @@ export function isValidSelectionSlug(selection: SkillSelection): boolean {
 }
 
 function readableErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message || `Request failed: ${error.status}`;
-  }
-  if (error instanceof Error) return error.message;
-  return t("adapterImport.skills.unexpectedError");
+  return describeError(error).body;
 }
 
 export function isGrantError(error: unknown): boolean {
@@ -299,10 +297,10 @@ export function ImportSkillsFromProjectDialog({
   const scanTokenRef = useRef(0);
 
   const projectsQuery = useQuery({
-    queryKey: queryKeys.projects.list(companyId),
-    queryFn: () => projectsApi.list(companyId),
+    ...companyProjectsQuery(companyId),
     enabled: open,
   });
+  const projectsView = useQueryView(projectsQuery);
 
   // Reset all local state on each open transition.
   useEffect(() => {
@@ -372,7 +370,10 @@ export function ImportSkillsFromProjectDialog({
         title: importedCount > 0 ? t("adapterImport.skills.imported") : t("adapterImport.skills.nothingImportedTitle"),
         body:
           importedCount > 0
-            ? `${importedCount} skill${importedCount === 1 ? "" : "s"} imported as references from ${selectedProject?.name ?? "the project"}.`
+            ? t(importedCount === 1 ? "upgrade1126C19.importSkillsFromProject.importedAsReferencesOne" : "upgrade1126C19.importSkillsFromProject.importedAsReferencesOther", {
+                count: importedCount,
+                project: selectedProject?.name ?? t("upgrade1126C19.importSkillsFromProject.theProject"),
+              })
             : t("adapterImport.skills.nothingImported"),
       });
     },
@@ -530,8 +531,10 @@ export function ImportSkillsFromProjectDialog({
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden" aria-live="polite">
           {step === "pick" && (
             <PickProjectStep
-              loading={projectsQuery.isLoading}
-              error={projectsQuery.error}
+              loading={projectsQuery.isLoading || projectsView.kind === "reconnecting"}
+              error={projectsView.kind === "error" ? projectsQuery.error : null}
+              onRetry={projectsView.retry}
+              retrying={projectsView.isFetching}
               projects={filteredProjects}
               totalProjects={projects.length}
               filter={projectFilter}
@@ -639,7 +642,10 @@ export function ImportSkillsFromProjectDialog({
 
 interface PickProjectStepProps {
   loading: boolean;
+  /** The query error when projects could not load; null while data (even stale) is available. */
   error: unknown;
+  onRetry: () => void;
+  retrying: boolean;
   projects: Project[];
   totalProjects: number;
   filter: string;
@@ -650,6 +656,8 @@ interface PickProjectStepProps {
 function PickProjectStep({
   loading,
   error,
+  onRetry,
+  retrying,
   projects,
   totalProjects,
   filter,
@@ -675,17 +683,17 @@ function PickProjectStep({
         {loading ? (
           <div className="p-6 text-center text-sm text-muted-foreground">{skillText("Loading projects…")}</div>
         ) : error ? (
-          <div
-            className="m-5 flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
-            role="alert"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>{readableErrorMessage(error)}</div>
-          </div>
+          <QueryErrorState
+            className="m-5"
+            error={error}
+            action={t("upgrade1126C19.importSkillsFromProject.loadProjects")}
+            onRetry={onRetry}
+            retrying={retrying}
+          />
         ) : totalProjects === 0 ? (
-          <EmptyState icon={Layers} message="This organization has no projects yet." />
+          <EmptyState icon={Layers} message={t("upgrade1126C19.importSkillsFromProject.noProjects")} />
         ) : projects.length === 0 ? (
-          <EmptyState icon={Search} message={skillText(`No projects match "${filter}".`)} />
+          <EmptyState icon={Search} message={t("upgrade1126C19.importSkillsFromProject.noProjectsMatch", { filter })} />
         ) : (
           <ul className="divide-y divide-border/60" data-testid="project-list">
             {projects.map((project) => {
@@ -747,7 +755,7 @@ function ScanningStep({ projectName }: { projectName: string }) {
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
       <div>
-        <p className="text-sm font-medium">{t("adapterImport.skills.scanning", { project: projectName || t("adapterImport.skills.projectWorkspace") })}</p>
+        <p className="text-sm font-medium">{t("adapterImport.skills.scanning", { project: projectName || t("upgrade1126C19.importSkillsFromProject.projectFallback") })}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           {t("adapterImport.skills.scanHint")}
         </p>
@@ -800,6 +808,7 @@ function ProjectSkillBrowser({
     }),
     enabled: Boolean(workspaceId),
   });
+  const browseView = useQueryView(browseQuery);
   const result = browseQuery.data;
 
   function changeWorkspace(nextWorkspaceId: string) {
@@ -848,12 +857,18 @@ function ProjectSkillBrowser({
         <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{result?.path ?? folderPath}</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {browseQuery.isLoading ? (
+        {browseQuery.isLoading || browseView.kind === "reconnecting" ? (
           <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("adapterImport.skillsReview.loadingFolder")}
           </div>
-        ) : browseQuery.error ? (
-          <div className="p-6 text-sm text-destructive">{readableErrorMessage(browseQuery.error)}</div>
+        ) : browseView.kind === "error" ? (
+          <QueryErrorState
+            className="m-6"
+            error={browseQuery.error}
+            action={t("upgrade1126C19.importSkillsFromProject.loadFolder")}
+            onRetry={browseView.retry}
+            retrying={browseView.isFetching}
+          />
         ) : result?.entries.length ? (
           <ul className="divide-y divide-border/60">
             {result.entries.map((entry: CompanySkillProjectBrowseEntry) => {
@@ -952,7 +967,7 @@ function SelectStep({
           </p>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {grant
-              ? "Your account doesn't have permission to add skills to this organization. Ask an owner to grant the skills permission, then try again."
+              ? t("upgrade1126C19.importSkillsFromProject.scanGrantBody")
               : readableErrorMessage(scanError)}
           </p>
           {!grant && (
@@ -1013,7 +1028,7 @@ function SelectStep({
                 className="font-medium text-foreground underline underline-offset-2"
                 onClick={onImportFromPath}
               >
-                {skillText("Import from path or URL")}
+                {t("newUi.kabed2dfba3bf")}
               </button>
               {t("adapterImport.skills.nonStandardSuffix")}
             </p>

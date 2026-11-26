@@ -59,7 +59,7 @@ function AgentChatsContent({ companyId, userId, enabled, loaded, agents, chats, 
     if (entryPath) navigate(entryPath, { replace: true });
   }, [navigate, entryPath]);
   if (!loaded) return <p role="status" className="text-sm text-muted-foreground">{t("upgrade2610Agents.chatsLoading")}</p>;
-  if (!enabled) return <p className="text-sm text-muted-foreground">{t("upgrade2610Agents.chatsDisabled")}</p>;
+  if (!enabled) return <p className="text-sm text-muted-foreground">{t("upgrade1126C10.agentChats.offBeforeLink")} <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">{t("upgrade1126C10.agentChat.experimentalSettings")}</Link>{t("upgrade1126C10.agentChats.offAfterLink")}</p>;
   if (!companyId) return <p className="text-sm text-muted-foreground">{t("upgrade2610Agents.chatsSelectCompany")}</p>;
   if (reconnecting) return <p role="status" className="text-sm text-muted-foreground">{t("upgrade2610Agents.chatsLoading")}</p>;
   if (resolvingRecent || entryPath || primary?.loading) return <p role="status" className="text-sm text-muted-foreground">{t("upgrade2610Agents.chatsOpening")}</p>;

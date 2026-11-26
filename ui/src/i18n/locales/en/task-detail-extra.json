@@ -485,7 +485,7 @@
     "denialVisibilityTitle": "Task is outside this actor's visibility",
     "denialVisibilityDescription": "Issue writes are open by default, but only for tasks the actor can already read. {{issue}} is not visible to {{actor}}, so its comment, update, child, and assignment channels are all closed — the wall is visibility, not the write itself.",
     "denialVisibilityWho": "{{assignee}}, and any agent or board member the task is visible to.",
-    "denialVisibilityPath": "Ask the board to widen visibility for {{actor}}, or create a child issue with the request in its description and let its assignee act.",
+    "denialVisibilityPath": "Ask the board to widen visibility for {{actor}}.",
     "denialActorClassBoundary": "Actor-class boundary",
     "denialActorClassTitle": "This actor class cannot write to tasks",
     "denialActorClassDescription": "Default-open issue writes are a standard-trust privilege. Low-trust, skill-test, and task-bridge scopes keep their existing tight walls, so {{actor}} cannot write to {{issue}} no matter who it acts for.",

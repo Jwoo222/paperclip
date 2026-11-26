@@ -3,6 +3,7 @@ import { t } from "@/i18n";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { describeError } from "@/api/errors";
 
 export function ChatCommunicationInstructions({ value, onSave }: {
   value: string;
@@ -27,7 +28,7 @@ export function ChatCommunicationInstructions({ value, onSave }: {
         setDraft(null);
         setSaved(true);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : tNewUi("newUi.k9946462928df"));
+        setError(describeError(cause).body);
       } finally {
         setPending(false);
       }
@@ -54,7 +55,7 @@ export function ChatCommunicationInstructions({ value, onSave }: {
           {dirty ? <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(null); setError(null); setSaved(false); }}>{t("taskDetail.cancel")}</Button>
             : saved ? <span role="status" className="text-sm text-muted-foreground">{tNewUi("newUi.k9550c32c3232")}</span> : null}
         </div>
-        <Button type="submit" disabled={!dirty || pending}>{pending ? "Saving…" : tNewUi("newUi.k792ce42eac02")}</Button>
+        <Button type="submit" disabled={!dirty || pending}>{pending ? t("appDetail.status.saving") : tNewUi("newUi.k792ce42eac02")}</Button>
       </div>
     </form>
   );

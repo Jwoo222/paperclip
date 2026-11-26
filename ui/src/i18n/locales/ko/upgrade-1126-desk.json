@@ -1,0 +1,23 @@
+{
+  "upgrade1126Desk": {
+    "filterGroup": {
+      "searchAria": "{{label}} 검색",
+      "searchPlaceholder": "{{label}} 검색..."
+    },
+    "denial": {
+      "liveRunBoundary": "실행 중 잠금",
+      "liveRunTitle": "다른 실행이 이 업무를 진행하고 있습니다",
+      "liveRunDescription": "{{issue}}에서 실행이 진행 중이며 실행 잠금을 쥐고 있습니다. 상태를 바꾸면 실행은 멈추지 않은 채 잠금만 풀려, 연결된 업무 없이 실행이 계속됩니다. 에이전트는 다른 에이전트의 실행을 멈추거나 중단할 수 없으므로 이 상태 변경은 거부됩니다.",
+      "liveRunWho": "보드 사용자, 또는 잠금을 쥔 {{assignee}}의 실행.",
+      "liveRunPath": "이 거부는 최종입니다. 다른 상태·담당자·경로로 다시 시도하지 마세요. 지금 답하고 그 사람을 {{taskLink}}(으)로 안내하세요. 실행을 멈추려면 그곳의 중지 또는 중단 버튼을 씁니다. 이 업무와 하위 업무를 멈춰 두려면 상위 업무를 열고 '업무 작업 더 보기'에서 '하위 트리 일시정지'를 고릅니다. 실행 중인 에이전트에게 요청을 전하려면 업무에 댓글을 다세요."
+    },
+    "governance": {
+      "anyoneDefault": "누구나(기본값)",
+      "noCap": "상한 없음"
+    },
+    "settings": {
+      "description": "설명",
+      "descriptionHint": "회사 프로필에 표시할 설명입니다(선택)."
+    }
+  }
+}

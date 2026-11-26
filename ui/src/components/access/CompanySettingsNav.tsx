@@ -4,20 +4,21 @@ import { useCloudInstance } from "@/hooks/useCloudInstance";
 import { useHiddenSettings } from "@/hooks/useHiddenSettings";
 import { INSTANCE_SETTINGS_PATH_PREFIX } from "@/lib/instance-settings";
 import { useLocation, useNavigate } from "@/lib/router";
+import { t } from "@/i18n";
 
 const items = [
-  { value: "general", label: "General", href: "/company/settings" },
-  { value: "export", label: "Export", href: "/company/export" },
-  { value: "import", label: "Import", href: "/company/import" },
-  { value: "members", label: "Members", href: "/company/settings/members" },
-  { value: "secrets", label: "Secrets", href: "/company/settings/secrets" },
-  { value: "instance-profile", label: "Profile", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile` },
-  { value: "instance-environments", label: "Environments", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments` },
-  { value: "connections", label: "Connections", href: "/company/settings/connections" },
-  { value: "instance-access", label: "Access", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access` },
-  { value: "instance-experimental", label: "Experimental", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental` },
-  { value: "instance-plugins", label: "Plugins", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins` },
-  { value: "instance-adapters", label: "Adapters", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters` },
+  { value: "general", get label() { return t("upgrade1126A03.companySettingsNav.general"); }, href: "/company/settings" },
+  { value: "export", get label() { return t("upgrade1126A03.companySettingsNav.export"); }, href: "/company/export" },
+  { value: "import", get label() { return t("upgrade1126A03.companySettingsNav.import"); }, href: "/company/import" },
+  { value: "members", get label() { return t("upgrade1126A03.companySettingsNav.members"); }, href: "/company/settings/members" },
+  { value: "secrets", get label() { return t("upgrade1126A03.companySettingsNav.secrets"); }, href: "/company/settings/secrets" },
+  { value: "instance-profile", get label() { return t("upgrade1126A03.companySettingsNav.profile"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile` },
+  { value: "instance-environments", get label() { return t("upgrade1126A03.companySettingsNav.environments"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments` },
+  { value: "connections", get label() { return t("upgrade1126A03.companySettingsNav.connections"); }, href: "/company/settings/connections" },
+  { value: "instance-access", get label() { return t("upgrade1126A03.companySettingsNav.access"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access` },
+  { value: "instance-experimental", get label() { return t("upgrade1126A03.companySettingsNav.experimental"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental` },
+  { value: "instance-plugins", get label() { return t("upgrade1126A03.companySettingsNav.systemPlugins"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins` },
+  { value: "instance-adapters", get label() { return t("upgrade1126A03.companySettingsNav.adapters"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters` },
 ] as const;
 
 type CompanySettingsTab = (typeof items)[number]["value"];

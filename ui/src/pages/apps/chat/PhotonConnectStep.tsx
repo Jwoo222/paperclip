@@ -111,11 +111,11 @@ export function PhotonConnectStep({
       >
         {inspection.isPending ? tNewUi("newUi.k7906bcc6abf2") : tNewUi("newUi.kf3ed326355f7")}
       </Button>
-      {inspection.isError && (
+      {inspection.error ? (
         <p role="alert" className="text-sm text-destructive">
           {sanitizedSetupErrorMessage(inspection.error, { projectSecret })}
         </p>
-      )}
+      ) : null}
       {inspection.data && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">

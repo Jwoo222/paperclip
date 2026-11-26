@@ -286,7 +286,7 @@ function ConnectFlowPreview({
         : phase === "ready"
         ? { label: signInLabel, icon: "none" as const, disabled: false }
         : phase === "waiting"
-          ? { label: tNewUi("newUi.kf22b705c3b7c"), icon: "spinner" as const, disabled: true }
+          ? { label: selectedId === "codex_local" ? tNewUi("upgrade1126C09.connectFlow.waitingForAuth") : tNewUi("newUi.kf22b705c3b7c"), icon: "spinner" as const, disabled: true }
           : phase === "connecting"
             ? { label: tNewUi("newUi.kd403c686f6a1"), icon: "spinner" as const, disabled: true }
             : { label: tNewUi("newUi.k1ff57a29d7c9"), icon: "arrow" as const, disabled: true };
@@ -309,7 +309,7 @@ function ConnectFlowPreview({
         <div className="pt-6">
           <OnboardingHeading
             center
-            title={done ? tNewUi("newUi.k22965568d22a") : "Connect a model"}
+            title={done ? tNewUi("newUi.k22965568d22a") : tNewUi("onboardingResidual.connectModel")}
             lede={
               done
                 ? tNewUi("newUi.k59bd0a0404ea")

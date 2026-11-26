@@ -1,14 +1,14 @@
 {
   "upgrade1029ConflictsB": {
-    "percentOfCompanyBudget": "조직 예산의 {{percent}}%",
+    "percentOfCompanyBudget": "회사 예산의 {{percent}}%",
     "projectPrivacy": {
-      "openConfirmTitle": "이 프로젝트를 조직 전체에 공개할까요?",
-      "openConfirmDescription": "조직의 모든 구성원이 이 프로젝트를 찾을 수 있게 됩니다. 비공개 업무는 계속 비공개로 유지됩니다. 이 프로젝트를 통해서만 접근하던 구성원은 그 업무에 접근할 수 없게 됩니다. 접근을 유지하려면 먼저 업무를 직접 공유하세요.",
+      "openConfirmTitle": "이 프로젝트를 회사 전체에 공개할까요?",
+      "openConfirmDescription": "회사의 모든 구성원이 이 프로젝트를 찾을 수 있게 됩니다. 비공개 업무는 계속 비공개로 유지됩니다. 이 프로젝트를 통해서만 접근하던 구성원은 그 업무에 접근할 수 없게 됩니다. 접근을 유지하려면 먼저 업무를 직접 공유하세요.",
       "keepPrivate": "비공개 유지",
-      "openToCompany": "조직 전체 공개",
+      "openToCompany": "회사 전체 공개",
       "privateProject": "비공개 프로젝트",
       "privateDescription": "접근 권한이 있는 구성원만 이 프로젝트를 찾을 수 있습니다. 직접 공유된 업무는 따로 계속 읽을 수 있습니다.",
-      "openDescription": "조직의 모든 구성원이 이 프로젝트를 찾을 수 있습니다. 개별적으로 비공개인 업무는 각자의 접근 규칙을 따릅니다.",
+      "openDescription": "회사의 모든 구성원이 이 프로젝트를 찾을 수 있습니다. 개별적으로 비공개인 업무는 각자의 접근 규칙을 따릅니다.",
       "workspaceStorage": "작업 공간 저장소",
       "inheritInstalledDefault": "설치된 기본값 따르기",
       "coreLocal": "기본 / 로컬",
@@ -105,7 +105,7 @@
       "acknowledgeExternalBilling": "Dot 에이전트를 만들기 전에 외부 제공자 과금에 동의하세요.",
       "agentTerminatedInviteAnother": "이 에이전트는 종료되었습니다. Dot을 연결하려면 다른 에이전트를 초대하세요.",
       "allowExternallyBilledProvider": "외부 과금 제공자 허용",
-      "allowExternallyBilledProviderHint": "Dot은 토큰 사용량이나 비용을 보고하지 않습니다. Paperclip은 제공자 지출 상한을 적용할 수 없으며, 알려진 조직·에이전트 예산 한도는 그대로 적용됩니다.",
+      "allowExternallyBilledProviderHint": "Dot은 토큰 사용량이나 비용을 보고하지 않습니다. Paperclip은 제공자 지출 상한을 적용할 수 없으며, 알려진 회사·에이전트 예산 한도는 그대로 적용됩니다.",
       "assignAgentTask": "{{name}}에게 업무 할당",
       "backToAgents": "에이전트 목록으로",
       "chooseNativeHarness": "네이티브 하네스 선택…",
@@ -127,7 +127,7 @@
       "loadingAvailableAgents": "사용 가능한 에이전트를 불러오는 중…",
       "museAccountUnconfirmed": "계정을 확인하지 못했습니다. 새로 고쳐 Muse 설정을 이어 가세요.",
       "museNoPublicHttps": "이 인스턴스에는 Muse용 공개 HTTPS URL이 없습니다. 인스턴스 관리자에게 고정된 공개 HTTPS 주소 설정을 요청한 뒤 설정을 새로 고치세요. Muse는 로컬 전용 주소로는 연결할 수 없습니다.",
-      "museOperatorRequired": "공개 HTTPS URL이 있는 인증된 Paperclip 인스턴스와 조직 운영자 계정을 사용하세요. 로컬 신뢰 접근만으로는 Muse를 연결할 수 없습니다.",
+      "museOperatorRequired": "공개 HTTPS URL이 있는 인증된 Paperclip 인스턴스와 회사 운영자 계정을 사용하세요. 로컬 신뢰 접근만으로는 Muse를 연결할 수 없습니다.",
       "noAgentAdaptersAvailable": "이 인스턴스에서 사용할 수 있는 에이전트 어댑터가 없습니다.",
       "pairDot": "Dot 페어링",
       "pairDotBeforeAssigning": "업무를 할당하기 전에 설정에서 Dot을 페어링하고 이벤트 전달을 테스트하세요.",
@@ -136,7 +136,7 @@
       "resumeAgentBeforeDot": "Dot을 연결하기 전에 이 에이전트를 재개하세요.",
       "retryPreparation": "준비 다시 시도",
       "retrySavingEnvironment": "환경 저장 다시 시도",
-      "yourOrganization": "내 조직"
+      "yourOrganization": "내 회사"
     },
     "taskChat": {
       "aiConnectionNeeded": "AI 연결 필요",

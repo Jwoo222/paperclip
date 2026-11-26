@@ -7,6 +7,8 @@ import { voiceSessionsApi } from "@/api/voiceSessions";
 import { voicePhoneApi } from "@/api/voicePhone";
 import { voiceHistoryApi } from "@/api/voiceHistory";
 import { t } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 function charge(amount: string | null) {
   if (amount === null) return t("upgrade1029NewComponents.spekoCallHistory.notYetReported");
@@ -18,7 +20,7 @@ export function SpekoCallReport({ report }: { report: VoiceCallReport }) {
   return <div className="space-y-3">
     <dl className="flex flex-wrap gap-4 text-sm"><div><dt className="text-muted-foreground">{t("upgrade1029NewComponents.spekoCallHistory.spekoCharge")}</dt><dd>{charge(report.costMicroUsd)}</dd></div>{report.durationSeconds !== null && <div><dt className="text-muted-foreground">{t("upgrade1029NewComponents.spekoCallHistory.duration")}</dt><dd>{t("upgrade1029NewComponents.promptInjectionPreventionSettings.seconds", { value: report.durationSeconds })}</dd></div>}</dl>
     <p className="text-xs text-muted-foreground">{t("upgrade1029NewComponents.spekoCallHistory.costsSeparate")}</p>
-    {report.transcript.length ? <ol aria-label={t("upgrade1029NewComponents.spekoCallHistory.callTranscript")} className="space-y-3">{report.transcript.map(turn => <li key={turn.id} className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{turn.speaker === "caller" ? t("chatUiExtra.you") : t("chatUiExtra.agent")}{turn.interrupted ? ` · ${t("upgrade1029NewComponents.spekoCallHistory.interruptedLower")}` : ""}</p><p className="whitespace-pre-wrap break-words text-sm">{turn.text}</p></li>)}</ol>
+    {report.transcript.length ? <ol aria-label={t("upgrade1029NewComponents.spekoCallHistory.callTranscript")} className={cn("space-y-3", ANALYTICS_MASK_CLASS)}>{report.transcript.map(turn => <li key={turn.id} className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{turn.speaker === "caller" ? t("chatUiExtra.you") : t("chatUiExtra.agent")}{turn.interrupted ? ` · ${t("upgrade1029NewComponents.spekoCallHistory.interruptedLower")}` : ""}</p><p className="whitespace-pre-wrap break-words text-sm">{turn.text}</p></li>)}</ol>
       : <p className="text-sm text-muted-foreground">{report.status === "unavailable" ? t("upgrade1029NewComponents.spekoCallHistory.transcriptUnavailable") : report.status === "pending" ? t("upgrade1029NewComponents.spekoCallHistory.transcriptPending") : t("upgrade1029NewComponents.spekoCallHistory.noTranscript")}</p>}
   </div>;
 }
@@ -57,8 +59,8 @@ export function SpekoCallHistoryView({ entries = [], unapprovedCalls = [], loadi
   </section>;
 }
 export function useSpekoCallHistory(companyId: string, endpointId: string, enabled = true) {
-  const query = useQuery({ queryKey: ["speko-history", companyId, endpointId], queryFn: () => voiceHistoryApi.list(companyId, endpointId), enabled, retry: false, refetchInterval: enabled ? 30_000 : false });
-  const incoming = useQuery({queryKey: ["speko-unapproved-history", companyId, endpointId], queryFn: () => voicePhoneApi.history(companyId, endpointId), retry: false, enabled: enabled && query.isSuccess, refetchInterval: enabled ? 30_000 : false});
+  const query = useQuery({ queryKey: ["speko-history", companyId, endpointId], queryFn: () => voiceHistoryApi.list(companyId, endpointId), enabled, refetchInterval: enabled ? 30_000 : false });
+  const incoming = useQuery({queryKey: ["speko-unapproved-history", companyId, endpointId], queryFn: () => voicePhoneApi.history(companyId, endpointId), enabled: enabled && query.isSuccess, refetchInterval: enabled ? 30_000 : false});
   const ending = useMutation({mutationFn: (sessionId: string) => voiceSessionsApi.end(companyId, sessionId), onSuccess: () => query.refetch()});
   return { entries: query.data ?? [], unapprovedCalls: incoming.data ?? [], loading: query.isLoading || incoming.isLoading, error: query.error?.message, incomingError: incoming.error?.message, endError: ending.error?.message, endingSessionId: ending.isPending ? ending.variables : undefined,
     onEnd: (sessionId: string) => ending.mutate(sessionId), onRetry: () => { ending.reset(); void query.refetch(); void incoming.refetch(); } };

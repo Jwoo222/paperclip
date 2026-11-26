@@ -1,0 +1,198 @@
+{
+  "upgrade1126A14": {
+    "pluginMarketplace": {
+      "seeAll": "모두 보기",
+      "seeAllAria": "{{title}} 모두 보기",
+      "categories": {
+        "productivity": "생산성",
+        "communication": "커뮤니케이션",
+        "ai": "AI 모델 및 에이전트",
+        "data": "데이터",
+        "analytics": "분석",
+        "content": "콘텐츠",
+        "commerce": "커머스"
+      }
+    },
+    "pluginPage": {
+      "apiKey": "API 키",
+      "noSignIn": "로그인 없음",
+      "signInJoiner": " 또는 ",
+      "needsAttentionAria": "{{name}} 확인 필요",
+      "connectedAria": "{{name}} 연결됨",
+      "docs": "문서",
+      "connectAria": "{{name}} 연결",
+      "connector": "커넥터",
+      "information": "정보",
+      "signIn": "로그인"
+    },
+    "pluginPermissions": {
+      "allGroup": "{{group}} 전체",
+      "loadActionsAction": "이 계정의 작업 불러오기",
+      "loadingActions": "작업을 불러오는 중…",
+      "noActions": "이 계정에는 아직 표시할 작업이 없습니다.",
+      "reads": "읽기",
+      "writes": "쓰기",
+      "staleNotice": "권한을 새로고침하지 못해 변경을 잠시 멈췄습니다.",
+      "saveFailed": "저장하지 못했습니다. {{error}}",
+      "title": "도구 권한",
+      "accountAria": "계정: {{name}}",
+      "askFirstNote": "먼저 확인으로 두면 작업을 실행하기 전에 검토로 보냅니다.",
+      "moreSettings": "에이전트 접근 및 기타 설정"
+    },
+    "pluginSkills": {
+      "builtIn": {
+        "slack": "관리되는 Slack 도구로 Slack을 읽고 게시하는 방법입니다.",
+        "agentmail": "배정된 받은편지함에서 이메일을 보내고 읽고 답장하는 방법입니다.",
+        "browserUseCloud": "웹 작업을 위해 클라우드 브라우저 세션을 조작하는 방법입니다.",
+        "speko": "Speko로 전화를 걸고 처리하는 방법입니다."
+      },
+      "loadAction": "{{name}}에 포함된 스킬 불러오기",
+      "listAria": "{{name}}에 포함된 스킬",
+      "addedForAgents": "{{name}}이(가) 배정된 에이전트에 추가됨",
+      "approved": "승인됨",
+      "review": "검토",
+      "openInSkills": "스킬에서 열기",
+      "addedChooseAgents": "추가됨 · 에이전트 선택",
+      "addAria": "{{name}} 추가",
+      "footer": "스킬은 스킬 화면에서 계속 편집할 수 있으며, 어떤 에이전트가 사용할지도 그곳에서 선택합니다."
+    },
+    "pluginsHeader": {
+      "reviewCountAria": "검토 대기 {{count}}건, 검토 열기",
+      "openReviewsAria": "검토 열기",
+      "toReview": "검토 대기 {{count}}건",
+      "reviews": "검토",
+      "description": "에이전트가 일하는 앱을 연결하세요. 일부 앱에는 함께 추가할 수 있는 스킬이 들어 있습니다."
+    },
+    "tailscale": {
+      "cardDescription": "tailnet을 연결하면 그 머신을 SSH 환경에서 사용할 수 있습니다.",
+      "manageAria": "Tailscale 관리",
+      "connectAria": "Tailscale 연결",
+      "loadConnectionsAction": "Tailscale 연결 불러오기",
+      "selectOrganization": "Tailscale을 연결할 회사를 선택하세요.",
+      "checkingAccess": "Tailscale 관리 권한을 확인하는 중…",
+      "checkAccessAction": "Tailscale 관리 권한 확인",
+      "askAdmin": "Tailscale 네트워크를 연결하거나 관리하려면 인스턴스 관리자에게 요청하세요.",
+      "returnCancelled": "Tailscale 인증이 취소되었습니다. 네트워크를 연결하려면 다시 시도하세요.",
+      "returnFailed": "Tailscale 인증을 완료하지 못했습니다. 다시 시도하세요.",
+      "intro": "Paperclip에 tailnet 접근 권한을 준 뒤, SSH 환경을 만들 때 그 머신 중 하나를 선택하세요. 에이전트는 그 환경이 지원하는 어떤 하네스든 사용할 수 있습니다.",
+      "loadingConnections": "tailnet 연결을 불러오는 중…",
+      "status": {
+        "waitingForSignIn": "로그인 대기 중",
+        "disconnected": "연결 해제됨",
+        "signInExpired": "로그인 만료됨",
+        "authorizationNotCompleted": "인증이 완료되지 않음"
+      },
+      "createSshEnvironment": "SSH 환경 만들기",
+      "backToConnectors": "커넥터로 돌아가기",
+      "connectNetwork": "Tailscale 네트워크 연결"
+    },
+    "tailscaleSignIn": {
+      "expired": "로그인이 만료되었습니다. 취소한 뒤 다시 연결하세요.",
+      "needsApproval": "Tailscale 관리자가 이 기기를 승인하기를 기다리는 중입니다.",
+      "approve": "Tailscale에서 연결을 승인하세요. 완료하면 이 페이지가 업데이트됩니다.",
+      "checkSignInAction": "Tailscale 로그인 확인",
+      "continue": "Tailscale로 계속",
+      "openDevices": "Tailscale 기기 열기",
+      "cancelSignIn": "로그인 취소"
+    },
+    "appReadError": {
+      "loadToolsAction": "이 앱의 도구 불러오기"
+    },
+    "browserUse": {
+      "maxCost": "브라우저 실행당 최대 비용(USD)",
+      "maxCostPlaceholder": "남은 Paperclip 예산 사용",
+      "maxCostHelp": "에이전트는 더 낮은 한도를 고를 수 있습니다. Paperclip은 남아 있는 엄격한 예산 한도도 함께 적용합니다.",
+      "allowedProfiles": "허용된 저장 프로필",
+      "profilesHelpBefore": "새 브라우저가 기본값입니다. 선택한 프로필을 쓰면 에이전트가 저장된 웹사이트 로그인을 사용할 수 있습니다. 프로필은",
+      "profilesHelpAfter": "에서 관리합니다.",
+      "noProfiles": "저장된 프로필이 없습니다.",
+      "loadProfilesAction": "프로필 불러오기",
+      "loadSettingsAction": "브라우저 설정 불러오기",
+      "saveFailed": "브라우저 설정을 저장하지 못했습니다. 자격 증명 접근 권한을 확인한 뒤 다시 시도하세요.",
+      "saved": "브라우저 설정을 저장했습니다.",
+      "save": "브라우저 설정 저장",
+      "title": "브라우저 설정",
+      "credential": "자격 증명",
+      "personalCredential": "개인 자격 증명 {{number}}",
+      "sharedCredential": "공유 자격 증명 {{number}}",
+      "noAccess": "자격 증명 소유자나 공유 연결 관리자가 저장 프로필과 비용 한도를 설정할 수 있습니다."
+    },
+    "setupPanel": {
+      "showMoreNewActions": "새 작업 더 보기"
+    },
+    "storedContent": {
+      "toolCalls_one": "도구 호출 {{n}}건",
+      "toolCalls_other": "도구 호출 {{n}}건",
+      "approvals_one": "승인 요청 {{n}}건",
+      "approvals_other": "승인 요청 {{n}}건",
+      "appViews_one": "앱 화면 {{n}}건",
+      "appViews_other": "앱 화면 {{n}}건",
+      "fullTranscripts_one": "실행 {{n}}건의 전체 기록",
+      "fullTranscripts_other": "실행 {{n}}건의 전체 기록",
+      "noData": "Paperclip이 {{appName}} 도구 호출에서 저장한 데이터를 찾지 못했습니다. 그래도 삭제를 실행해 다시 확인할 수 있습니다.",
+      "listAnd": "{{items}} 및 {{last}}",
+      "willDelete": "Paperclip이 {{appName}}을(를) 사용한 {{list}}에서 저장한 데이터를 삭제합니다.",
+      "willDeleteWithResults": "Paperclip이 {{appName}}을(를) 사용했거나 그 결과를 받은 {{list}}에서 저장한 데이터를 삭제합니다.",
+      "autoDeleting": "이 앱에 대한 접근이 끝나 Paperclip이 이 데이터를 자동으로 삭제하고 있습니다. 아직 진행 중인 실행은 끝날 때까지 기다리며, 모든 단계가 성공할 때까지 계속 시도합니다.",
+      "interrupted": "삭제가 중단되었습니다. Paperclip이 완료될 때까지 계속 시도합니다.",
+      "deletingNow": "삭제하는 중입니다. 이 창을 닫아도 됩니다.",
+      "lastDeletedSkipped_one": "마지막 삭제: {{time}}. 실행 {{n}}건은 아직 진행 중이어서 데이터가 남아 있습니다.",
+      "lastDeletedSkipped_other": "마지막 삭제: {{time}}. 실행 {{n}}건은 아직 진행 중이어서 데이터가 남아 있습니다.",
+      "lastDeleted": "마지막 삭제: {{time}}.",
+      "rowTitle": "이 앱으로 읽은 데이터 삭제",
+      "rowDescription": "Paperclip이 이 앱의 도구 호출에서 저장한 결과와 실행 기록을 영구히 삭제합니다.",
+      "deleteData": "데이터 삭제",
+      "deleteFailed": "데이터를 삭제하지 못했습니다",
+      "dialogTitle": "{{appName}}(으)로 읽은 데이터를 삭제할까요?",
+      "counting": "저장된 데이터를 세는 중…",
+      "wholeTranscripts": "해당 실행의 다른 단계까지 포함해 전체 기록이 삭제됩니다. 호출 시각, 크기, 결과는 활동 기록에 남습니다.",
+      "notRemoved": "에이전트가 업무에 남긴 댓글, 문서, 파일 등은 삭제되지 않습니다. 이런 내용은 직접 삭제하거나 수정하세요.",
+      "inProgress_one": "실행 {{n}}건이 아직 진행 중이어서 건너뜁니다. 끝난 뒤 다시 삭제하세요.",
+      "inProgress_other": "실행 {{n}}건이 아직 진행 중이어서 건너뜁니다. 끝난 뒤 다시 삭제하세요.",
+      "cannotUndo": "이 작업은 되돌릴 수 없습니다."
+    },
+    "githubSponsor": {
+      "searchMembers": "구성원 검색…"
+    },
+    "secrets": {
+      "setInPlaces_one": "{{count}}곳에 설정됨",
+      "setInPlaces_other": "{{count}}곳에 설정됨",
+      "agentCount": "에이전트 {{count}}명",
+      "organization": "회사",
+      "howSecretsWork": "시크릿 작동 방식",
+      "howStep1": "시크릿은 한 번만 추가합니다. 회사가 공유 값 하나를 제공하거나, 각 사용자가 자기 값을 추가합니다.",
+      "howStep2": "이곳이나 에이전트 설정에서 사용할 에이전트를 고르세요. 프로젝트에 설정하면 그 프로젝트의 모든 업무에 적용됩니다.",
+      "howStep3Before": "실행이 시작되면 에이전트는 이를 환경 변수로 받습니다. 예:",
+      "howStep3After": ". 값은 다시 표시되지 않습니다.",
+      "secretCount_one": "시크릿 {{count}}개",
+      "secretCount_other": "시크릿 {{count}}개",
+      "origins": {
+        "models": {
+          "label": "모델 로그인",
+          "detail": "에이전트가 실행되는 모델의 계정과 키"
+        },
+        "connections": {
+          "label": "연결",
+          "detail": "연결한 앱의 토큰"
+        },
+        "chat": {
+          "label": "채팅 채널",
+          "detail": "에이전트가 응답하는 채팅 앱의 자격 증명"
+        },
+        "routines": {
+          "label": "루틴 웹훅",
+          "detail": "루틴 트리거용 서명 시크릿"
+        },
+        "observability": {
+          "label": "에이전트 관측",
+          "detail": "트레이스 내보내기용 헤더"
+        }
+      },
+      "managed": {
+        "routineWebhook": "루틴 웹훅 시크릿",
+        "traceExporterHeaders": "트레이스 내보내기 헤더",
+        "modelProviderKey": "모델 공급자 키"
+      }
+    }
+  }
+}

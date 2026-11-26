@@ -17,6 +17,9 @@ import {
 import { useToast } from "@/context/ToastContext";
 import { allowedToolsLabel } from "./gateway-helpers";
 import { gatewaysQueryKey } from "./NewGatewayDialog";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 export function EditGatewayDialog({
   companyId,
@@ -60,7 +63,7 @@ export function EditGatewayDialog({
     onError: (error) => {
       pushToast({
         title: tNewUi("newUi.k34c6cf19bff6"),
-        body: error instanceof Error ? error.message : String(error),
+        body: describeError(error).body,
         tone: "error",
       });
     },
@@ -74,7 +77,7 @@ export function EditGatewayDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className={cn("sm:max-w-lg", ANALYTICS_MASK_CLASS)}>
         <DialogHeader>
           <DialogTitle>{tNewUi("newUi.k30f16c791047")}</DialogTitle>
           <DialogDescription>
@@ -115,7 +118,7 @@ export function EditGatewayDialog({
               {t("taskDetail.cancel")}
             </Button>
             <Button type="submit" disabled={updateMutation.isPending || !name.trim() || !profileId}>
-              {updateMutation.isPending ? "Saving…" : tNewUi("newUi.kdd0ae7a5cbcf")}
+              {updateMutation.isPending ? t("appDetail.status.saving") : tNewUi("newUi.kdd0ae7a5cbcf")}
             </Button>
           </DialogFooter>
         </form>

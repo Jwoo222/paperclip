@@ -1,0 +1,91 @@
+{
+  "upgrade1126C13": {
+    "pluginSettings": {
+      "breadcrumbs": {
+        "organization": "Organization",
+        "settings": "Settings",
+        "systemPlugins": "System plugins"
+      },
+      "configureFromEnvironments": "Configure this plugin from Settings → Environments.",
+      "environmentSettingsDescription": "{{driver}} registers environment runtime settings there so the execution target stays instance-scoped while secret bindings still resolve through the selected organization context.",
+      "loadingLocalFolders": "Loading local folders",
+      "loadingPluginDetails": "Loading plugin details",
+      "selectOrganizationBeforeSave": "Select an organization before saving plugin configuration.",
+      "selectOrganizationBeforeTest": "Select an organization before testing plugin configuration.",
+      "selectOrganizationForFolders": "Select an organization to configure this plugin's local folders."
+    },
+    "profile": {
+      "selectOrganizationBeforeUpload": "Select an organization before uploading a profile avatar.",
+      "selectOrganizationToUpload": "Select an organization to upload an avatar into Paperclip storage.",
+      "storedInCompany": "Stored in Paperclip file storage for {{name}}."
+    },
+    "projects": {
+      "createProject": "Create project",
+      "selectOrganization": "Select an organization to view projects."
+    },
+    "routineDetail": {
+      "auditLog": "Audit log",
+      "versionHistory": "Version history",
+      "errors": {
+        "someChoicesFailed": "Some choices couldn’t be loaded. Close this and use Retry on the page.",
+        "stillLoading": "This routine is still loading. Try again in a moment."
+      },
+      "people": {
+        "formerMember": "Former member",
+        "loadFailed": "Couldn’t load this person"
+      },
+      "toast": {
+        "changeRoutineFailed": "Couldn’t change the routine",
+        "changeTriggerFailed": "Couldn’t change this trigger",
+        "openEditorFailed": "Couldn’t open the editor",
+        "paused": "Paused",
+        "removed": "Removed",
+        "restored": "Restored",
+        "resumed": "Resumed",
+        "routineArchived": "Routine archived",
+        "routineOn": "Routine is on",
+        "routinePaused": "Routine paused",
+        "scheduleRemoved": "Schedule removed",
+        "scheduleSaved": "Schedule saved"
+      }
+    },
+    "routines": {
+      "noActiveRoutines": "No active routines.",
+      "routineCount_one": "{{count}} routine",
+      "routineCount_other": "{{count}} routines",
+      "routinesFiled_one": "{{count}} routine filed.",
+      "routinesFiled_other": "{{count}} routines filed.",
+      "selectOrganization": "Select an organization to view routines."
+    },
+    "errors": {
+      "actions": {
+        "loadProjects": "load projects",
+        "loadYourProfile": "load your profile",
+        "loadThisPlugin": "load this plugin",
+        "loadLocalFolderSettings": "load local folder settings",
+        "runThatSearch": "run that search",
+        "loadRoutines": "load routines",
+        "loadResponsiblePeople": "load responsible people",
+        "loadRoutineFolders": "load routine folders",
+        "loadThisRoutine": "load this routine",
+        "refreshThisRoutine": "refresh this routine",
+        "loadThisRoutinesResponsibilities": "load this routine’s responsibilities",
+        "loadThisRoutinesTasks": "load this routine’s tasks",
+        "loadThisRoutinesResponsibility": "load this routine’s responsibility",
+        "saveTheRoutine": "save the routine",
+        "reloadTheRoutine": "reload the routine",
+        "restoreTheWebhook": "restore the webhook",
+        "removeTheWebhook": "remove the webhook",
+        "changeTheRoutine": "change the routine",
+        "startTheRoutineRun": "start the routine run",
+        "changeThisTrigger": "change this trigger",
+        "moveTheSelectedRoutines": "move the selected routines",
+        "saveTheFolder": "save the folder",
+        "updateTheFolder": "update the folder",
+        "deleteTheFolder": "delete the folder",
+        "moveTheRoutine": "move the routine",
+        "updateTheRoutine": "update the routine"
+      }
+    }
+  }
+}

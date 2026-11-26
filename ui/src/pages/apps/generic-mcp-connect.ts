@@ -1,5 +1,5 @@
 import { t as tNewUi } from "@/i18n";
-import { checkMcpRemoteHeaderName, checkMcpRemoteHeaderValue, mcpRemoteHeaderRejectionMessage } from "@paperclipai/shared";
+import { checkMcpRemoteHeaderName, checkMcpRemoteHeaderValue, mcpRemoteHeaderRejectionMessage, paperclipPeerFromMcpUrl } from "@paperclipai/shared";
 import type { GenericMcpAuthMode } from "@paperclipai/shared";
 
 /**
@@ -68,6 +68,8 @@ export function oauthCallbackUrlForBrowser(
  * excluded because remote MCP URLs can carry credentials there.
  */
 export function defaultGenericMcpName(url: string): string | null {
+  const peer = paperclipPeerFromMcpUrl(url);
+  if (peer) return peer.name;
   try {
     const parsed = new URL(url);
     const host = parsed.host.replace(/^www\./, "");
@@ -114,7 +116,7 @@ export function genericConnectGuidance(
     case "remote_http_private_endpoint":
       return {
         title: tNewUi("newUi.kcf6af677144b"),
-        body: tNewUi("newUi.k3b80a503c80e"),
+        body: tNewUi("upgrade1126C18.genericMcp.privateNetworkBody"),
         focus: "url",
       };
     case "remote_http_dns_failed":
@@ -137,15 +139,15 @@ export function genericConnectGuidance(
       };
     case "oauth_challenge":
       return {
-        title: tNewUi("newUi.k644181a0f0ed"),
-        body: tNewUi("newUi.k2c66571cdcd5"),
+        title: tNewUi("upgrade1126C18.genericMcp.credentialRequiredTitle"),
+        body: tNewUi("upgrade1126C18.genericMcp.credentialRequiredBody"),
         focus: "credentials",
       };
     case "oauth_manual_client_required":
     case "oauth_manual_client_rebinding_required":
       return {
         title: tNewUi("newUi.k7c6f63c1da48"),
-        body: tNewUi("newUi.k61e15b0d9134"),
+        body: tNewUi("upgrade1126C18.genericMcp.manualClientBody"),
         focus: "credentials",
       };
     case "oauth_redirect_origin_unsupported":
@@ -163,7 +165,7 @@ export function genericConnectGuidance(
       };
     default:
       return {
-        title: tNewUi("newUi.k58620c657dc0"),
+        title: tNewUi("upgrade1126C18.genericMcp.couldntConnect"),
         body: fallback,
         focus: "none",
       };

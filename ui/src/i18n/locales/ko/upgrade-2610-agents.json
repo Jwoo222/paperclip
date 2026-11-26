@@ -18,7 +18,7 @@
     "inviteClipboardUnavailable": "클립보드를 사용할 수 없습니다. 위 필드에서 프롬프트를 직접 복사하거나 아래 버튼으로 다시 시도하세요.",
     "inviteCopyOnboardingPrompt": "온보딩 프롬프트 복사",
     "inviteTitle": "에이전트 초대",
-    "inviteDescription": "외부 에이전트에 붙여 넣으면 조직 접근 권한을 요청합니다.",
+    "inviteDescription": "외부 에이전트에 붙여 넣으면 회사 접근 권한을 요청합니다.",
     "webhookSetupTitle": "웹훅 설정",
     "webhookSetupDescription": "에이전트에 붙여 넣으면 이 웹훅을 루틴에 연결합니다.",
     "channelsEmptyAgentMailOnly": "연결 앱에서 AgentMail을 연결하세요.",

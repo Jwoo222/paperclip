@@ -19,6 +19,8 @@ import { getIssuePullRequests, pullRequestNeedsReview } from "@/lib/issue-pull-r
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import {
+  areAutomaticMonitorChecksPaused,
+  canCheckIssueMonitorNow,
   deriveMonitorState,
   formatMonitorAbsolute,
   formatMonitorEta,
@@ -64,6 +66,11 @@ export interface MonitorSurfaceCopy {
   tone: "info" | "warning";
   workspaceWait?: boolean;
   pullRequestReview?: boolean;
+  automaticChecksPaused?: boolean;
+  checkUnavailable?: boolean;
+  executionWait?: boolean;
+  /** Waiting for AI account usage; a reply rechecks usage instead of starting work outright. */
+  usageWait?: boolean;
 }
 
 function capitalize(value: string): string {
@@ -80,8 +87,37 @@ export function buildMonitorSurfaceCopy(
   now: MonitorDate,
   scheduledRetryReason?: string | null,
   pendingPullRequestReviews = 0,
+  issueStatus?: string,
+  hasActiveRun = false,
 ): MonitorSurfaceCopy | null {
   if (!isWaitingMonitorState(derived.state) || !derived.nextCheckAt) return null;
+
+  if (derived.source === "monitor" && areAutomaticMonitorChecksPaused({ status: issueStatus })) {
+    const canCheckNow = canCheckIssueMonitorNow({ status: issueStatus }, derived.serviceName);
+    const hint = canCheckNow
+      ? t("upgrade1126C03.monitor.blockedCanCheckNow")
+      : t("upgrade1126C03.monitor.resumeToContinueChecking");
+    return {
+      bannerTitle: t("upgrade1126C03.monitor.automaticChecksPaused"),
+      stripTitle: t("upgrade1126C03.monitor.automaticChecksPaused"),
+      bannerMeta: [hint],
+      stripMeta: [hint],
+      tone: "info",
+      automaticChecksPaused: true,
+      checkUnavailable: !canCheckNow,
+    };
+  }
+
+  if (derived.source === "scheduled-retry" && scheduledRetryReason === "environment_provider_wait") {
+    return {
+      bannerTitle: t("upgrade1126C03.monitor.waitingForSandboxProvider"),
+      stripTitle: t("upgrade1126C03.monitor.waitingForSandboxProvider"),
+      bannerMeta: [t("upgrade1126C03.monitor.sandboxProviderUnavailable")],
+      stripMeta: [t("upgrade1126C03.monitor.sandboxProviderContinues")],
+      tone: "info",
+      workspaceWait: true,
+    };
+  }
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "workspace_busy") {
     return {
@@ -96,7 +132,21 @@ export function buildMonitorSurfaceCopy(
 
   const eta = formatMonitorEta(derived.nextCheckAt, now); // "in 2h 12m" | "due now" | "overdue by 18m"
   const absolute = formatMonitorAbsolute(derived.nextCheckAt, {}, now); // local time, e.g. "Today, 4:08 PM"
-  if (derived.source === "monitor" && derived.serviceName?.toLowerCase() === "github" && pendingPullRequestReviews > 0) {
+  const awaitingPullRequestReview = derived.source === "monitor" && derived.serviceName?.toLowerCase() === "github" && pendingPullRequestReviews > 0;
+  if (derived.source === "monitor" && hasActiveRun) {
+    const hint = t("upgrade1126C03.monitor.checkAfterCurrentRun");
+    return {
+      bannerTitle: t("upgrade1126C03.monitor.waitsForCurrentRun"),
+      stripTitle: t("upgrade1126C03.monitor.waitsForCurrentRun"),
+      bannerMeta: [hint, t("upgrade1126C03.monitor.scheduledForYourTime", { time: absolute })],
+      stripMeta: [hint, t("upgrade1126C03.monitor.scheduledFor", { time: absolute })],
+      tone: "info",
+      executionWait: true,
+      checkUnavailable: true,
+      pullRequestReview: awaitingPullRequestReview,
+    };
+  }
+  if (awaitingPullRequestReview) {
     return {
       bannerTitle: t("upgrade1029ConflictsA.monitor.prReviewRequested"),
       stripTitle: t("upgrade1029ConflictsA.monitor.prReviewRequested"),
@@ -110,9 +160,10 @@ export function buildMonitorSurfaceCopy(
     return {
       bannerTitle: t("upgrade1029ConflictsA.monitor.poolExhausted"),
       stripTitle: t("upgrade1029ConflictsA.monitor.poolExhausted"),
-      bannerMeta: [t("upgrade1029ConflictsA.monitor.usageRecheckYourTime", { eta, time: absolute }), t("upgrade1029ConflictsA.monitor.poolKeepAccountResumes")],
+      bannerMeta: [t("upgrade1029ConflictsA.monitor.usageRecheckYourTime", { eta, time: absolute }), t("upgrade1126C03.monitor.poolKeepAccountResumesOrSwitch")],
       stripMeta: [t("upgrade1029ConflictsA.monitor.usageRecheck", { eta, time: absolute }), t("upgrade1029ConflictsA.monitor.poolKeepAccount")],
       tone: "info",
+      usageWait: true,
     };
   }
 
@@ -159,13 +210,16 @@ export function buildMonitorSurfaceCopy(
   };
 }
 
-function useMonitorSurfaceCopy(issue: Issue, pendingPullRequestReviews: number): MonitorSurfaceCopy | null {
+function useMonitorSurfaceCopy(issue: Issue, pendingPullRequestReviews: number, hasActiveRun: boolean): MonitorSurfaceCopy | null {
   // `nextCheckAt` is stable for a given issue; derive once to seed the ticking
   // countdown cadence, then re-derive against the live clock so the surfaces
   // roll scheduled → due → overdue on their own.
-  const nextCheckAt = useMemo(() => deriveMonitorState(issue).nextCheckAt, [issue]);
+  const nextCheckAt = useMemo(() => {
+    const derived = deriveMonitorState(issue);
+    return derived.source === "monitor" && areAutomaticMonitorChecksPaused(issue) ? null : derived.nextCheckAt;
+  }, [issue]);
   const now = useMonitorCountdown(nextCheckAt);
-  return useMemo(() => buildMonitorSurfaceCopy(deriveMonitorState(issue, now), now, issue.scheduledRetry?.scheduledRetryReason, pendingPullRequestReviews), [issue, now, pendingPullRequestReviews]);
+  return useMemo(() => buildMonitorSurfaceCopy(deriveMonitorState(issue, now), now, issue.scheduledRetry?.scheduledRetryReason, pendingPullRequestReviews, issue.status, hasActiveRun), [issue, now, pendingPullRequestReviews, hasActiveRun]);
 }
 
 function CheckNowButton({
@@ -231,6 +285,7 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
 
 export interface IssueMonitorSurfaceProps {
   issue: Issue;
+  hasActiveRun?: boolean;
   onCheckNow?: (() => void) | null;
   checkingNow?: boolean;
   workProducts?: IssueWorkProduct[] | null;
@@ -245,6 +300,7 @@ export interface IssueMonitorSurfaceProps {
  */
 export function IssueMonitorBanner({
   issue,
+  hasActiveRun = false,
   onCheckNow = null,
   checkingNow = false,
   workProducts,
@@ -252,8 +308,12 @@ export function IssueMonitorBanner({
   onCancelMonitor,
 }: IssueMonitorSurfaceProps) {
   const reviews = getIssuePullRequests(workProducts).filter(pullRequestNeedsReview);
-  const copy = useMonitorSurfaceCopy(issue, reviews.length);
+  const copy = useMonitorSurfaceCopy(issue, reviews.length, hasActiveRun);
   if (!copy) return null;
+
+  // A busy workspace is a transient system wait the user cannot act on. It stays
+  // a quiet status (composer strip, properties row), never a pinned notice.
+  if (copy.workspaceWait) return null;
 
   const canCancel = onCancelMonitor && deriveMonitorState(issue).source === "monitor";
 
@@ -263,7 +323,7 @@ export function IssueMonitorBanner({
       icon={Clock}
       title={copy.bannerTitle}
       className={cn("relative my-3", canCancel && "pr-12")}
-      actions={onCheckNow && !copy.workspaceWait ? <CheckNowButton onCheckNow={onCheckNow} checkingNow={checkingNow} reviewRequested={copy.pullRequestReview} /> : null}
+      actions={onCheckNow && !copy.workspaceWait && !copy.checkUnavailable ? <CheckNowButton onCheckNow={onCheckNow} checkingNow={checkingNow} reviewRequested={copy.pullRequestReview} /> : null}
     >
       {canCancel ? <CancelMonitorButton key={issue.id} onCancel={onCancelMonitor} /> : null}
       <div className="flex flex-col gap-2">
@@ -282,6 +342,7 @@ export function IssueMonitorBanner({
  */
 export function IssueMonitorComposerStrip({
   issue,
+  hasActiveRun = false,
   onCheckNow = null,
   checkingNow = false,
   workProducts,
@@ -289,7 +350,7 @@ export function IssueMonitorComposerStrip({
   className,
 }: IssueMonitorSurfaceProps & { className?: string }) {
   const reviews = getIssuePullRequests(workProducts).filter(pullRequestNeedsReview);
-  const copy = useMonitorSurfaceCopy(issue, reviews.length);
+  const copy = useMonitorSurfaceCopy(issue, reviews.length, hasActiveRun);
   if (!copy) return null;
 
   return (
@@ -300,22 +361,28 @@ export function IssueMonitorComposerStrip({
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-2">
-          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Clock className={cn("mt-0.5 h-4 w-4 shrink-0", issue.displayStatus === "monitoring" ? "text-(--status-task-icon-monitoring)" : "text-muted-foreground")} aria-hidden="true" />
           <div className="flex min-w-0 flex-col gap-2">
             <div className="text-sm font-medium text-foreground">{copy.stripTitle}</div>
             {copy.pullRequestReview ? <IssuePullRequestLinks products={reviews} /> : null}
             <div className="text-xs text-muted-foreground">{copy.stripMeta.join(" · ")}</div>
           </div>
         </div>
-        {onCheckNow && !copy.workspaceWait ? <CheckNowButton onCheckNow={onCheckNow} checkingNow={checkingNow} reviewRequested={copy.pullRequestReview} /> : null}
+        {onCheckNow && !copy.workspaceWait && !copy.checkUnavailable ? <CheckNowButton onCheckNow={onCheckNow} checkingNow={checkingNow} reviewRequested={copy.pullRequestReview} /> : null}
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        {copy.pullRequestReview
-          ? t("upgrade1029ConflictsA.monitor.reviewOnGitHub")
-          : copy.workspaceWait
-          ? t("upgrade1029ConflictsA.monitor.keepSendingInstructions")
-          : t("miscResidualRound3.monitorReplyHint")}
-      </p>
+      {!copy.automaticChecksPaused ? (
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          {copy.pullRequestReview && copy.executionWait
+            ? t("upgrade1126C03.monitor.reviewWhileRunSaves")
+            : copy.pullRequestReview
+            ? t("upgrade1029ConflictsA.monitor.reviewOnGitHub")
+            : copy.workspaceWait || copy.executionWait
+            ? t("upgrade1029ConflictsA.monitor.keepSendingInstructions")
+            : copy.usageWait
+            ? t("upgrade1126C03.monitor.replyRechecksUsage")
+            : t("miscResidualRound3.monitorReplyHint")}
+        </p>
+      ) : null}
       {checkError ? <p role="alert" className="text-sm text-destructive">{checkError}</p> : null}
     </div>
   );

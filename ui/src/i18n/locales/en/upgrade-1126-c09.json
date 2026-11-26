@@ -1,0 +1,72 @@
+{
+  "upgrade1126C09": {
+    "taskViews": {
+      "archivedHint": "Tasks archived for you",
+      "needsAttentionHint": "Tasks with pending decisions"
+    },
+    "documentAnnotations": {
+      "updateReactionFailed": "Failed to update reaction."
+    },
+    "actions": {
+      "loadConnectionInstructions": "load connection instructions",
+      "loadSavedAccess": "load saved access",
+      "loadThisAccessRequest": "load this access request",
+      "loadConnectionSetup": "load connection setup"
+    },
+    "google": {
+      "privacyPolicyLink": "Read our privacy policy, including how we meet Google's Limited Use requirements"
+    },
+    "common": {
+      "opensInNewTab": "(opens in a new tab)"
+    },
+    "remoteMcp": {
+      "includeRequestingAgent": "Include the requesting agent or choose all agents to continue this task.",
+      "disconnecting": "Disconnecting…"
+    },
+    "taskDocument": {
+      "openSourceTask": "Open source task",
+      "reviewedRevisionUnavailable": "Reviewed revision unavailable",
+      "reviewedRevisionMissing": "The exact reviewed revision could not be found. The current version has not been substituted.",
+      "closeOrChoose": "Close this tab or choose another document.",
+      "reviewedVersion": "Reviewed version"
+    },
+    "taskSidePanel": {
+      "conversationDocuments": "Conversation documents"
+    },
+    "connectFlow": {
+      "waitingForAuth": "Waiting for auth…"
+    },
+    "connectionIntent": {
+      "toolsForOne": "{{count}} tool for {{agentName}}",
+      "toolsForOther": "{{count}} tools for {{agentName}}",
+      "accessAppliesOnly": "Access applies to {{agentName}} only{{suffix}}.",
+      "askFirstOne": "{{count}} still asks you first",
+      "askFirstOther": "{{count}} still ask you first",
+      "newConnectionsDefault": "New connections default to all agents; you can choose fewer during setup. Reusing an account adds access for this agent.",
+      "retryMessage": "Authorization didn’t finish. Your previous choices are safe; try again.",
+      "authorizing": "Authorizing…",
+      "requestedBy": "Requested by {{agentName}}.",
+      "grantAccessPrefix": "Grant {{agentName}} access to ",
+      "grantAccessSuffix": "?"
+    },
+    "setupFlow": {
+      "signInWindowClosed": "The sign-in window closed. Try again to finish connecting.",
+      "includeRequestingAgent": "Include the requesting agent when choosing specific agents.",
+      "cloudUnreachable": "Paperclip couldn’t reach Paperclip Cloud to start {{name}} sign-in. Try again in a moment.",
+      "cloudMisconfigured": "{{name}} sign-in through Paperclip Cloud isn’t set up on this instance. Ask your instance administrator to finish the Paperclip Cloud settings.",
+      "secureSignIn": "Secure sign-in",
+      "whoConnectionActsAs": "Who this connection acts as",
+      "whichAgentUsesConnection": "Which agent uses this connection?",
+      "summary": {
+        "availableOnlyToChosenAgent": "available only to the chosen agent",
+        "chooseTheOneAgent": "choose the one agent that uses it",
+        "noIdentityRequired": "No identity required"
+      },
+      "cancelSignInFailed": "Couldn’t cancel sign-in",
+      "cancelSignInFailedBody": "{{reason}} Click Cancel to try again.",
+      "authorizationNotConfirmed": "Authorization has not been confirmed yet. Try again.",
+      "googleSignInCloudOnly": "Connecting Google through Paperclip works only on Paperclip Cloud. On your own Paperclip server, connect Google with your own Google OAuth client.",
+      "googleOAuthClientGuide": "How to set up a Google OAuth client"
+    }
+  }
+}

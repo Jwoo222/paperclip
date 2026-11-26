@@ -4,6 +4,7 @@ import { decisionModelsApi } from "@/api/decision-models";
 import { Link } from "@/lib/router";
 import { formatDateTime, formatTokens, formatDetailedCents } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { t } from "@/i18n";
 
 export function DecisionHistoryTable({ entries, fastResponse = false, fastResponsesEnabled = true }: { entries: (DecisionHistoryEntry & { publicationStatus?: string; connectionName?: string | null })[]; fastResponse?: boolean; fastResponsesEnabled?: boolean }) {
@@ -16,7 +17,7 @@ export function DecisionHistoryTable({ entries, fastResponse = false, fastRespon
         <td className="px-3 py-3"><div className="whitespace-nowrap">{formatDateTime(row.startedAt)}</div><div className="text-xs text-muted-foreground">{row.feature === "settings.test" ? t("upgrade1029NewComponents.decisionHistory.setupTest") : row.feature}</div></td>
         <td className="px-3 py-3">{row.actorType === "system" ? t("upgrade1029NewComponents.decisionHistory.paperclipServices") : row.userName ?? (row.responsibleUserId === "local-board" ? t("taskDetail.board") : t("upgrade1029NewComponents.decisionHistory.formerUser"))}</td>
         <td className="px-3 py-3">{row.issueId ? <Link className="underline underline-offset-4" to={`/issues/${row.issueIdentifier ?? row.issueId}`}>{row.issueIdentifier ?? t("issueProperties.viewTask")}</Link> : "—"}</td>
-        {fastResponse && <td className="px-3 py-3">{row.connectionName ?? (row.connectionId ? t("upgrade1029NewComponents.decisionHistory.removedConnection") : "—")}</td>}
+        {fastResponse && <td className={`px-3 py-3 ${ANALYTICS_MASK_CLASS}`}>{row.connectionName ?? (row.connectionId ? t("upgrade1029NewComponents.decisionHistory.removedConnection") : "—")}</td>}
         <td className="px-3 py-3 font-mono text-xs">{row.model}</td>
         <td className="px-3 py-3"><div>{row.status === "succeeded" ? t("statusResidualRound3.status.succeeded") : row.status === "running" ? t("statusResidualRound3.status.running") : row.status === "unknown" ? t("upgrade1029NewComponents.decisionHistory.unresolved") : row.status === "skipped" ? t("statusResidualRound3.status.skipped") : row.status === "pending" ? t("taskDetailExtra.pending") : t("newUi.k031a8f0f659d")}</div>{row.publicationStatus && <div className="text-xs text-muted-foreground">{row.publicationStatus}</div>}{row.errorCode && <div className="text-xs text-muted-foreground">{row.errorCode.replaceAll("_", " ")}</div>}</td>
         <td className="px-3 py-3 font-mono">{row.durationMs === null ? "—" : `${(row.durationMs / 1000).toFixed(1)}s`}</td>

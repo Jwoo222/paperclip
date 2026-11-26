@@ -1,0 +1,67 @@
+{
+  "upgrade1126C05": {
+    "routinesToolbar": {
+      "sortRoutines": "Sort routines",
+      "filterRoutines": "Filter routines",
+      "filterRoutinesCount": "Filter routines ({{count}})",
+      "clear": "Clear",
+      "filterEnabled": "Enabled",
+      "filterSource": "Source",
+      "noOptions": "No options",
+      "groupRoutines": "Group routines",
+      "routineColumns": "Routine columns",
+      "resetColumns": "Reset columns",
+      "viewAllTasks": "View all tasks"
+    },
+    "runWorkspaceSourceInspection": {
+      "notInspected": "Source not inspected: this record exceeds the inspection limit."
+    },
+    "runnerInspector": {
+      "actionLoadInspection": "load the runner inspection",
+      "actionDeleteRawTrace": "delete the raw trace"
+    },
+    "sidebar": {
+      "unreadChats": "unread chats",
+      "organization": "Organization"
+    },
+    "taskStatus": {
+      "backlog": "Backlog",
+      "todo": "Todo",
+      "inProgress": "In Progress",
+      "inReview": "In Review",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "blocked": "Blocked",
+      "idle": "Idle",
+      "monitoring": "Monitoring"
+    },
+    "summarySlotCard": {
+      "actionLoadSummary": "load the summary"
+    },
+    "taskList": {
+      "showMoreTasks": "Show more tasks"
+    },
+    "taskChatThread": {
+      "swarmDidNotStart": "Swarm did not start",
+      "swarmDidNotFinish": "Swarm did not finish",
+      "providerRejectedNamedModel": "The provider rejected the model \"{{model}}\".",
+      "swarmDidNotStartDetail": "Swarm did not start, and nothing was changed. Send /swarm again to try once more.",
+      "routineOffer": "Routine offer",
+      "proposedBar": "Proposed bar",
+      "proposedAutomation": "Proposed automation",
+      "proposedDashboardChanges": "Proposed dashboard changes",
+      "diskFull": "Disk full",
+      "diskFullDetail": "The agent filled the disk of its computer, so the run stopped. Ask the agent to use less disk space, then retry.",
+      "loadingTaskHistory": "Loading task history…"
+    },
+    "stalledReviewActions": {
+      "reviewApproved": "Review approved — issue marked done.",
+      "changesRequested": "Changes requested — issue returned to the assignee.",
+      "sentBack": "Sent back to work — issue returned to the assignee."
+    },
+    "subscriptionCostCard": {
+      "excludeFromOrganization": "Exclude from this organization",
+      "dialogDescription": "Current monthly costs for accounts visible to you. Token totals cover company work in the selected period."
+    }
+  }
+}

@@ -142,7 +142,7 @@ function workspaceStatusLabel(status: string) {
         ? t("taskDetailExtra.workspaceStatusInReview")
         : status === "archived"
           ? t("taskDetailExtra.workspaceStatusArchived")
-          : status;
+          : status.replace(/_/g, " ");
 }
 
 function statusBadge(status: string) {
@@ -268,15 +268,11 @@ export function IssueWorkspaceCard({
 
   const [draftSelection, setDraftSelection] = useState(currentSelection);
   const [draftExecutionWorkspaceId, setDraftExecutionWorkspaceId] = useState(issue.executionWorkspaceId ?? "");
-  const projectEnvironmentId = environmentsEnabled
-    ? project?.executionWorkspacePolicy?.environmentId ?? null
-    : null;
   const currentReusableEnvironmentId = selectedReusableExecutionWorkspace?.config?.environmentId ?? null;
   const currentEnvironmentId = environmentsEnabled
     ? (
         (currentSelection === "reuse_existing" && currentReusableEnvironmentId)
         ?? workspace?.config?.environmentId
-        ?? projectEnvironmentId
       )
     : null;
   const currentEnvironment =
@@ -425,8 +421,6 @@ export function IssueWorkspaceCard({
               {t("taskDetailExtra.environment")} <span className="text-foreground">{currentEnvironment?.name ?? currentEnvironmentId}</span>
               {currentSelection === "reuse_existing" && currentReusableEnvironmentId === currentEnvironmentId
                 ? t("taskDetailExtra.reusedWorkspace")
-                : !issue.executionWorkspaceSettings?.environmentId && projectEnvironmentId === currentEnvironmentId
-                ? t("taskDetailExtra.projectDefaultSuffix")
                 : null}
             </div>
           )}

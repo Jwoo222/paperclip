@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "@/lib/router";
 import { accessApi } from "../api/access";
 import { authApi } from "../api/auth";
+import { describeError } from "../api/errors";
+import { QueryErrorState, useQueryView } from "../components/QueryView";
 import { queryKeys } from "../lib/queryKeys";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,14 +25,13 @@ export function BoardClaimPage() {
   const sessionQuery = useQuery({
     queryKey: queryKeys.auth.session,
     queryFn: () => authApi.getSession(),
-    retry: false,
   });
   const statusQuery = useQuery({
     queryKey: ["board-claim", token, code],
     queryFn: () => accessApi.getBoardClaimStatus(token, code),
     enabled: token.length > 0 && code.length > 0,
-    retry: false,
   });
+  const statusView = useQueryView(statusQuery);
 
   const claimMutation = useMutation({
     mutationFn: () => accessApi.claimBoard(token, code),
@@ -51,14 +52,17 @@ export function BoardClaimPage() {
     return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{t("entryLegacy.boardClaim.loading", { defaultValue: "Loading claim challenge..." })}</div>;
   }
 
-  if (statusQuery.error) {
+  if (statusView.kind === "error") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">{t("entryLegacy.boardClaim.unavailableTitle", { defaultValue: "Claim challenge unavailable" })}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {statusQuery.error instanceof Error ? statusQuery.error.message : t("entryLegacy.boardClaim.invalidOrExpired", { defaultValue: "Challenge is invalid or expired." })}
-          </p>
+          <QueryErrorState
+            size="panel"
+            error={statusView.error}
+            action={t("upgrade1126C10.actions.loadBoardClaimChallenge")}
+            onRetry={statusView.retry}
+            retrying={statusView.isFetching}
+          />
         </Card>
       </div>
     );
@@ -106,13 +110,11 @@ export function BoardClaimPage() {
       <Card className="block p-6">
         <h1 className="text-xl font-semibold">{t("entryLegacy.boardClaim.claimTitle", { defaultValue: "Claim Board ownership" })}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This will promote your user to instance admin and migrate organization ownership access from local trusted mode.
+          {t("upgrade1126C10.boardClaim.claimDescription")}
         </p>
 
-        {claimMutation.error && (
-          <p className="mt-3 text-sm text-destructive">
-            {claimMutation.error instanceof Error ? claimMutation.error.message : t("entryLegacy.boardClaim.failed", { defaultValue: "Failed to claim board ownership" })}
-          </p>
+        {claimMutation.isError && ( // query-error-ok: mutation result
+          <p className="mt-3 text-sm text-destructive">{describeError(claimMutation.error).body}</p>
         )}
 
         <Button

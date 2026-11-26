@@ -1,20 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Cloud,
-  Database,
-  ExternalLink,
-  Info,
-  Link2,
-  Loader2,
-  RefreshCw,
-  Search,
-  X,
-  XCircle,
-} from "lucide-react";
+import { ChevronRight, Loader2, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
 import type {
   CompanySecret,
   CompanySecretProviderConfig,
@@ -36,12 +22,12 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -49,8 +35,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { EmptyState } from "../../components/EmptyState";
 import { cn } from "../../lib/utils";
+import { describeError } from "@/api/errors";
 import { t } from "../../i18n";
 
 type Step = "select" | "review" | "result";
@@ -101,89 +87,6 @@ function awsVaultOptions(configs: CompanySecretProviderConfig[]): CompanySecretP
   return configs.filter((vault) => vault.provider === "aws_secrets_manager");
 }
 
-function statusToneClasses(status: RemoteSecretImportCandidate["status"]) {
-  switch (status) {
-    case "duplicate":
-      return "text-muted-foreground border-border/60";
-    case "conflict":
-      return "text-amber-600 border-amber-500/40 dark:text-amber-400";
-    case "ready":
-    default:
-      return "text-emerald-600 border-emerald-500/40 dark:text-emerald-400";
-  }
-}
-
-function statusBadgeLabel(status: RemoteSecretImportCandidate["status"]) {
-  switch (status) {
-    case "duplicate":
-      return t("secretsSupport.imported");
-    case "conflict":
-      return t("secretsSupport.conflict");
-    case "ready":
-    default:
-      return t("secretsSupport.ready");
-  }
-}
-
-function StatusBadge({
-  status,
-}: {
-  status: RemoteSecretImportCandidate["status"];
-}) {
-  const Icon =
-    status === "conflict"
-      ? AlertTriangle
-      : status === "duplicate"
-        ? Link2
-        : CheckCircle2;
-  return (
-    <Badge variant="outline" className={cn("gap-1 px-1.5 py-0 font-normal", statusToneClasses(status))}>
-      <Icon className="h-3 w-3" />
-      {statusBadgeLabel(status)}
-    </Badge>
-  );
-}
-
-function RowResultBadge({ status }: { status: RemoteSecretImportRowResult["status"] }) {
-  switch (status) {
-    case "imported":
-      return (
-        <Badge
-          variant="outline"
-          className="gap-1 px-1.5 py-0 font-normal text-emerald-600 border-emerald-500/40 dark:text-emerald-400"
-        >
-          <CheckCircle2 className="h-3 w-3" /> {t("secretsSupport.created")}
-        </Badge>
-      );
-    case "skipped":
-      return (
-        <Badge
-          variant="outline"
-          className="gap-1 px-1.5 py-0 font-normal text-muted-foreground border-border/60"
-        >
-          <Link2 className="h-3 w-3" /> {t("secretsSupport.skipped")}
-        </Badge>
-      );
-    case "error":
-    default:
-      return (
-        <Badge
-          variant="outline"
-          className="gap-1 px-1.5 py-0 font-normal text-destructive border-destructive/40"
-        >
-          <XCircle className="h-3 w-3" /> {t("secretsSupport.failed")}
-        </Badge>
-      );
-  }
-}
-
-function middleTruncate(value: string, max = 60) {
-  if (value.length <= max) return value;
-  const head = Math.floor((max - 1) / 2);
-  const tail = max - 1 - head;
-  return `${value.slice(0, head)}…${value.slice(value.length - tail)}`;
-}
-
 function formatRelativeShort(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -202,11 +105,7 @@ function formatRelativeShort(value: string | null | undefined): string {
 }
 
 function readableErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message || `Request failed: ${error.status}`;
-  }
-  if (error instanceof Error) return error.message;
-  return t("secretsSupport.unexpectedError");
+  return describeError(error).body;
 }
 
 function apiErrorCode(error: ApiError): string | null {
@@ -226,7 +125,7 @@ function isPermissionError(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
   if (apiErrorCode(error) === "access_denied") return true;
   if (error.status === 401 || error.status === 403) return true;
-  const message = error.message.toLowerCase();
+  const message = error.message.toLowerCase(); // query-error-ok: classifies the failure, nothing is rendered here
   return (
     message.includes("accessdenied") ||
     message.includes("access denied") ||
@@ -237,7 +136,7 @@ function isPermissionError(error: unknown): boolean {
 function isThrottlingError(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
   if (apiErrorCode(error) === "throttled") return true;
-  const message = error.message.toLowerCase();
+  const message = error.message.toLowerCase(); // query-error-ok: classifies the failure, nothing is rendered here
   return message.includes("throttl") || message.includes("toomanyrequests");
 }
 
@@ -266,43 +165,83 @@ function safeImportProviderMetadata(
   return Object.keys(safe).length > 0 ? safe : null;
 }
 
+interface DraftError {
+  field: "name" | "key" | "description";
+  message: string;
+}
+
 function validateDraftRow(
   draft: DraftSelection,
   existing: CompanySecret[],
   otherDrafts: DraftSelection[],
-): string | null {
-  if (!draft.name.trim()) return t("secretsSupport.nameRequired");
-  if (draft.name.length > 160) return t("secretsSupport.nameMax");
-  if (!draft.key.trim()) return t("secretsSupport.keyRequired");
-  if (!KEY_PATTERN.test(draft.key)) {
-    return t("secretsSupport.keyPattern");
+): DraftError | null {
+  if (!draft.name.trim()) return { field: "name", message: t("upgrade1126C18.importVault.giveName") };
+  if (draft.name.length > 160) {
+    return { field: "name", message: t("upgrade1126C18.importVault.nameMax") };
   }
-  if (draft.key.length > 120) return t("secretsSupport.keyMax");
-  if (draft.description.length > 500) return t("secretsSupport.descriptionMax");
+  if (!draft.key.trim()) return { field: "key", message: t("upgrade1126C18.importVault.giveKey") };
+  if (!KEY_PATTERN.test(draft.key)) {
+    return {
+      field: "key",
+      message: t("upgrade1126C18.importVault.keyPattern"),
+    };
+  }
+  if (draft.key.length > 120) {
+    return { field: "key", message: t("upgrade1126C18.importVault.keyMax") };
+  }
+  if (draft.description.length > 500) {
+    return {
+      field: "description",
+      message: t("upgrade1126C18.importVault.descriptionMax"),
+    };
+  }
 
   const lowerName = draft.name.trim().toLowerCase();
   const lowerKey = draft.key.trim().toLowerCase();
 
   for (const existingSecret of existing) {
     if (existingSecret.name.trim().toLowerCase() === lowerName) {
-      return t("secretsSupport.nameInUse");
+      return { field: "name", message: t("secretsSupport.nameInUse") };
     }
     if (existingSecret.key.trim().toLowerCase() === lowerKey) {
-      return t("secretsSupport.keyInUse");
+      return { field: "key", message: t("secretsSupport.keyInUse") };
     }
   }
 
   for (const other of otherDrafts) {
     if (other === draft) continue;
     if (other.name.trim().toLowerCase() === lowerName) {
-      return t("secretsSupport.batchNameInUse");
+      return { field: "name", message: t("upgrade1126C18.importVault.batchNameInUse") };
     }
     if (other.key.trim().toLowerCase() === lowerKey) {
-      return t("secretsSupport.batchKeyInUse");
+      return { field: "key", message: t("upgrade1126C18.importVault.batchKeyInUse") };
     }
   }
 
   return null;
+}
+
+/** Pick the singular or plural copy for a count of secrets. */
+function countKey(count: number, base: string): string {
+  return `upgrade1126C18.importVault.${base}${count === 1 ? "One" : "Other"}`;
+}
+
+/**
+ * Render a translated sentence whose {{slots}} are React nodes, keeping each
+ * language's own word order around the embedded elements.
+ */
+function fillSlots(template: string, slots: Record<string, ReactNode>): ReactNode {
+  return template.split(/(\{\{\w+\}\})/).map((part, index) => {
+    const match = /^\{\{(\w+)\}\}$/.exec(part);
+    if (match && Object.hasOwn(slots, match[1]!)) {
+      return <Fragment key={index}>{slots[match[1]!]}</Fragment>;
+    }
+    return part ? <Fragment key={index}>{part}</Fragment> : null;
+  });
+}
+
+function defaultFailureReason() {
+  return t("upgrade1126C18.importVault.defaultFailureReason");
 }
 
 function normalizeDraftKey(input: string): string {
@@ -358,6 +297,12 @@ export function ImportFromVaultDialog({
 
   const [selection, setSelection] = useState<Map<string, DraftSelection>>(new Map());
   const [importResult, setImportResult] = useState<RemoteSecretImportResult | null>(null);
+  // Rows that finished (imported or skipped) across every attempt in this session.
+  const [completedRows, setCompletedRows] = useState<RemoteSecretImportRowResult[]>([]);
+  // Why each remaining row failed on the last attempt, by external reference.
+  const [failures, setFailures] = useState<Map<string, string>>(new Map());
+  // True after the primary button was pressed while the step could not proceed.
+  const [attempted, setAttempted] = useState(false);
 
   // Reset state on open transition.
   useEffect(() => {
@@ -368,6 +313,9 @@ export function ImportFromVaultDialog({
     setPreviewError(null);
     setSelection(new Map());
     setImportResult(null);
+    setCompletedRows([]);
+    setFailures(new Map());
+    setAttempted(false);
     setShowOnlySelected(false);
     const next = pickDefaultVault(providerConfigs, initialProviderConfigId);
     setVaultId(next);
@@ -455,8 +403,8 @@ export function ImportFromVaultDialog({
 
   const draftList = useMemo(() => Array.from(selection.values()), [selection]);
 
-  const reviewErrors = useMemo<Map<string, string>>(() => {
-    const errors = new Map<string, string>();
+  const reviewErrors = useMemo<Map<string, DraftError>>(() => {
+    const errors = new Map<string, DraftError>();
     for (const draft of draftList) {
       const error = validateDraftRow(draft, existingSecrets, draftList);
       if (error) errors.set(draft.candidate.externalRef, error);
@@ -465,17 +413,34 @@ export function ImportFromVaultDialog({
   }, [draftList, existingSecrets]);
 
   const blockedReviewCount = reviewErrors.size;
-  const readyReviewCount = draftList.length - blockedReviewCount;
+  const vaultName =
+    awsVaults.find((vault) => vault.id === vaultId)?.displayName ?? t("upgrade1126C18.importVault.yourVault");
 
   const importMutation = useMutation({
     mutationFn: (input: RemoteImportInput) => secretsApi.remoteImport(companyId, input),
     onSuccess: (result) => {
+      const failedRows = result.results.filter((row) => row.status === "error");
+      const failedRefs = new Set(failedRows.map((row) => row.externalRef));
       setImportResult(result);
-      setStep("result");
+      setCompletedRows((prev) => [
+        ...prev,
+        ...result.results.filter((row) => row.status !== "error"),
+      ]);
+      setFailures(
+        new Map(failedRows.map((row) => [row.externalRef, row.reason ?? defaultFailureReason()])),
+      );
+      // Finished rows leave the list; the ones that failed stay to be fixed and retried.
+      setSelection((prev) => {
+        const next = new Map<string, DraftSelection>();
+        for (const [ref, draft] of prev) {
+          if (failedRefs.has(ref)) next.set(ref, draft);
+        }
+        return next;
+      });
+      setAttempted(false);
+      setStep(failedRows.length > 0 ? "review" : "result");
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.list(companyId) });
       onImportComplete?.(result);
-      const vaultName =
-        awsVaults.find((vault) => vault.id === vaultId)?.displayName ?? "AWS";
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
           title: t("adapterImportVault.importFailed"),
@@ -484,8 +449,12 @@ export function ImportFromVaultDialog({
         });
       } else {
         toast.pushToast({
-          title: result.errorCount > 0 ? t("adapterImport.vault.importCompletedWithErrors") : t("adapterImport.vault.importComplete"),
-          body: `${result.importedCount} created · ${result.skippedCount} skipped · ${result.errorCount} failed`,
+          title: result.errorCount > 0 ? t("upgrade1126C18.importVault.someNotImported") : t("adapterImport.vault.importComplete"),
+          body: t("upgrade1126C18.importVault.resultBody", {
+            imported: result.importedCount,
+            skipped: result.skippedCount,
+            failed: result.errorCount,
+          }),
           tone: result.errorCount > 0 ? "warn" : "success",
         });
       }
@@ -506,7 +475,6 @@ export function ImportFromVaultDialog({
 
   function handleRefresh() {
     if (!vaultId || step !== "select") return;
-    let cancelled = false;
     const requestId = ++requestIdRef.current;
     setPreviewLoading(true);
     setPreviewError(null);
@@ -518,15 +486,15 @@ export function ImportFromVaultDialog({
         pageSize: PAGE_SIZE,
       })
       .then((result) => {
-        if (cancelled || requestId !== requestIdRef.current) return;
+        if (requestId !== requestIdRef.current) return;
         setPreview({ candidates: result.candidates, nextToken: result.nextToken });
       })
       .catch((error) => {
-        if (cancelled || requestId !== requestIdRef.current) return;
+        if (requestId !== requestIdRef.current) return;
         setPreviewError(error);
       })
       .finally(() => {
-        if (cancelled || requestId !== requestIdRef.current) return;
+        if (requestId !== requestIdRef.current) return;
         setPreviewLoading(false);
       });
   }
@@ -553,7 +521,7 @@ export function ImportFromVaultDialog({
       })
       .catch((error) => {
         toast.pushToast({
-          title: t("adapterImportVault.loadMoreFailed"),
+          title: t("upgrade1126C18.importVault.loadMoreFailed"),
           body: readableErrorMessage(error),
           tone: "error",
         });
@@ -615,17 +583,30 @@ export function ImportFromVaultDialog({
     if (importMutation.isPending) return;
     if (!force && step !== "result" && selection.size > 0 && !importResult) {
       const ok = window.confirm(
-        `Discard ${selection.size} pending import${selection.size === 1 ? "" : "s"}?`,
+        t(countKey(selection.size, "discard"), { count: selection.size }),
       );
       if (!ok) return;
     }
     onOpenChange(false);
   }
 
+  function handleContinue() {
+    if (totalSelected === 0) {
+      setAttempted(true);
+      return;
+    }
+    setAttempted(false);
+    setStep("review");
+  }
+
   function handleSubmitImport() {
     if (!vaultId || importMutation.isPending) return;
-    if (blockedReviewCount > 0) return;
     if (draftList.length === 0) return;
+    if (blockedReviewCount > 0) {
+      setAttempted(true);
+      return;
+    }
+    setAttempted(false);
     const items: RemoteImportSelectionInput[] = draftList.map((draft) => ({
       externalRef: draft.candidate.externalRef,
       name: draft.name.trim(),
@@ -636,6 +617,40 @@ export function ImportFromVaultDialog({
     }));
     importMutation.mutate({ providerConfigId: vaultId, secrets: items });
   }
+
+  const importing = importMutation.isPending;
+  // After an attempt left failures behind, the naming step becomes the place to fix and retry them.
+  const retrying = step === "review" && importResult !== null;
+  const importedTotal = completedRows.filter((row) => row.status === "imported").length;
+
+  const title =
+    step === "select"
+      ? t("upgrade1126C18.importVault.titleSelect")
+      : step === "review"
+        ? t(countKey(draftList.length, "titleReview"), { count: draftList.length })
+        : importedTotal > 0
+          ? t(countKey(importedTotal, "titleImported"), { count: importedTotal })
+          : t("upgrade1126C18.importVault.titleNothing");
+  const description =
+    step === "select"
+      ? t("upgrade1126C18.importVault.descSelect")
+      : step === "review"
+        ? t("upgrade1126C18.importVault.descReview")
+        : importedTotal > 0
+          ? t("upgrade1126C18.importVault.descImported")
+          : t("upgrade1126C18.importVault.descNothing");
+
+  const blockedMessage =
+    !attempted || importing
+      ? null
+      : step === "select" && totalSelected === 0 && !noEligibleVaults
+        ? t("upgrade1126C18.importVault.blockedSelect")
+        : step === "review" && blockedReviewCount > 0
+          ? t(countKey(blockedReviewCount, "blockedReview"), { count: blockedReviewCount })
+          : null;
+
+  const showContinue =
+    step === "select" && !noEligibleVaults && !(Boolean(previewError) && totalSelected === 0);
 
   return (
     <Dialog
@@ -649,39 +664,21 @@ export function ImportFromVaultDialog({
       }}
     >
       <DialogContent
-        showCloseButton={false}
-        className="flex max-h-(--sz-85vh) flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
+        className="flex max-h-(--sz-85vh) flex-col gap-4 overflow-hidden p-5 sm:max-w-2xl sm:p-6"
         data-testid="import-from-vault-dialog"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-border/60 px-5 py-4">
-          <div className="flex flex-col gap-1">
-            <DialogTitle className="text-base font-semibold">
-              {t("secretsSupport.importFromAws")}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t("secretsSupport.importFromAwsDescription")}
-            </DialogDescription>
-            <Stepper step={step} />
-          </div>
-          <button
-            type="button"
-            className="rounded-sm text-muted-foreground transition-opacity hover:opacity-100 opacity-70"
-            onClick={() => handleClose()}
-            aria-label={t("secretsSupport.closeImportDialog")}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </header>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
 
-        <div
-          className="flex min-h-0 flex-1 flex-col overflow-hidden"
-          aria-live="polite"
-        >
+        <div className="flex min-h-0 flex-1 flex-col gap-4" aria-live="polite">
           {step === "select" && (
             <SelectStep
-              awsVaults={awsVaults}
               eligible={eligible}
+              hasOtherVaults={awsVaults.length > 0}
               vaultId={vaultId}
+              vaultName={vaultName}
               onVaultChange={handleVaultChange}
               searchInput={searchInput}
               onSearchInput={setSearchInput}
@@ -710,123 +707,90 @@ export function ImportFromVaultDialog({
             <ReviewStep
               drafts={draftList}
               reviewErrors={reviewErrors}
+              failures={failures}
+              completedRows={completedRows}
+              retrying={retrying}
               updateDraft={updateDraft}
               removeDraft={removeDraft}
-              importing={importMutation.isPending}
+              importing={importing}
             />
           )}
-          {step === "result" && importResult && (
-            <ResultStep result={importResult} draftList={draftList} />
-          )}
+          {step === "result" && <ResultList rows={completedRows} />}
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-border/60 bg-muted/20 px-5 py-3">
-          <FooterStatus
-            step={step}
-            totalSelected={totalSelected}
-            readyReviewCount={readyReviewCount}
-            blockedReviewCount={blockedReviewCount}
-            result={importResult}
-          />
-          <div className="flex items-center gap-2">
-            {step !== "result" && (
-              <Button variant="ghost" size="sm" onClick={() => handleClose()}>
-                {t("secretsMain.actions.cancel")}
-              </Button>
-            )}
-            {step === "review" && (
+        {blockedMessage && (
+          <p role="alert" className="text-sm text-destructive" data-testid="import-blocked-message">
+            {blockedMessage}
+          </p>
+        )}
+
+        <footer
+          className={cn(
+            "flex items-center gap-3",
+            step === "result" ? "justify-end" : "justify-between",
+          )}
+        >
+          {step === "select" && (
+            <Button type="button" variant="ghost" onClick={() => handleClose()}>
+              {t("secretsMain.actions.cancel")}
+            </Button>
+          )}
+          {step === "review" &&
+            (retrying ? (
               <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setStep("select")}
-                disabled={importMutation.isPending}
+                type="button"
+                variant="ghost"
+                onClick={() => handleClose(true)}
+                disabled={importing}
+              >
+                {t("companySkills.close")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setAttempted(false);
+                  setStep("select");
+                }}
+                disabled={importing}
               >
                 {t("secretsSupport.back")}
               </Button>
-            )}
-            {step === "select" && (
-              <Button
-                size="sm"
-                onClick={() => setStep("review")}
-                disabled={totalSelected === 0}
-              >
-                {t("secretsSupport.continueReview")}
-              </Button>
-            )}
-            {step === "review" && (
-              <Button
-                size="sm"
-                onClick={handleSubmitImport}
-                disabled={
-                  draftList.length === 0 ||
-                  blockedReviewCount > 0 ||
-                  importMutation.isPending
-                }
-              >
-                {importMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> {t("secretsSupport.importing")}
-                  </>
-                ) : (
-                  t("secretsSupport.importCount", { count: draftList.length })
-                )}
-              </Button>
-            )}
-            {step === "result" && (
-              <Button size="sm" onClick={() => handleClose(true)}>
-                {t("secretsSupport.done")}
-              </Button>
-            )}
-          </div>
+            ))}
+          {showContinue && (
+            <Button type="button" onClick={handleContinue}>
+              {totalSelected > 0 ? t("upgrade1126C18.importVault.continueWith", { count: totalSelected }) : t("appsConnect.common.continue")}
+            </Button>
+          )}
+          {step === "review" && draftList.length > 0 && (
+            <Button type="button" onClick={handleSubmitImport} disabled={importing}>
+              {importing && <Loader2 className="animate-spin" aria-hidden />}
+              {importing
+                ? t("secretsSupport.importing")
+                : retrying
+                  ? t("adapterImport.skills.tryAgain")
+                  : t(countKey(draftList.length, "importCount"), { count: draftList.length })}
+            </Button>
+          )}
+          {step === "result" && (
+            <Button type="button" onClick={() => handleClose(true)}>
+              {t("secretsSupport.done")}
+            </Button>
+          )}
         </footer>
       </DialogContent>
     </Dialog>
   );
 }
 
-function Stepper({ step }: { step: Step }) {
-  const steps: { id: Step; label: string }[] = [
-    { id: "select", label: t("secretsSupport.select") },
-    { id: "review", label: t("secretsSupport.review") },
-    { id: "result", label: t("secretsSupport.result") },
-  ];
-  const activeIndex = steps.findIndex((s) => s.id === step);
-  return (
-    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-      {steps.map((s, index) => (
-        <span key={s.id} className="flex items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex h-4 w-4 items-center justify-center rounded-full border text-(length:--text-nano)",
-              index === activeIndex
-                ? "border-primary bg-primary text-primary-foreground"
-                : index < activeIndex
-                  ? "border-primary text-primary"
-                  : "border-border/60",
-            )}
-          >
-            {index + 1}
-          </span>
-          <span
-            className={cn(
-              index === activeIndex ? "text-foreground font-medium" : undefined,
-            )}
-          >
-            {s.label}
-          </span>
-          {index < steps.length - 1 && (
-            <span className="text-muted-foreground/60">›</span>
-          )}
-        </span>
-      ))}
-    </div>
-  );
-}
+const linkClass = "underline underline-offset-4 hover:text-foreground";
 
 interface SelectStepProps {
-  awsVaults: CompanySecretProviderConfig[];
   eligible: CompanySecretProviderConfig[];
+  hasOtherVaults: boolean;
   vaultId: string | null;
+  vaultName: string;
   onVaultChange: (id: string) => void;
   searchInput: string;
   onSearchInput: (value: string) => void;
@@ -853,9 +817,10 @@ interface SelectStepProps {
 
 function SelectStep(props: SelectStepProps) {
   const {
-    awsVaults,
     eligible,
+    hasOtherVaults,
     vaultId,
+    vaultName,
     onVaultChange,
     searchInput,
     onSearchInput,
@@ -882,294 +847,245 @@ function SelectStep(props: SelectStepProps) {
 
   if (noEligibleVaults) {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6" data-testid="select-empty-vaults">
-        <EmptyState
-          icon={Cloud}
-          message={t("adapterImportVault.noVault")}
-          action={onManageVaults ? t("adapterImportVault.manageVaults") : undefined}
-          onAction={onManageVaults}
-        />
-      </div>
+      <p className="text-sm text-muted-foreground" data-testid="select-empty-vaults">
+        {hasOtherVaults
+          ? t("upgrade1126C18.importVault.noVaultReady")
+          : t("upgrade1126C18.importVault.noVaultConnected")}{" "}
+        {onManageVaults && (
+          <button type="button" className={linkClass} onClick={onManageVaults}>
+            {hasOtherVaults ? t("upgrade1126C18.importVault.checkVaults") : t("upgrade1126C18.importVault.connectVault")}
+          </button>
+        )}
+      </p>
     );
   }
 
   const showSearchSpinner = previewLoading && Boolean(debouncedQuery);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-5 py-3">
-        <label className="text-xs uppercase tracking-wide text-muted-foreground">{t("secretsMain.labels.providerVault")}</label>
-        {awsVaults.length === 1 && eligible.length === 1 ? (
-          <span className="text-xs font-medium" data-testid="vault-static-label">
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        {eligible.length === 1 && (
+          <span className="shrink-0 text-sm text-muted-foreground" data-testid="vault-static-label">
             {eligible[0].displayName}
           </span>
-        ) : (
-          <Select
-            value={vaultId ?? undefined}
-            onValueChange={onVaultChange}
-          >
-            <SelectTrigger size="sm" className="text-xs" aria-label={t("secretsSupport.selectAwsVault")}>
-              <SelectValue placeholder={t("secretsSupport.selectAwsVault")} />
+        )}
+        {eligible.length > 1 && (
+          <Select value={vaultId ?? undefined} onValueChange={onVaultChange}>
+            <SelectTrigger aria-label={t("secretsMain.vault.label")}>
+              <SelectValue placeholder={t("upgrade1126C18.importVault.chooseVault")} />
             </SelectTrigger>
             <SelectContent>
-              {awsVaults.map((vault) => {
-                const blocked = !isAwsSelectable(vault);
-                return (
-                  <SelectItem
-                    key={vault.id}
-                    value={vault.id}
-                    disabled={blocked}
-                    aria-disabled={blocked}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span>{vault.displayName}</span>
-                      {vault.isDefault && (
-                        <Badge variant="outline" className="px-1 py-0 text-(length:--text-nano)">
-                          {t("adapterImportVault.default")}
-                        </Badge>
-                      )}
-                      {vault.status === "warning" && (
-                        <Badge variant="outline" className="px-1 py-0 text-(length:--text-nano) text-amber-500 border-amber-500/40">
-                          {t("adapterImportVault.warning")}
-                        </Badge>
-                      )}
-                      {blocked && (
-                        <Badge variant="outline" className="px-1 py-0 text-(length:--text-nano) text-muted-foreground">
-                          {vault.status === "coming_soon"
-                            ? t("adapterImportVault.comingSoon")
-                            : vault.status}
-                        </Badge>
-                      )}
-                    </span>
-                  </SelectItem>
-                );
-              })}
+              {eligible.map((vault) => (
+                <SelectItem key={vault.id} value={vault.id}>
+                  {vault.displayName}
+                  {vault.isDefault ? ` · ${t("adapterImportVault.default")}` : ""}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         )}
-
-        <div className="relative ml-auto w-64">
-          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative min-w-48 flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             value={searchInput}
             onChange={(event) => onSearchInput(event.target.value)}
-            placeholder={t("secretsSupport.searchRemotePlaceholder")}
-            className="pl-7 pr-7 text-xs"
-            aria-label={t("secretsSupport.searchRemoteSecrets")}
+            placeholder={t("upgrade1126C18.importVault.searchPlaceholder")}
+            className="pl-9 pr-9"
+            aria-label={t("upgrade1126C18.importVault.searchAria")}
             data-testid="vault-search"
           />
           {showSearchSpinner && (
-            <Loader2 className="absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
+            <Loader2
+              className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
+              aria-hidden
+            />
           )}
         </div>
-
         <Button
-          variant="outline"
-          size="sm"
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground"
           onClick={onRefresh}
           disabled={previewLoading || !vaultId}
-          aria-label={t("secretsSupport.refreshRemoteSecrets")}
+          aria-label={t("upgrade1126C18.importVault.refreshList")}
         >
-          <RefreshCw className={cn("h-3.5 w-3.5", previewLoading && "animate-spin")} />
+          <RefreshCw className={cn(previewLoading && "animate-spin")} aria-hidden />
         </Button>
       </div>
 
       {selectedNotVisible > 0 && (
-        <div className="flex items-center justify-between border-b border-border/60 bg-muted/20 px-5 py-1.5 text-xs text-muted-foreground">
-          <span>
-            {t("adapterImportVault.selectedNotVisible", { selected: selection.size, count: selectedNotVisible })}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-xs"
+        <p className="text-xs text-muted-foreground">
+          {t(countKey(selectedNotVisible, "hiddenBySearch"), { selected: selection.size, count: selectedNotVisible })}{" "}
+          <button
+            type="button"
+            className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
             {showOnlySelected ? t("adapterImportVault.showAll") : t("adapterImportVault.showSelected")}
-          </Button>
-        </div>
+          </button>
+        </p>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto" data-testid="vault-table-scroll">
-        {previewError ? (
-          <PreviewErrorBanner error={previewError} onRetry={onRefresh} />
-        ) : previewLoading && candidates.length === 0 ? (
-          <SkeletonRows rows={8} />
-        ) : candidates.length === 0 ? (
-          <EmptyCandidates query={debouncedQuery} />
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 text-left">
-                  <Checkbox
-                    checked={headerCheckboxState}
-                    onCheckedChange={() => toggleAllLoaded()}
-            aria-label={t("adapterImport.vault.selectAll", { count: selectableInLoaded.length })}
-                    disabled={selectableInLoaded.length === 0}
-                  />
-                </th>
-                <th className="px-2 py-2 text-left font-medium">{t("secretsSupport.remoteName")}</th>
-                <th className="px-2 py-2 text-left font-medium">{t("secretsSupport.reference")}</th>
-                <th className="px-2 py-2 text-left font-medium">{t("secretsSupport.lastChanged")}</th>
-                <th className="px-2 py-2 text-left font-medium">{t("secretsSupport.suggestedName")}</th>
-                <th className="px-2 py-2 text-left font-medium">{t("secretsSupport.state")}</th>
-              </tr>
-            </thead>
-            <tbody data-testid="vault-table-body">
-              {visibleCandidates.map((candidate) => {
-                const isSelected = selection.has(candidate.externalRef);
-                const meta = (candidate.providerMetadata ?? {}) as Record<string, unknown>;
-                const lastChanged =
-                  typeof meta.lastChangedAt === "string"
-                    ? meta.lastChangedAt
-                    : typeof meta.lastChangedDate === "string"
-                      ? meta.lastChangedDate
-                      : null;
-                return (
-                  <tr
-                    key={candidate.externalRef}
-                    className={cn(
-                      "border-b border-border/60 transition-colors",
-                      candidate.importable
-                        ? "cursor-pointer hover:bg-accent/40"
-                        : "cursor-not-allowed text-muted-foreground",
-                      isSelected && "bg-accent/60",
-                    )}
-                    onClick={() => toggleRow(candidate)}
-                    data-testid={`vault-row-${candidate.externalRef}`}
-                    data-row-state={candidate.status}
-                  >
-                    <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={() => toggleRow(candidate)}
-                        disabled={!candidate.importable}
-                        aria-label={t("adapterImportVault.select", { name: candidate.remoteName })}
-                      />
-                    </td>
-                    <td className="px-2 py-2.5">
-                      <div className="text-sm font-medium leading-tight">{candidate.remoteName}</div>
-                    </td>
-                    <td className="px-2 py-2.5 text-xs">
-                      <span
-                        className="font-mono text-muted-foreground"
-                        title={candidate.externalRef}
-                      >
-                        {middleTruncate(candidate.externalRef, 50)}
-                      </span>
-                    </td>
-                    <td className="px-2 py-2.5 text-xs text-muted-foreground">
-                      {formatRelativeShort(lastChanged)}
-                    </td>
-                    <td className="px-2 py-2.5 text-xs font-mono">{candidate.key}</td>
-                    <td className="px-2 py-2.5 text-xs">
-                      <div className="flex items-center gap-1.5">
-                        <StatusBadge status={candidate.status} />
-                        {candidate.status === "duplicate" &&
-                          candidate.conflicts.find((c) => c.type === "exact_reference")?.existingSecretId && (
-                            <span className="text-(length:--text-micro) text-muted-foreground">
-                              {t("adapterImportVault.alreadyImported")}
-                            </span>
-                          )}
-                      </div>
-                      {candidate.status === "conflict" && candidate.conflicts.length > 0 && (
-                        <div className="mt-0.5 text-(length:--text-micro) text-amber-600 dark:text-amber-400">
-                          {candidate.conflicts[0].message}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-              {pageLoading && (
-                <tr>
-                  <td colSpan={6} className="p-0">
-                    <SkeletonRows rows={4} />
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        )}
-
-        {hasNextPage && !previewError && (
-          <div className="flex items-center justify-between border-t border-border/60 px-5 py-2 text-xs text-muted-foreground">
-            <span>
-              {t("adapterImportVault.loaded", { count: candidates.length })}
-              {selectableInLoaded.length > 0 && (
-                <span> · {t("adapterImportVault.selectable", { count: selectableInLoaded.length })}</span>
-              )}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onLoadMore}
-              disabled={pageLoading}
-              data-testid="vault-load-more"
-            >
-              {pageLoading ? (
-                <>
-                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> {t("adapterImportVault.loading")}
-                </>
-              ) : (
-                t("adapterImportVault.loadMore", { count: PAGE_SIZE })
-              )}
-            </Button>
+      {previewError ? (
+        <PreviewError error={previewError} onRetry={onRefresh} onManageVaults={onManageVaults} />
+      ) : previewLoading && candidates.length === 0 ? (
+        <SkeletonRows rows={8} />
+      ) : candidates.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {debouncedQuery
+            ? t("upgrade1126C18.importVault.noMatch", { vault: vaultName, query: debouncedQuery })
+            : t("upgrade1126C18.importVault.noneVisible", { vault: vaultName })}
+        </p>
+      ) : (
+        <div
+          className="flex min-h-0 flex-col overflow-y-auto border-y border-border"
+          data-testid="vault-list-scroll"
+        >
+          <div className="flex items-center gap-3 border-b border-border px-2 py-2 text-xs font-medium text-muted-foreground">
+            <Checkbox
+              checked={headerCheckboxState}
+              onCheckedChange={() => toggleAllLoaded()}
+              aria-label={hasNextPage ? t("upgrade1126C18.importVault.selectAllLoaded") : t("adapterImport.skillsReview.selectAll")}
+              disabled={selectableInLoaded.length === 0}
+              data-testid="vault-select-all"
+            />
+            <span className="min-w-0 flex-1 truncate">{t("upgrade1126C18.importVault.secretIn", { vault: vaultName })}</span>
+            <span className="w-24">{t("secretsSupport.lastChanged")}</span>
           </div>
-        )}
-      </div>
-    </div>
+          <ul className="divide-y divide-border" data-testid="vault-list">
+            {visibleCandidates.map((candidate) => {
+              const isSelected = selection.has(candidate.externalRef);
+              const meta = (candidate.providerMetadata ?? {}) as Record<string, unknown>;
+              const lastChanged =
+                typeof meta.lastChangedAt === "string"
+                  ? meta.lastChangedAt
+                  : typeof meta.lastChangedDate === "string"
+                    ? meta.lastChangedDate
+                    : null;
+              const conflictNote =
+                candidate.status === "conflict" ? candidate.conflicts[0]?.message : undefined;
+              return (
+                <li
+                  key={candidate.externalRef}
+                  className={cn(
+                    "flex items-center gap-3 px-2 py-2.5",
+                    candidate.importable
+                      ? "cursor-pointer hover:bg-accent/50"
+                      : "text-muted-foreground",
+                  )}
+                  onClick={() => toggleRow(candidate)}
+                  data-testid={`vault-row-${candidate.externalRef}`}
+                  data-row-state={candidate.status}
+                >
+                  <span className="flex" onClick={(event) => event.stopPropagation()}>
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleRow(candidate)}
+                      disabled={!candidate.importable}
+                      aria-label={candidate.remoteName}
+                    />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate font-mono text-sm">{candidate.remoteName}</span>
+                    {conflictNote && (
+                      <span className="text-xs text-muted-foreground">{conflictNote}</span>
+                    )}
+                  </span>
+                  {!candidate.importable && (
+                    <span className="shrink-0 text-xs">{t("upgrade1126C18.importVault.alreadyInPaperclip")}</span>
+                  )}
+                  <span className="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
+                    {formatRelativeShort(lastChanged)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {pageLoading && <SkeletonRows rows={4} />}
+          {hasNextPage && (
+            <div className="flex items-center justify-between gap-3 border-t border-border px-2 py-2 text-xs text-muted-foreground">
+              <span>{t("upgrade1126C18.importVault.shownSoFar", { count: candidates.length })}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onLoadMore}
+                disabled={pageLoading}
+                data-testid="vault-load-more"
+              >
+                {pageLoading && <Loader2 className="animate-spin" aria-hidden />}
+                {pageLoading ? t("adapterImportVault.loading") : t("adapterImportVault.loadMore", { count: PAGE_SIZE })}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
-function PreviewErrorBanner({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+function PreviewError({
+  error,
+  onRetry,
+  onManageVaults,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  onManageVaults?: () => void;
+}) {
   const isPermission = isPermissionError(error);
   const isThrottling = isThrottlingError(error);
-  const message = readableErrorMessage(error);
   return (
-    <div
-      className="m-5 flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
-      role="alert"
-      data-testid="preview-error-banner"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-      <div className="flex-1">
-        <div className="font-medium">
+    <div role="alert" className="flex flex-col gap-2" data-testid="preview-error-banner">
+      <p className="flex items-start gap-2 text-sm text-destructive">
+        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span>
           {isPermission
-            ? t("adapterImportVault.denied")
+            ? t("upgrade1126C18.importVault.permissionDenied")
             : isThrottling
-              ? t("adapterImportVault.throttled")
-              : t("adapterImportVault.loadRemote")}
-        </div>
-        <div className="mt-1 text-xs leading-relaxed text-destructive/80">
-          {isPermission
-            ? t("adapterImportVault.permissionHint")
-            : message}
-        </div>
-        <div className="mt-2 flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> {t("adapterImportVault.retry")}
-          </Button>
-          {isPermission && (
+              ? t("upgrade1126C18.importVault.throttled")
+              : t("upgrade1126C18.importVault.loadFailed")}{" "}
+          {isPermission && onManageVaults && (
+            <button type="button" className="underline underline-offset-4" onClick={onManageVaults}>
+              {t("upgrade1126C18.importVault.fixInVaults")}
+            </button>
+          )}
+        </span>
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {isPermission ? (
+          <>
+            {fillSlots(t("upgrade1126C18.importVault.roleNeedsPermission", { interpolation: { skipOnVariables: true } }), {
+              permission: <code className="font-mono">secretsmanager:ListSecrets</code>,
+            })}{" "}
             <a
               href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awssecretsmanager.html"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium underline"
+              className={linkClass}
             >
-              {t("adapterImportVault.iamReference")} <ExternalLink className="h-3 w-3" />
+              {t("upgrade1126C18.importVault.awsPermissionReference")}
             </a>
-          )}
-        </div>
-      </div>
+          </>
+        ) : (
+          readableErrorMessage(error)
+        )}
+      </p>
+      <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>
+        {t("adapterImport.skills.tryAgain")}
+      </Button>
     </div>
   );
 }
 
 function SkeletonRows({ rows }: { rows: number }) {
   return (
-    <div className="flex flex-col gap-1.5 p-3">
+    <div className="flex flex-col gap-1.5 py-2">
       {Array.from({ length: rows }).map((_, idx) => (
         <Skeleton key={idx} className="h-8 w-full" />
       ))}
@@ -1177,316 +1093,224 @@ function SkeletonRows({ rows }: { rows: number }) {
   );
 }
 
-function EmptyCandidates({ query }: { query: string }) {
-  if (query) {
-    return (
-      <EmptyState
-        icon={Search}
-        message={t("adapterImportVault.noQueryMatch", { query })}
-      />
-    );
-  }
-  return (
-    <EmptyState
-      icon={Database}
-          message={t("adapterImportVault.noneVisible")}
-    />
-  );
-}
-
 interface ReviewStepProps {
   drafts: DraftSelection[];
-  reviewErrors: Map<string, string>;
+  reviewErrors: Map<string, DraftError>;
+  failures: Map<string, string>;
+  completedRows: RemoteSecretImportRowResult[];
+  retrying: boolean;
   updateDraft: (externalRef: string, patch: Partial<DraftSelection>) => void;
   removeDraft: (externalRef: string) => void;
   importing: boolean;
 }
 
-function ReviewStep({ drafts, reviewErrors, updateDraft, removeDraft, importing }: ReviewStepProps) {
-  if (drafts.length === 0) {
-    return (
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-        <EmptyState
-          icon={Info}
-          message={t("adapterImportVault.noneSelected")}
-        />
-      </div>
-    );
-  }
+function ReviewStep({
+  drafts,
+  reviewErrors,
+  failures,
+  completedRows,
+  retrying,
+  updateDraft,
+  removeDraft,
+  importing,
+}: ReviewStepProps) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
 
-  const blocked = reviewErrors.size;
-  const ready = drafts.length - blocked;
+  const importedCount = completedRows.filter((row) => row.status === "imported").length;
+  const skippedCount = completedRows.length - importedCount;
+  const failedCount = drafts.filter((draft) => failures.has(draft.candidate.externalRef)).length;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border/60 bg-muted/20 px-5 py-3 text-xs">
-        <span className="font-medium">{t("adapterImportVault.ready", { count: ready })}</span>
-        {blocked > 0 && (
-          <span className="text-amber-600 dark:text-amber-400">
-            {t("adapterImportVault.needAttention", { count: blocked })}
+    <>
+      {retrying && (
+        <p
+          role="alert"
+          className="flex items-start gap-2 text-sm text-destructive"
+          data-testid="result-summary"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {t("upgrade1126C18.importVault.importedSummary", { count: importedCount })}{" "}
+            {skippedCount > 0 && `${t("upgrade1126C18.importVault.skippedSummary", { count: skippedCount })} `}
+            {failedCount > 0 &&
+              t(countKey(failedCount, "failedSummary"), { count: failedCount })}
           </span>
-        )}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto" data-testid="review-list">
-        {drafts.map((draft) => {
-          const error = reviewErrors.get(draft.candidate.externalRef);
-          return (
-            <div
-              key={draft.candidate.externalRef}
+        </p>
+      )}
+
+      {drafts.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {retrying
+            ? t("upgrade1126C18.importVault.nothingLeft")
+            : t("upgrade1126C18.importVault.nothingLeftGoBack")}
+        </p>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
+            aria-expanded={detailsOpen}
+            onClick={() => setDetailsOpen((current) => !current)}
+            data-testid="review-details-toggle"
+          >
+            <ChevronRight
               className={cn(
-                "border-b border-border/60 p-4",
-                error && "border-l-2 border-l-amber-500/60 bg-amber-500/5",
+                "size-4 transition-transform motion-reduce:transition-none",
+                detailsOpen && "rotate-90",
               )}
-              data-testid={`review-row-${draft.candidate.externalRef}`}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-medium">{draft.candidate.remoteName}</span>
-                    <span
-                      className="font-mono text-xs text-muted-foreground"
-                      title={draft.candidate.externalRef}
-                    >
-                      {middleTruncate(draft.candidate.externalRef, 60)}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <label className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">{t("secretsSupport.paperclipName")}</span>
+              aria-hidden
+            />
+            {t("upgrade1126C18.importVault.keysAndDescriptions")}
+          </button>
+          <ul
+            className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
+            data-testid="review-list"
+          >
+            {drafts.map((draft) => {
+              const ref = draft.candidate.externalRef;
+              const remoteName = draft.candidate.remoteName;
+              // A validation message for this row, written by this dialog (not an API error).
+              const rowProblem = reviewErrors.get(ref);
+              const failure = failures.get(ref);
+              // A row whose problem is in a tucked-away field always shows that field.
+              const showDetails = detailsOpen || (rowProblem !== undefined && rowProblem.field !== "name");
+              return (
+                <li
+                  key={ref}
+                  className="flex flex-col gap-1.5 px-2 py-3"
+                  data-testid={`review-row-${ref}`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+                        {remoteName}
+                      </span>
                       <Input
                         value={draft.name}
-                        onChange={(e) =>
-                          updateDraft(draft.candidate.externalRef, { name: e.target.value })
-                        }
-                        className="text-xs"
-                        aria-invalid={Boolean(error)}
+                        onChange={(e) => updateDraft(ref, { name: e.target.value })}
+                        className="sm:w-64"
+                        spellCheck={false}
+                        autoComplete="off"
+                        aria-label={t("upgrade1126C18.importVault.nameFor", { name: remoteName })}
+                        aria-invalid={rowProblem?.field === "name"}
                         disabled={importing}
-                        data-testid={`review-name-${draft.candidate.externalRef}`}
+                        data-testid={`review-name-${ref}`}
                       />
-                    </label>
-                    <label className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">{t("secretsMain.labels.key")}</span>
-                      <Input
-                        value={draft.key}
-                        onChange={(e) =>
-                          updateDraft(draft.candidate.externalRef, { key: e.target.value })
-                        }
-                        onBlur={(e) =>
-                          updateDraft(draft.candidate.externalRef, {
-                            key: normalizeDraftKey(e.target.value),
-                          })
-                        }
-                        className="font-mono text-xs"
-                        aria-invalid={Boolean(error)}
-                        disabled={importing}
-                        data-testid={`review-key-${draft.candidate.externalRef}`}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">{t("secretsMain.labels.description")} ({t("secretsMain.optional")})</span>
-                      <Input
-                        value={draft.description}
-                        onChange={(e) =>
-                          updateDraft(draft.candidate.externalRef, {
-                            description: e.target.value,
-                          })
-                        }
-                        className="text-xs"
-                        disabled={importing}
-                        data-testid={`review-description-${draft.candidate.externalRef}`}
-                      />
-                    </label>
-                  </div>
-                  {error && (
-                    <div
-                      className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400"
-                      role="alert"
-                      data-testid={`review-error-${draft.candidate.externalRef}`}
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="shrink-0 text-muted-foreground"
+                      onClick={() => removeDraft(ref)}
+                      aria-label={t("upgrade1126C18.importVault.leaveOut", { name: remoteName })}
+                      disabled={importing}
                     >
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      {error}
+                      <X aria-hidden />
+                    </Button>
+                  </div>
+                  {showDetails && (
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                        {t("secretsMain.labels.key")}
+                        <Input
+                          value={draft.key}
+                          onChange={(e) => updateDraft(ref, { key: e.target.value })}
+                          onBlur={(e) =>
+                            updateDraft(ref, { key: normalizeDraftKey(e.target.value) })
+                          }
+                          className="font-mono text-foreground"
+                          spellCheck={false}
+                          autoComplete="off"
+                          aria-invalid={rowProblem?.field === "key"}
+                          disabled={importing}
+                          data-testid={`review-key-${ref}`}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                        {t("upgrade1126C18.importVault.descriptionOptional")}
+                        <Input
+                          value={draft.description}
+                          onChange={(e) => updateDraft(ref, { description: e.target.value })}
+                          className="text-foreground"
+                          autoComplete="off"
+                          aria-invalid={rowProblem?.field === "description"}
+                          disabled={importing}
+                          data-testid={`review-description-${ref}`}
+                        />
+                      </label>
                     </div>
                   )}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => removeDraft(draft.candidate.externalRef)}
-                  aria-label={t("adapterImportVault.remove", { name: draft.candidate.remoteName })}
-                  className="h-7 w-7"
-                  disabled={importing}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+                  {rowProblem && (
+                    <p
+                      role="alert"
+                      className="text-xs text-destructive"
+                      data-testid={`review-error-${ref}`}
+                    >
+                      {rowProblem.message}
+                    </p>
+                  )}
+                  {failure && (
+                    <p className="text-xs text-destructive" data-testid={`review-failure-${ref}`}>
+                      {failure}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {retrying && completedRows.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
+            aria-expanded={doneOpen}
+            onClick={() => setDoneOpen((current) => !current)}
+            data-testid="result-done-toggle"
+          >
+            <ChevronRight
+              className={cn(
+                "size-4 transition-transform motion-reduce:transition-none",
+                doneOpen && "rotate-90",
+              )}
+              aria-hidden
+            />
+            {completedRows.length === 1 ? t("upgrade1126C18.importVault.doneOne") : t("upgrade1126C18.importVault.doneOther", { count: completedRows.length })}
+          </button>
+          {doneOpen && <ResultList rows={completedRows} />}
+        </>
+      )}
+    </>
   );
 }
 
-interface ResultStepProps {
-  result: RemoteSecretImportResult;
-  draftList: DraftSelection[];
-}
-
-function ResultStep({ result, draftList }: ResultStepProps) {
-  const grouped = useMemo(() => {
-    const created: RemoteSecretImportRowResult[] = [];
-    const skipped: RemoteSecretImportRowResult[] = [];
-    const failed: RemoteSecretImportRowResult[] = [];
-    for (const row of result.results) {
-      if (row.status === "imported") created.push(row);
-      else if (row.status === "skipped") skipped.push(row);
-      else failed.push(row);
-    }
-    return { created, skipped, failed };
-  }, [result]);
-
-  const draftLookup = useMemo(() => {
-    const map = new Map<string, DraftSelection>();
-    for (const draft of draftList) map.set(draft.candidate.externalRef, draft);
-    return map;
-  }, [draftList]);
-
-  const heading =
-    result.errorCount === result.results.length && result.errorCount > 0
-      ? t("adapterImportVault.importFailed")
-      : result.errorCount === 0 && result.skippedCount === 0
-        ? t("adapterImportVault.allImported", { count: result.importedCount })
-        : t("adapterImport.vault.importComplete");
-
+/** Rows that need no more attention: imported, or skipped because Paperclip already had them. */
+function ResultList({ rows }: { rows: RemoteSecretImportRowResult[] }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b border-border/60 px-5 py-3" data-testid="result-summary">
-        <h3 className="text-sm font-semibold">{heading}</h3>
-        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          <span className="text-emerald-600 dark:text-emerald-400">✓ {t("adapterImportVault.createdSummary", { count: result.importedCount })}</span>
-          <span>⊘ {t("adapterImportVault.skippedSummary", { count: result.skippedCount })}</span>
-                    <span className="text-destructive">⨯ {result.errorCount} {t("adapterImport.vault.failed")}</span>
-        </div>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {grouped.created.length > 0 && (
-          <ResultGroup label={t("adapterImportVault.created")} rows={grouped.created} draftLookup={draftLookup} />
-        )}
-        {grouped.skipped.length > 0 && (
-          <ResultGroup label={t("adapterImportVault.skipped")} rows={grouped.skipped} draftLookup={draftLookup} />
-        )}
-        {grouped.failed.length > 0 && (
-          <ResultGroup label={t("adapterImportVault.failed")} rows={grouped.failed} draftLookup={draftLookup} />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ResultGroup({
-  label,
-  rows,
-  draftLookup,
-}: {
-  label: string;
-  rows: RemoteSecretImportRowResult[];
-  draftLookup: Map<string, DraftSelection>;
-}) {
-  return (
-    <section>
-      <header className="bg-muted/30 px-5 py-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-        {label} · {rows.length}
-      </header>
-      <ul className="divide-y divide-border/60">
-        {rows.map((row) => {
-          const draft = draftLookup.get(row.externalRef);
-          const remoteName = draft?.candidate.remoteName ?? row.name;
-          return (
-            <li
-              key={row.externalRef}
-              className="flex flex-wrap items-start gap-2 px-5 py-2.5 text-xs"
-              data-testid={`result-row-${row.externalRef}`}
-              data-row-status={row.status}
-            >
-              <RowResultBadge status={row.status} />
-              <span className="font-medium">{row.name}</span>
-              <span className="font-mono text-muted-foreground">{row.key}</span>
-              <span
-                className="font-mono text-muted-foreground"
-                title={row.externalRef}
-              >
-                {middleTruncate(row.externalRef, 40)}
-              </span>
-              <span className="ml-auto flex items-center gap-2">
-                {row.status === "imported" && row.secretId && (
-                  <span className="text-muted-foreground">{remoteName}</span>
-                )}
-                {row.reason && (
-                  <span
-                    className={cn(
-                      "max-w-(--sz-24rem) truncate",
-                      row.status === "error"
-                        ? "text-destructive"
-                        : "text-muted-foreground",
-                    )}
-                    title={row.reason}
-                  >
-                    {row.reason}
-                  </span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-interface FooterStatusProps {
-  step: Step;
-  totalSelected: number;
-  readyReviewCount: number;
-  blockedReviewCount: number;
-  result: RemoteSecretImportResult | null;
-}
-
-function FooterStatus({
-  step,
-  totalSelected,
-  readyReviewCount,
-  blockedReviewCount,
-  result,
-}: FooterStatusProps) {
-  if (step === "select") {
-    return (
-      <div className="text-xs text-muted-foreground">
-        {totalSelected === 0
-          ? t("adapterImportVault.selectRemote")
-          : t("adapterImportVault.selected", { count: totalSelected })}
-      </div>
-    );
-  }
-  if (step === "review") {
-    return (
-      <div className="text-xs text-muted-foreground">
-        {t("adapterImportVault.ready", { count: readyReviewCount })}
-        {blockedReviewCount > 0 && (
-          <span className="ml-2 text-amber-600 dark:text-amber-400">
-            · {t("adapterImportVault.blocked", { count: blockedReviewCount })}
+    <ul
+      className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
+      data-testid="result-list"
+    >
+      {rows.map((row) => (
+        <li
+          key={row.externalRef}
+          className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-2 py-2.5"
+          data-testid={`result-row-${row.externalRef}`}
+          data-row-status={row.status}
+        >
+          <span className="text-sm">{row.name}</span>
+          <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+            {row.key}
           </span>
-        )}
-      </div>
-    );
-  }
-  if (result) {
-    return (
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span>{t("adapterImportVault.createdSummary", { count: result.importedCount })}</span>
-        <span>{t("adapterImportVault.skippedSummary", { count: result.skippedCount })}</span>
-        <span>{result.errorCount} {t("adapterImport.vault.failed")}</span>
-      </div>
-    );
-  }
-  return null;
+          <span className="text-xs text-muted-foreground">
+            {row.status === "imported" ? t("secretsSupport.imported") : (row.reason ?? t("upgrade1126C18.importVault.alreadyInPaperclip"))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }

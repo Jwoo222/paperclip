@@ -7,6 +7,7 @@ import { Link, useCaseHref } from "@/lib/router";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 // -----------------------------------------------------------------------------
 // CaseFieldsPanel (PAP-12968 §3) — the generic key-value renderer for a case's
@@ -226,7 +227,7 @@ export function CaseFieldValue({
       );
     }
     return (
-      <pre className="max-w-full whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
+      <pre className={cn("max-w-full whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
         {JSON.stringify(value, null, 2)}
       </pre>
     );
@@ -334,7 +335,7 @@ export function CaseFieldsTable({ fields }: { fields: Record<string, unknown> })
     return <p className="text-sm text-muted-foreground">{t("casesExtra.detail.noFields")}</p>;
   }
   return (
-    <table aria-label={t("upgrade1029AutoMerged.caseFields.tableLabel")} className="w-full table-fixed border-collapse font-mono text-xs leading-5">
+    <table aria-label="Case fields" className={cn("w-full table-fixed border-collapse font-mono text-xs leading-5", ANALYTICS_MASK_CLASS)}>
       <tbody>
         {rows.map(({ id, path, value }) => (
           <tr key={id} className="even:bg-muted/50">
@@ -358,7 +359,7 @@ export function CaseFieldsPanel({ fields }: { fields: Record<string, unknown> })
   return (
     <section className="space-y-2">
       <div className="flex items-baseline gap-2">
-      <h2 className="text-sm font-semibold">{t("casesExtra.detail.fields")}</h2>
+        <h2 className="text-sm font-semibold">{t("casesExtra.detail.fields")}</h2>
         <span className="text-xs text-muted-foreground">{t("casesExtra.detail.fieldSchema")}</span>
       </div>
       <Card className="gap-0 py-0">

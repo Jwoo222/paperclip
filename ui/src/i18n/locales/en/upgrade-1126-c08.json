@@ -1,0 +1,141 @@
+{
+  "upgrade1126C08": {
+    "primaryAgent": {
+      "loadFailedRetry": "Couldn't load your primary agent. Select to retry.",
+      "loadingYourPrimary": "Loading your primary agent…"
+    },
+    "questionForm": {
+      "decisionPlaceholder": "Add context for the agent…"
+    },
+    "interactionCard": {
+      "kind": {
+        "routineOffer": "Routine offer",
+        "proposedBar": "Proposed bar",
+        "bar": "Bar",
+        "proposedAutomation": "Proposed automation",
+        "proposedDashboardChanges": "Proposed dashboard changes"
+      },
+      "planReview": {
+        "thePlan": "the plan",
+        "planVersion": "Plan v{{revision}}",
+        "approved": "Approved {{plan}}",
+        "requestedChanges": "Requested changes to {{plan}}",
+        "requestedChangesWithReason": "Requested changes to {{plan}}: {{reason}}"
+      },
+      "receipt": {
+        "repeatRoutine": "Repeat {{title}}: {{cadence}}.",
+        "dashboardChangeOne": "1 change to the dashboard.",
+        "dashboardChangeMany": "{{count}} changes to the dashboard."
+      },
+      "toolAction": {
+        "arguments": "Arguments"
+      },
+      "suggestedTasks": {
+        "selectedCount": "{{selected}} of {{total}} selected",
+        "reviseEllipsis": "Revise…",
+        "suggestedTask": "Suggested Task"
+      }
+    },
+    "composer": {
+      "workWith": "Work with {{agent}}",
+      "planCommandDescription": "Plan before acting. Nothing changes until you accept the plan.",
+      "swarm": {
+        "createTaskFirst": "Create the task first, then send /swarm in a comment on it.",
+        "missingRequest": "Write what the swarm should do after /swarm.",
+        "tooLong": "This swarm request is too long. Keep what follows /swarm under {{max}} characters.",
+        "keepAssignee": "Send /swarm without changing the assignee.",
+        "hint": "Sends as a swarm: helpers work on this together in the task folder."
+      },
+      "retryAttachment": "Retry {{name}}"
+    },
+    "protocolCard": {
+      "planProposal": {
+        "proposedPlan": "Proposed a plan · "
+      },
+      "workspaceChange": {
+        "fileOne": "1 file",
+        "fileMany": "{{count}} files",
+        "changed": "{{files}} changed",
+        "soFar": "{{files}} so far",
+        "titleComplete": "Changed in this turn",
+        "titleRunning": "Changing files",
+        "showMoreFiles": "Show {{count}} more files",
+        "omittedOne": "1 more file changed. This change set is too large to list them here.",
+        "omittedMany": "{{count}} more files changed. This change set is too large to list them here.",
+        "patchTooLarge": "This patch is too large to show here.",
+        "binary": "binary",
+        "operation": {
+          "create": "new",
+          "delete": "deleted",
+          "rename": "renamed",
+          "modeChange": "mode change"
+        }
+      }
+    },
+    "queuedMessages": {
+      "savedResponse": "Saved response",
+      "queuedImages": "Queued images",
+      "sendingIn": "Sending in {{seconds}}s",
+      "editBeforeSent": "Edit before it is sent",
+      "keepInQueue": "Keep this message in the queue",
+      "autoSteerAnnouncement": "Queued message will be sent into the active turn in a few seconds. Edit or Cancel to keep it."
+    },
+    "runnerActivity": {
+      "blockedReason": "Blocked: {{reason}}",
+      "readFiles": "Read {{count}} files",
+      "filesRead": "Files read"
+    },
+    "turnPlan": {
+      "stepDone": "Step done",
+      "allStepsDone": "All {{count}} steps done",
+      "upNext": "Up next: {{label}}",
+      "stepStatus": {
+        "notStarted": "not started",
+        "failed": "failed"
+      },
+      "filesChangedOne": "1 file changed",
+      "filesChangedMany": "{{count}} files changed",
+      "earlierOne": "1 earlier step",
+      "earlierMany": "{{count}} earlier steps",
+      "earlierOneDone": "1 earlier step done",
+      "earlierManyDone": "{{count}} earlier steps done",
+      "moreOne": "+1 more step",
+      "moreMany": "+{{count}} more steps",
+      "stepsDoneOf": "{{completed}} of {{total}} steps done",
+      "agentPlan": "Agent plan",
+      "planProgress": "Plan progress",
+      "showFewer": "Show fewer"
+    },
+    "protocolSurfaces": {
+      "runtimeActivityRecorded": "The activated plugin view appears in the task side panel."
+    },
+    "activitySummary": {
+      "ranChecks": "Ran checks",
+      "autoReviewedActions": "Auto-reviewed actions",
+      "checkFailed": "Check failed",
+      "skippedChecks": "Skipped checks"
+    },
+    "activity": {
+      "pageSearchDetail": "{{pattern}} in {{url}}",
+      "planProposal": {
+        "running": "Writing a plan",
+        "completed": "Proposed a plan",
+        "failed": "Plan proposal failed",
+        "interrupted": "Plan proposal stopped"
+      },
+      "wait": {
+        "waitingFor": "Waiting {{duration}}",
+        "waitedFor": "Waited {{duration}}",
+        "stoppedAfter": "Stopped waiting after {{duration}}"
+      },
+      "verification": {
+        "running": "Running a check",
+        "passed": "Check passed",
+        "notRun": "Check not run"
+      }
+    },
+    "attachmentPanel": {
+      "patchFor": "{{title}} patch"
+    }
+  }
+}

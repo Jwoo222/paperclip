@@ -6,6 +6,8 @@ import { buildSlackAppManifest, defaultSlackAppConfiguration } from "@paperclipa
 import { SlackAppDetails, SlackSetupAdvanced } from "./SlackAppDetails";
 import { SlackSetup } from "./slack/SlackSetup";
 import { isProvisionedSlackSetup, slackSetupState } from "./slack/setup-state";
+import { slackConversationUrl } from "./slack/conversation-url";
+import { useAccountIdentity } from "@/api/companies-query";
 import { defaultSlackAppName } from "./slack-app-name";
 import { GitHubChatSetup } from "./GitHubChatSetup";
 import { GitHubAgentTrustWarning } from "@/components/GitHubAgentTrustWarning";
@@ -24,7 +26,8 @@ import {
   type SetStateAction,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Copy, CircleHelp, ExternalLink, Eye, EyeOff, Hammer, Loader2 } from "lucide-react";
+import { useQueryView } from "@/components/QueryView";
+import { AlertTriangle, CheckCircle2, Copy, CircleHelp, ExternalLink, Eye, EyeOff, Hammer, Loader2, X } from "lucide-react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentCharacter } from "@/components/AgentCharacter";
 import { AgentSelect } from "@/components/AgentMultiSelect";
@@ -54,6 +57,9 @@ import {
   createGitHubPrivateKeyReadGuard,
   readGitHubPrivateKeyFile,
 } from "./github-private-key-file";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 const providerNames: Record<ChatProvider, string> = {
   speko: "Speko",
@@ -110,25 +116,33 @@ export function isChatEndpointRepairing(
   );
 }
 
-export function ChatConnectionPurpose({ provider, onChat, onTools, slackLabels }: {
+export function ChatConnectionPurpose({ provider, onChat, onTools, onClose, slackLabels }: {
   provider: ChatProvider;
   onChat: () => void;
   onTools: () => void;
+  onClose?: () => void;
   slackLabels?: string[];
 }) {
   const { setBreadcrumbs } = useBreadcrumbs();
   useEffect(() => {
-    setBreadcrumbs([{ label: tNewUi("newUi.kc3d2e79ebdd0"), href: "/apps" }, { label: tNewUi("newUi.ke9bd8aedc06c") }]);
+    setBreadcrumbs([{ label: t("appsResidualRound3.pluginBreadcrumb"), href: "/apps" }, { label: tNewUi("newUi.ke9bd8aedc06c") }]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
   return (
       <div className="max-w-2xl space-y-6">
         <ChatSetupNavigation labels={provider === "slack" ? slackLabels ?? [tNewUi("newUi.kf7c0bf69c3cf"), tNewUi("newUi.k1a2303ede074")] : undefined} step={0} availableStep={0} onSelect={onChat} />
-        <div>
-          <h1 className="text-xl font-bold">{tNewUi("newUi.kaeb54e4ff3f1")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {tNewUi("newUi.kf17f11fbc96a")} {providerNames[provider]} {tNewUi("newUi.kf600c545bb2c")}
-          </p>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold">{tNewUi("newUi.kaeb54e4ff3f1")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {tNewUi("newUi.kf17f11fbc96a")} {providerNames[provider]} {tNewUi("newUi.kf600c545bb2c")}
+            </p>
+          </div>
+          {onClose ? (
+            <Button type="button" variant="ghost" size="icon" className="-mt-1 -mr-2 shrink-0 text-muted-foreground" aria-label={tNewUi("newUi.k7d9eb7acb13e")} title={tNewUi("newUi.k7d9eb7acb13e")} onClick={onClose}>
+              <X aria-hidden />
+            </Button>
+          ) : null}
         </div>
         <div className="grid gap-3">
           <button
@@ -175,6 +189,7 @@ export function ChatEndpointSetup() {
 }
 
 function ChatSdkEndpointSetup() {
+  const { userId, settled: identitySettled } = useAccountIdentity();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -205,7 +220,7 @@ function ChatSdkEndpointSetup() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: tNewUi("newUi.kc3d2e79ebdd0"), href: "/apps" },
+      { label: t("appsResidualRound3.pluginBreadcrumb"), href: "/apps" },
       { label: tNewUi("newUi.k611395e6c8c3") },
     ]);
     return () => setBreadcrumbs([]);
@@ -261,6 +276,7 @@ function ChatSdkEndpointSetup() {
     queryFn: () => instanceSettingsApi.getExperimental(),
     enabled: endpoint?.setup?.step === "test",
   });
+  const experimentalSettingsView = useQueryView(experimentalSettingsQuery);
   const activeAgents = useMemo(
     () =>
       (agentsQuery.data ?? []).filter((agent) =>
@@ -297,8 +313,8 @@ function ChatSdkEndpointSetup() {
     queryKey: ["slack-setup-options", selectedCompanyId],
     queryFn: () => chatEndpointsApi.slackSetupOptions(selectedCompanyId!),
     enabled: provider === "slack" && Boolean(selectedCompanyId),
-    retry: false,
-  });
+    });
+  const slackChoicesView = useQueryView(slackChoices);
   const createEndpoint = useMutation({
     mutationFn: ({ ownApp = false }: { ownApp?: boolean; exit?: boolean }) => {
       if (provider === "slack" && !slackChoices.data) throw new Error(t("upgrade1029ConflictsE.slackSetupStillLoading"));
@@ -322,7 +338,7 @@ function ChatSdkEndpointSetup() {
     onError: (error) =>
       pushToast({
         title: tNewUi("newUi.kafa41ad7b2b1"),
-        body: error instanceof Error ? error.message : tNewUi("newUi.ka0c2cc1374d9"),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
@@ -452,7 +468,7 @@ function ChatSdkEndpointSetup() {
     onError: (error) =>
       pushToast({
         title: tNewUi("newUi.k4529e92e54be"),
-        body: error instanceof Error ? error.message : tNewUi("newUi.ka0c2cc1374d9"),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
@@ -465,13 +481,17 @@ function ChatSdkEndpointSetup() {
     onError: (error) =>
       pushToast({
         title: provider === "slack" ? t("upgrade1029ConflictsE.couldNotFinishSetup") : tNewUi("newUi.k34be17f884b5"),
-        body:
-          error instanceof Error
-            ? error.message
-            : provider === "slack" ? t("upgrade1029ConflictsE.tryFinishingSetupAgain") : tNewUi("newUi.k9a8973a2159d"),
+        body: describeError(error).body,
         tone: "error",
       }),
   });
+  const finishSetup = () => {
+    if (provider === "slack" && endpoint?.setup?.step === "complete") {
+      navigate(`/apps/chat/${endpoint.id}/settings`);
+      return;
+    }
+    testConnection.mutate();
+  };
 
   const repairing = isChatEndpointRepairing(
     endpoint,
@@ -494,6 +514,7 @@ function ChatSdkEndpointSetup() {
       !endpoint.setup.webhookVerifiedAt && !setupAction.isPending),
     refetchInterval: 1_500,
   });
+  const slackVerificationView = useQueryView(slackVerificationQuery);
   useEffect(() => {
     const next = slackVerificationQuery.data;
     if (!next || !endpoint || next.id !== endpoint.id || setupAction.isPending ||
@@ -525,7 +546,7 @@ function ChatSdkEndpointSetup() {
     );
 
   if (purpose === "choice" && provider !== "speko") {
-    return <ChatConnectionPurpose provider={provider} slackLabels={slackNavigation.labels} onChat={() => setPurpose("chat")} onTools={() => navigate(toolHref)} />;
+    return <ChatConnectionPurpose provider={provider} slackLabels={slackNavigation.labels} onChat={() => setPurpose("chat")} onTools={() => navigate(toolHref)} onClose={() => navigate("/apps")} />;
   }
 
   return (
@@ -561,14 +582,14 @@ function ChatSdkEndpointSetup() {
               <SlackAppDetails value={slackDetails} readOnly={!slackDetailsEditable || agentStepBusy}
                 onChange={app => setSlackDraft({ agentId, app })}
                 onBlur={() => void persistSlackDetails().catch(() => {})} />
-              {saveSlackDetails.isError && <p role="alert" className="text-sm text-destructive">{t("upgrade1029ConflictsE.couldNotSaveSlackAppDetails")}</p>}
+              {saveSlackDetails.error && <p role="alert" className="text-sm text-destructive">{t("upgrade1029ConflictsE.couldNotSaveSlackAppDetails")}</p>}
               {slackChoices.data?.defaultMethod === "managed" && (!endpoint || endpoint.setup?.slackSetupMethod === "managed") && !endpoint?.setup?.slackRegistration && <Button
                 variant="link" className="h-auto p-0 text-muted-foreground"
                 disabled={agentStepBusy || !slackDetailsValidation.success}
                 onClick={() => useOwnSlackApp.mutate()}
               >{t("upgrade1029ConflictsE.useYourOwnApp")}</Button>}
             </SlackSetupAdvanced>}
-            {isSlack && !endpoint && !slackChoices.data && (slackChoices.isError
+            {isSlack && !endpoint && !slackChoices.data && ((slackChoicesView.kind === "error")
               ? <div role="alert" className="text-sm text-destructive">{t("upgrade1029ConflictsE.couldNotLoadSlackSetup")} <Button variant="link" disabled={slackChoices.isFetching} onClick={() => void slackChoices.refetch()}>{tNewUi("newUi.k942087cc2d41")}</Button></div>
               : <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("upgrade1029ConflictsE.loadingSlack")}</p>)}
             {provider === "github" && <GitHubAgentTrustWarning agent={selectedAgent} />}
@@ -603,7 +624,7 @@ function ChatSdkEndpointSetup() {
               slackStage={step === 1 ? "app" : step === 3 ? "finish" : "credentials"}
               onSlackCredentialsContinue={() => setViewedStep(3)}
               onSlackVerificationContinue={() => setViewedStep(4)}
-              slackVerificationError={slackVerificationQuery.isError}
+              slackVerificationError={slackVerificationView.kind === "error"}
               onSlackAppCreated={() => {
                 setSlackCredentialsReady(true);
                 setViewedStep(2);
@@ -665,8 +686,9 @@ function ChatSdkEndpointSetup() {
                 <span>{t("upgrade1029ConflictsE.youCanNowTalkInSlack", { name: selectedAgent?.name ?? endpoint.assignedAgentName })}</span>
                 <img src="/brands/apps/slack.svg" alt="" aria-hidden="true" className="size-6" />
               </p>
+              <Button asChild variant="link"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">{tNewUi("newUi.k4ddf02a36df5")} <ExternalLink className="size-4" /></a></Button>
             </div>
-            <Button disabled={testConnection.isPending} onClick={() => testConnection.mutate()}>
+            <Button disabled={testConnection.isPending} onClick={finishSetup}>
               {testConnection.isPending && <Loader2 className="size-4 animate-spin" />}{tNewUi("newUi.k11a6767d5674")}
             </Button>
           </div> : <TryStep
@@ -679,9 +701,9 @@ function ChatSdkEndpointSetup() {
             photonAllocation={endpoint.photonAllocation}
             providerUrl={endpoint.setup?.slackAccount?.dmChannelId && endpoint.providerAccountId ? `https://app.slack.com/client/${encodeURIComponent(endpoint.providerAccountId)}/${encodeURIComponent(endpoint.setup.slackAccount.dmChannelId)}` : endpoint.setup?.providerUrl}
             guestIsolationState={
-              experimentalSettingsQuery.isPending
+              experimentalSettingsQuery.isPending || experimentalSettingsView.kind === "reconnecting"
                 ? "loading"
-                : experimentalSettingsQuery.isError
+                : experimentalSettingsView.kind === "error"
                   ? "unknown"
                   : experimentalSettingsQuery.data?.enableIsolatedWorkspaces ===
                       true
@@ -690,7 +712,7 @@ function ChatSdkEndpointSetup() {
             }
             pending={testConnection.isPending}
             onOpenAccess={() => navigate(`/apps/chat/${endpoint.id}/access`)}
-            onTest={() => testConnection.mutate()}
+            onTest={finishSetup}
             onSaveExit={() => navigate("/apps")}
           />
         )}
@@ -748,6 +770,7 @@ function ProviderConnectStep({
     values?: Record<string, string>,
   ) => void;
 }) {
+  const { userId, settled: identitySettled } = useAccountIdentity();
   const { pushToast } = useToast();
   const navigate = useNavigate();
   const slackBotToken = (credentials.botToken ?? "").trim();
@@ -841,9 +864,7 @@ function ProviderConnectStep({
     } catch (error) {
       if (!privateKeyReadGuard.isCurrent(readRevision)) return;
       setPrivateKeyFileError(
-        error instanceof Error
-          ? error.message
-          : tNewUi("newUi.kf8fe4915aff5"),
+        describeError(error).body,
       );
     } finally {
       if (privateKeyReadGuard.isCurrent(readRevision)) {
@@ -1477,7 +1498,7 @@ function ProviderConnectStep({
           <h1 className="text-xl font-bold">{automaticSlack ? t("upgrade1029ConflictsE.sendMessageToYourAgent") : tNewUi("newUi.kf64c0a1d9ba6")}</h1>
           {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">{tNewUi("newUi.ka2c02d935486")}</p>}
         </div>
-        {automaticSlack ? <Button asChild variant="outline"><a href={endpoint.setup?.slackAccount?.dmChannelId && endpoint.providerAccountId ? `https://app.slack.com/client/${encodeURIComponent(endpoint.providerAccountId)}/${encodeURIComponent(endpoint.setup.slackAccount.dmChannelId)}` : endpoint.setup?.providerUrl ?? "https://app.slack.com"} target="_blank" rel="noopener noreferrer">{tNewUi("newUi.k4ddf02a36df5")} <ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
+        {automaticSlack ? <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">{tNewUi("newUi.k4ddf02a36df5")} <ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
         {endpoint.setup?.webhookVerifiedAt ? (
           <p role="status" className="flex items-center gap-2 text-sm">
             <CheckCircle2 className="size-4 text-(--status-task-done)" />
@@ -1545,7 +1566,7 @@ function ProviderConnectStep({
                   {tNewUi("newUi.kd0918c4c7d01")}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-2xl">
+              <DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
                 <DialogHeader>
                   <DialogTitle>{tNewUi("newUi.k3d57b6051596")}</DialogTitle>
                   <DialogDescription>
@@ -1737,6 +1758,9 @@ function TryStep({
     enabled: provider !== "slack",
     refetchInterval: 1_500,
   });
+  const principalsView = useQueryView(principalsQuery);
+  const principalsLoaded = principalsView.kind === "ready" || principalsView.kind === "stale";
+  const principalsFailed = principalsView.kind === "error";
   const [numberCopied, setNumberCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const identities = principalsQuery.data ?? [];
@@ -1751,15 +1775,15 @@ function TryStep({
         : provider === "microsoft-teams"
           ? tNewUi("newUi.ke7737964003b")
           : tNewUi("newUi.k5e9f1b4d4364");
-  const identityGuidance = provider === "slack" ? null : provider === "imessage-photon" && principalsQuery.isSuccess && (identities.length === 0 || unlinkedIdentities.length > 0)
+  const identityGuidance = provider === "slack" ? null : provider === "imessage-photon" && principalsLoaded && (identities.length === 0 || unlinkedIdentities.length > 0)
     ? { tone: "info" as const, title: tNewUi("newUi.k6f8fcedaa1c2"), body: tNewUi("newUi.kafa9d8d1fae3") }
-    : principalsQuery.isError
+    : principalsFailed
     ? {
         tone: "warning" as const,
         title: tNewUi("newUi.keadefdc5c2de"),
         body: `Review Access before expecting an agent reply. After linking the account you are testing, ${freshConversationInstruction}.`,
       }
-    : !principalsQuery.isSuccess || guestIsolationState === "loading"
+    : !principalsLoaded || guestIsolationState === "loading"
       ? null
       : identities.length === 0
         ? guestIsolationState === "disabled"
@@ -1846,8 +1870,8 @@ function TryStep({
           {tNewUi("newUi.kfae6c4770a9b")}
         </p>}
       </div>
-      {provider !== "slack" && (!principalsQuery.isSuccess || guestIsolationState === "loading") &&
-      !principalsQuery.isError ? (
+      {provider !== "slack" && (!principalsLoaded || guestIsolationState === "loading") &&
+      !principalsFailed ? (
         <p role="status" className="text-sm text-muted-foreground">
           {tNewUi("newUi.k572f064e1675")}
         </p>

@@ -1,0 +1,86 @@
+{
+  "upgrade1126C07": {
+    "externallyConnectedTaskBanner": {
+      "deliveryNotConfirmedBody": "{{message}} Your draft is kept; retrying here reuses the same request identity.",
+      "uploadFailed": "{{message}} No channel message was sent. Check task files before retrying the upload.",
+      "resendStalledTitle": "Couldn’t send this update yet.",
+      "resendWaitingTitle": "Sending when reconnected…",
+      "resendStalledBody": "Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate.",
+      "resendWaitingBody": "Your exact draft and request identity are kept. It resends on its own without creating a duplicate.",
+      "deliveryNotConfirmedHint": "Your exact draft and request identity are kept. Retry safely to learn the authoritative publication state without creating a duplicate.",
+      "resendNow": "Resend now",
+      "unknownSender": "An earlier update has an unknown sender. Open Activity to check its delivery before starting a new update.",
+      "accountChanged": "Your account changed. Reopen this task to send from your current account.",
+      "discardFailed": "Saved delivery record could not be discarded. Restore browser storage, then try again."
+    },
+    "decisionModelSettings": {
+      "loadingLabel": "Loading decision model"
+    },
+    "actions": {
+      "loadDecisionSettings": "load decision settings",
+      "loadTheAdapterList": "load the adapter list",
+      "loadAgentSetupData": "load agent setup data"
+    },
+    "secretPopover": {
+      "nameExists": "A secret with this name already exists",
+      "nameRequired": "Name is required",
+      "nameFormat": "Use lowercase letters, digits and _",
+      "valueRequired": "Value is required",
+      "bindExistingFailed": "Failed to bind existing secret",
+      "rotateFailed": "Failed to save new secret version",
+      "multipleMatches": "Multiple secrets match <name>{{name}}</name> with different casing. Choose which secret to use, or enter a different name:",
+      "alreadyExistsActive": "<name>{{name}}</name> already exists (v{{version}}).",
+      "reuseOrRotate": "Reuse it, save this value as a new version, or choose a different name.",
+      "reuseOrRename": "Reuse it or choose a different name.",
+      "alreadyExistsInactive": "<name>{{name}}</name> already exists, but it is {{status}}. Re-enable it in Secrets before reusing it, or choose a different name.",
+      "useExisting": "Use existing secret",
+      "saveAsNewVersion": "Save as new version"
+    },
+    "envRow": {
+      "boundExistingSecret": "Bound existing secret {{name}}",
+      "savedNewVersion": "Saved new version of {{name}} (v{{version}})"
+    },
+    "issueProperties": {
+      "automaticChecksPaused": "Automatic checks paused",
+      "checkNowForManualCheck": "Check now to request a manual check",
+      "resumeToContinueChecking": "Resume this task to continue checking",
+      "usageLimit": "Usage limit",
+      "loadingUsageLimit": "Loading usage limit",
+      "waitingForProvider": "Waiting for the provider"
+    },
+    "agentBasicsDialog": {
+      "candidate": "Candidate",
+      "notAvailableYet": "Not available yet"
+    },
+    "externalAgentInvite": {
+      "enableDotInExperimental": "Enable OpenAI Dot in experimental settings.",
+      "enableGrokInExperimental": "Enable Grok Bot and Paperclip Runner in experimental settings."
+    },
+    "agentProviderConnection": {
+      "waitingForAuth": "Waiting for auth…",
+      "continueToProvider": "Continue to {{provider}}",
+      "signInToProvider": "Sign in to {{provider}}"
+    },
+    "newAgentSetup": {
+      "changeAdapter": "Change adapter",
+      "finishingAgentSetup": "Finishing agent setup",
+      "agentPaused": "Your agent is paused",
+      "finishingAgentSetupHint": "Paperclip is preparing and verifying your agent. You can assign a task when it is ready.",
+      "reviewStatusBeforeAssigning": "Review the agent’s status in configuration before assigning work.",
+      "useKimiCodeKey": "Use a Kimi Code API key for this runner.",
+      "useProviderModelId": "Use a {{provider}}/model ID.",
+      "backToAgents": "Back to agents",
+      "enterCursorCloudModel": "Enter the exact Cursor Cloud model ID.",
+      "enterKimiModel": "Enter the exact Kimi model ID.",
+      "enterKimiKey": "Enter KIMI_API_KEY or select an organization secret.",
+      "chooseAntigravityModel": "Choose or enter an exact Google Antigravity model ID.",
+      "loadingAgentSetup": "Loading your agent setup…",
+      "antigravityNotAvailable": "Google Antigravity is not available yet. You can connect your Google account and review settings. This agent cannot finish setup or run tasks yet. Model and connection settings are not saved to this agent yet.",
+      "antigravityCandidateEnabled": "Google Antigravity candidate is enabled for testing on this instance.",
+      "cursorCloudHostedNotice": "Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages cloud command permissions; the effective model is not acknowledged."
+    },
+    "agentObservabilitySettings": {
+      "description": "Send Codex, Claude Code and native OpenCode execution data to your observability service."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { type FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -9,14 +10,17 @@ import type {
 } from "@paperclipai/shared";
 import { Check, ChevronDown, Copy, KeyRound, Link as LinkIcon, Plus, RotateCcw, X } from "lucide-react";
 import { agentsApi } from "@/api/agents";
-import { projectsApi } from "@/api/projects";
 import { toolsApi } from "@/api/tools";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/context/ToastContext";
 import { queryKeys } from "@/lib/queryKeys";
 import { copyTextToClipboard } from "@/lib/clipboard";
-import { ErrorState, LoadingState, RelativeTime, ToolsPageHeader } from "./shared";
+import { LoadingState, RelativeTime, ToolsPageHeader } from "./shared";
 import { t, useTranslation } from "@/i18n";
+import { describeError } from "@/api/errors";
+import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
+import { cn } from "@/lib/utils";
 
 type CreateGatewayDraft = {
   name: string;
@@ -144,9 +148,9 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     queryFn: () => agentsApi.list(companyId),
   });
   const projectsQuery = useQuery({
-    queryKey: queryKeys.projects.list(companyId, { includeArchived: true }),
-    queryFn: () => projectsApi.list(companyId, { includeArchived: true }),
+    ...companyProjectsQuery(companyId, { includeArchived: true }),
   });
+  const gatewaysView = useQueryView(gatewaysQuery);
 
   const origin = useMemo(() => {
     if (typeof window === "undefined") return "";
@@ -180,7 +184,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: t("toolsAdvanced.residual.gatewayCreateFailed"), body: error instanceof Error ? error.message : String(error), tone: "error" });
+      pushToast({ title: t("toolsAdvanced.residual.gatewayCreateFailed"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -203,7 +207,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: t("toolsAdvanced.residual.tokenIssueFailed"), body: error instanceof Error ? error.message : String(error), tone: "error" });
+      pushToast({ title: t("toolsAdvanced.residual.tokenIssueFailed"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -215,7 +219,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: t("toolsAdvanced.residual.tokenRevokeFailed"), body: error instanceof Error ? error.message : String(error), tone: "error" });
+      pushToast({ title: t("toolsAdvanced.residual.tokenRevokeFailed"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -224,7 +228,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
       await copyTextToClipboard(value);
       pushToast({ title: t("toolsAdvanced.residual.copied"), body: label, tone: "success" });
     } catch (error) {
-      pushToast({ title: t("toolsAdvanced.residual.copyFailed"), body: error instanceof Error ? error.message : t("toolsAdvanced.residual.clipboardUnavailable"), tone: "error" });
+      pushToast({ title: t("toolsAdvanced.residual.copyFailed"), body: describeError(error).body, tone: "error" });
     }
   }
 
@@ -257,8 +261,17 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     createTokenMutation.mutate(gatewayId);
   }
 
-  if (gatewaysQuery.isLoading) return <LoadingState label={t("toolsAdvanced.gateways.loading")} />;
-  if (gatewaysQuery.isError) return <ErrorState error={gatewaysQuery.error} />;
+  if (gatewaysQuery.isLoading || gatewaysView.kind === "reconnecting") return <LoadingState label={t("toolsAdvanced.gateways.loading")} />;
+  if (gatewaysView.kind === "error") {
+    return (
+      <QueryErrorState
+        error={gatewaysQuery.error}
+        action={t("upgrade1126C19.gatewaysTab.loadGateways")}
+        onRetry={gatewaysView.retry}
+        retrying={gatewaysView.isFetching}
+      />
+    );
+  }
 
   const gateways = gatewaysQuery.data?.gateways ?? [];
   const profileLoading = profilesQuery.isLoading;
@@ -519,7 +532,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                         {t("toolsResidualRound2.copyToken")}
                       </Button>
                     </div>
-                    <div className="break-all rounded bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
+                    <div className={cn("break-all rounded bg-background px-3 py-2 font-mono text-xs text-muted-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
                       {createdToken.token}
                     </div>
                   </div>
@@ -636,7 +649,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                 {t("toolsResidualRound2.copy")}
                               </Button>
                             </summary>
-                            <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-background p-3 text-xs text-muted-foreground">
+                            <pre className={cn("mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-background p-3 text-xs text-muted-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
                               {formatSnippetConfig(snippet.config)}
                             </pre>
                             {snippet.notes.length > 0 ? (

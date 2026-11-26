@@ -14,10 +14,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { issuesApi } from "@/api/issues";
+import { describeError } from "@/api/errors";
 import { useToastActions } from "@/context/ToastContext";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { useQueryView } from "./QueryView";
 import { IssueShareSheet, type ShareSheetImplicitPrincipal } from "./IssueShareSheet";
 
 const MENU_ITEM_CLASS =
@@ -62,13 +64,14 @@ export function IssuePrivacyActions({
     queryFn: () => issuesApi.privacyConstraints(issue.id),
     enabled: canManage && isPrivate,
   });
-  const publicBlockedReason = constraintsQuery.isError
+  const constraintsView = useQueryView(constraintsQuery);
+  const publicBlockedReason = constraintsView.kind === "error"
     ? t("upgrade1029NewComponents.issuePrivacyActions.checkFailed")
-    : !constraintsQuery.data || constraintsQuery.isFetching
+    : constraintsView.kind === "loading" || constraintsView.kind === "reconnecting" || constraintsView.isFetching
       ? t("upgrade1029NewComponents.issuePrivacyActions.checking")
-      : constraintsQuery.data.publicBlockedBy === "parent"
+      : constraintsView.data?.publicBlockedBy === "parent"
         ? t("upgrade1029NewComponents.issuePrivacyActions.blockedByParent")
-        : constraintsQuery.data.publicBlockedBy === "project"
+        : constraintsView.data?.publicBlockedBy === "project"
           ? t("upgrade1029NewComponents.issuePrivacyActions.blockedByProject")
           : null;
 
@@ -89,7 +92,7 @@ export function IssuePrivacyActions({
       });
     },
     onError: (error) => {
-      pushToast({ title: t("upgrade1029NewComponents.issuePrivacyActions.changeFailed"), body: (error as Error).message, tone: "error" });
+      pushToast({ title: t("upgrade1029NewComponents.issuePrivacyActions.changeFailed"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -136,9 +139,9 @@ export function IssuePrivacyActions({
             </button>,
             publicBlockedReason,
           )}
-          {canManage && constraintsQuery.isError ? (
+          {canManage && constraintsView.kind === "error" ? (
             <button type="button" className={MENU_ITEM_CLASS} onClick={() => {
-              void constraintsQuery.refetch();
+              constraintsView.retry();
             }}>{t("upgrade1029NewComponents.issuePrivacyActions.retryAccessCheck")}</button>
           ) : null}
         </>
@@ -172,9 +175,9 @@ export function IssuePrivacyActions({
           <AlertDialogHeader>
             <AlertDialogTitle>{t("upgrade1029NewComponents.issuePrivacyActions.confirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("upgrade1029NewComponents.issuePrivacyActions.confirmDescription")}{" "}
+              {t("upgrade1126C03.issuePrivacy.confirmDescription")}{" "}
               {constraintsQuery.data?.leavesPersonalProject
-                ? t("upgrade1029NewComponents.issuePrivacyActions.leavesPersonalProject") : null}
+                ? <>{t("upgrade1029NewComponents.issuePrivacyActions.leavesPersonalProject")}{" "}</> : null}
               <span className="font-semibold text-foreground">{t("upgrade1029NewComponents.issuePrivacyActions.cannotTakeBack")}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>

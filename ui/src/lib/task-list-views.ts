@@ -2,7 +2,7 @@ import type { Issue } from "@paperclipai/shared";
 import { t } from "@/i18n";
 
 export const taskListViews = [
-  { value: "inbox", get label() { return t("upgrade1029Shared.taskListViews.inbox"); } },
+  { value: "inbox", get label() { return t("coreNavigation.inbox.mine"); } },
   { value: "unread", get label() { return t("upgrade1029Shared.taskListViews.unread"); } },
   { value: "blocked", get label() { return t("upgrade1029Shared.taskListViews.blocked"); } },
   { value: "all", get label() { return t("upgrade1029Shared.taskListViews.all"); } },
@@ -34,12 +34,12 @@ function browserStorage(): ViewStorage | null {
   }
 }
 
-export function loadTaskListView(key: string, storage: ViewStorage | null = browserStorage()): TaskListView {
+export function loadTaskListView(key: string, storage: ViewStorage | null = browserStorage(), defaultView: TaskListView = "all"): TaskListView {
   try {
     const value = storage?.getItem(key);
-    return taskListViews.find(option => option.value === value)?.value ?? "all";
+    return taskListViews.find(option => option.value === value)?.value ?? defaultView;
   } catch {
-    return "all";
+    return defaultView;
   }
 }
 

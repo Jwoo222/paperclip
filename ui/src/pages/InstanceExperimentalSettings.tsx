@@ -11,6 +11,7 @@ import type {
 } from "@paperclipai/shared";
 import { experimentalSettingKey } from "@paperclipai/shared";
 import { instanceSettingsApi } from "@/api/instanceSettings";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useHiddenSettings } from "@/hooks/useHiddenSettings";
 import { getWorktreeInstanceId, isWorktreeRuntime } from "../lib/worktree-branding";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
@@ -19,7 +20,8 @@ import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Link } from "@/lib/router";
+import { ClassicWorkspaceSetting } from "@/components/ClassicWorkspaceSetting";
+import { describeError } from "@/api/errors";
 
 type WorktreeRunExecutionDisplayState =
   | { kind: "off" }
@@ -96,7 +98,7 @@ function ExperimentalToggleCard({
   const isManaged = managed?.managed === true;
   if (hiddenSettings.has(experimentalSettingKey(settingKey))) return null;
   return (
-    <Card className="block bg-transparent p-5">
+    <Card id={`experimental-${settingKey}`} className="block scroll-mt-4 bg-transparent p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -138,6 +140,7 @@ export function InstanceExperimentalSettings() {
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
   });
+  const experimentalView = useQueryView(experimentalQuery);
 
   const toggleMutation = useMutation<
     InstanceExperimentalSettingsWithManaged,
@@ -175,21 +178,29 @@ export function InstanceExperimentalSettings() {
       if (context?.previousSettings) {
         queryClient.setQueryData(queryKeys.instance.experimentalSettings, context.previousSettings);
       }
-      setActionError(error instanceof Error ? error.message : t("adminExtra.experimental.updateFailed"));
+      setActionError(describeError(error).body);
     },
   });
 
-  if (experimentalQuery.isLoading) {
-    return <div className="text-sm text-muted-foreground">{t("adminExtra.experimental.loading")}</div>;
+  if (experimentalQuery.isLoading || experimentalView.kind === "reconnecting") {
+    return (
+      <div className="max-w-6xl space-y-6">
+        <ClassicWorkspaceSetting key="personal-workspace" />
+        <div className="text-sm text-muted-foreground">{t("adminExtra.experimental.loading")}</div>
+      </div>
+    );
   }
 
-  if (experimentalQuery.error) {
+  if (experimentalView.kind === "error") {
     return (
-      <div className="text-sm text-destructive">
-        {experimentalQuery.error instanceof Error
-          ? experimentalQuery.error.message
-          : t("adminExtra.experimental.loadFailed")}
-      </div>
+<div className="max-w-6xl space-y-6"><ClassicWorkspaceSetting key="personal-workspace" />      <QueryErrorState
+        size="page"
+        error={experimentalQuery.error}
+        action={t("upgrade1126C12.actions.loadExperimentalSettings")}
+        onRetry={experimentalView.retry}
+        retrying={experimentalView.isFetching}
+      />
+</div>
     );
   }
 
@@ -230,6 +241,7 @@ export function InstanceExperimentalSettings() {
   const statusCardsBlockedByManagedSummaries = summariesManaged && !enableSummaries;
   const summariesRequiredByManagedStatusCards = statusCardsManaged && enableStatusCards;
   const enableDecisions = experimentalQuery.data?.enableDecisions === true;
+  const enableResponsibilities = experimentalQuery.data?.enableResponsibilities === true;
   const enableGoalsSidebarLink = experimentalQuery.data?.enableGoalsSidebarLink === true;
   const enableCases = experimentalQuery.data?.enableCases === true;
   const enableServerInfoDebugView = experimentalQuery.data?.enableServerInfoDebugView === true;
@@ -239,6 +251,8 @@ export function InstanceExperimentalSettings() {
     experimentalQuery.data?.enableSimplifiedEnglishInteractions === true;
   const enableFirstTaskPlanProposal =
     experimentalQuery.data?.enableFirstTaskPlanProposal === true;
+  const enableCloudTrialInference =
+    experimentalQuery.data?.enableCloudTrialInference === true;
   const enableSmokeLab = experimentalQuery.data?.enableSmokeLab === true;
   const autoRestartDevServerWhenIdle = experimentalQuery.data?.autoRestartDevServerWhenIdle === true;
   const isVisible = (key: InstanceFeatureKey) => !hiddenSettings.has(experimentalSettingKey(key));
@@ -263,6 +277,8 @@ export function InstanceExperimentalSettings() {
           {t("adminExtra.experimental.intro")}
         </p>
       </div>
+
+      <ClassicWorkspaceSetting key="personal-workspace" />
 
       <div
         role="alert"
@@ -296,39 +312,15 @@ export function InstanceExperimentalSettings() {
         </div>
 
         <ExperimentalToggleCard
-          title={t("adminExtra.experimental.flags.agentChat.title")}
-          description={t("adminExtra.experimental.flags.agentChat.description")}
-          footnote={t("adminExtra.experimental.flags.agentChat.footnote")}
-          checked={experimentalQuery.data?.enableAgentChat ?? false}
-          onCheckedChange={(checked) => toggleMutation.mutate({ enableAgentChat: checked })}
+          title={t("upgrade1126C12.experimental.responsibilities.title")}
+          description={t("upgrade1126C12.experimental.responsibilities.description")}
+          footnote={t("upgrade1126C12.experimental.responsibilities.footnote")}
+          checked={enableResponsibilities}
+          onCheckedChange={(checked) => toggleMutation.mutate({ enableResponsibilities: checked })}
           disabled={toggleMutation.isPending}
-          settingKey="enableAgentChat"
-          managed={managedKeys.enableAgentChat}
-          ariaLabel={t("adminExtra.experimental.flags.agentChat.ariaLabel")}
-        />
-
-        <ExperimentalToggleCard
-          title={t("upgrade1029ConflictsD.experimental.artifactsV1.title")}
-          description={t("upgrade1029ConflictsD.experimental.artifactsV1.description")}
-          footnote={t("upgrade1029ConflictsD.experimental.artifactsV1.footnote")}
-          checked={experimentalQuery.data?.enableArtifactsV1 ?? false}
-          onCheckedChange={(checked) => toggleMutation.mutate({ enableArtifactsV1: checked })}
-          disabled={toggleMutation.isPending}
-          settingKey="enableArtifactsV1"
-          managed={managedKeys.enableArtifactsV1}
-          ariaLabel={t("upgrade1029ConflictsD.experimental.artifactsV1.ariaLabel")}
-        />
-
-        <ExperimentalToggleCard
-          title={t("upgrade1029ConflictsD.experimental.assistantConnections.title")}
-          description={t("upgrade1029ConflictsD.experimental.assistantConnections.description")}
-          footnote={<>{t("upgrade1029ConflictsD.experimental.assistantConnections.footnote")}{experimentalQuery.data?.enablePublicMcp && <> <Link className="underline" to="/apps/assistant-connection">{t("upgrade1029ConflictsD.experimental.assistantConnections.setupLink")}</Link></>}</>}
-          checked={experimentalQuery.data?.enablePublicMcp === true}
-          onCheckedChange={(checked) => toggleMutation.mutate({ enablePublicMcp: checked })}
-          disabled={toggleMutation.isPending}
-          settingKey="enablePublicMcp"
-          managed={managedKeys.enablePublicMcp}
-          ariaLabel={t("upgrade1029ConflictsD.experimental.assistantConnections.ariaLabel")}
+          settingKey="enableResponsibilities"
+          managed={managedKeys.enableResponsibilities}
+          ariaLabel={t("upgrade1126C12.experimental.responsibilities.ariaLabel")}
         />
 
         <ExperimentalToggleCard
@@ -368,7 +360,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("adminExtra.experimental.flags.chatConnectors.title")}
           description={t("upgrade1029ConflictsD.experimental.chatConnectors.description")}
-          footnote={t("upgrade1029ConflictsD.experimental.chatConnectors.footnote")}
+          footnote={t("upgrade1126C12.experimental.chatConnectors.footnote")}
           checked={enableChatConnectors}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableChatConnectors: checked })}
           disabled={toggleMutation.isPending}
@@ -378,9 +370,22 @@ export function InstanceExperimentalSettings() {
         />
 
         <ExperimentalToggleCard
+          title={t("upgrade1126C12.experimental.cloudTrialInference.title")}
+          description={t("upgrade1126C12.experimental.cloudTrialInference.description")}
+          checked={enableCloudTrialInference}
+          onCheckedChange={(checked) =>
+            toggleMutation.mutate({ enableCloudTrialInference: checked })
+          }
+          disabled={toggleMutation.isPending}
+          settingKey="enableCloudTrialInference"
+          managed={managedKeys.enableCloudTrialInference}
+          ariaLabel={t("upgrade1126C12.experimental.cloudTrialInference.ariaLabel")}
+        />
+
+        <ExperimentalToggleCard
           title={t("adminExtra.experimental.flags.combinedInboxTaskList.title")}
-          description={t("adminExtra.experimental.flags.combinedInboxTaskList.description")}
-          footnote={t("adminExtra.experimental.flags.combinedInboxTaskList.footnote")}
+          description={t("upgrade1126C12.experimental.combinedInboxTasks.description")}
+          footnote={t("upgrade1126C12.experimental.combinedInboxTasks.footnote")}
           checked={experimentalQuery.data?.enableCombinedInboxTasks ?? false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableCombinedInboxTasks: checked })}
           disabled={toggleMutation.isPending}
@@ -403,6 +408,18 @@ export function InstanceExperimentalSettings() {
         ) : null}
 
         <ExperimentalToggleCard
+          title={t("upgrade1126C12.experimental.legacyComposerSubmit.title")}
+          description={t("upgrade1126C12.experimental.legacyComposerSubmit.description")}
+          footnote={t("upgrade1126C12.experimental.legacyComposerSubmit.footnote")}
+          checked={experimentalQuery.data?.enableLegacyComposerSubmit === true}
+          onCheckedChange={(checked) => toggleMutation.mutate({ enableLegacyComposerSubmit: checked })}
+          disabled={toggleMutation.isPending}
+          settingKey="enableLegacyComposerSubmit"
+          managed={managedKeys.enableLegacyComposerSubmit}
+          ariaLabel={t("upgrade1126C12.experimental.legacyComposerSubmit.ariaLabel")}
+        />
+
+        <ExperimentalToggleCard
           title={t("adminExtra.experimental.flags.decisions.title")}
           description={t("adminExtra.experimental.flags.decisions.description")}
           checked={enableDecisions}
@@ -411,6 +428,30 @@ export function InstanceExperimentalSettings() {
           settingKey="enableDecisions"
           managed={managedKeys.enableDecisions}
           ariaLabel={t("adminExtra.experimental.flags.decisions.ariaLabel")}
+        />
+
+        <ExperimentalToggleCard
+          title={t("upgrade1126C12.experimental.mcpTasks.title")}
+          description={t("upgrade1126C12.experimental.mcpTasks.description")}
+          footnote={t("upgrade1126C12.experimental.mcpTasks.footnote")}
+          checked={experimentalQuery.data?.enableMcpTasks === true}
+          onCheckedChange={(checked) => toggleMutation.mutate({ enableMcpTasks: checked })}
+          disabled={toggleMutation.isPending}
+          settingKey="enableMcpTasks"
+          managed={managedKeys.enableMcpTasks}
+          ariaLabel={t("upgrade1126C12.experimental.mcpTasks.ariaLabel")}
+        />
+
+        <ExperimentalToggleCard
+          title={t("upgrade1126C12.experimental.antigravitySwarm.title")}
+          description={t("upgrade1126C12.experimental.antigravitySwarm.description")}
+          footnote={t("upgrade1126C12.experimental.antigravitySwarm.footnote")}
+          checked={experimentalQuery.data?.enableAntigravitySwarm === true}
+          onCheckedChange={(checked) => toggleMutation.mutate({ enableAntigravitySwarm: checked })}
+          disabled={toggleMutation.isPending}
+          settingKey="enableAntigravitySwarm"
+          managed={managedKeys.enableAntigravitySwarm}
+          ariaLabel={t("upgrade1126C12.experimental.antigravitySwarm.ariaLabel")}
         />
 
         <ExperimentalToggleCard
@@ -482,21 +523,22 @@ export function InstanceExperimentalSettings() {
         />
 
         <ExperimentalToggleCard
-          title={t("upgrade1029ConflictsD.experimental.githubReviewBots.title")}
-          description={t("upgrade1029ConflictsD.experimental.githubReviewBots.description")}
-          footnote={t("upgrade1029ConflictsD.experimental.githubReviewBots.footnote")}
-          checked={experimentalQuery.data?.enableGitHubReviewBots === true}
-          onCheckedChange={(checked) => toggleMutation.mutate({ enableGitHubReviewBots: checked })}
+          title={t("upgrade1126C12.experimental.googleWorkspaceConnector.title")}
+          description={t("upgrade1126C12.experimental.googleWorkspaceConnector.description")}
+          footnote={t("upgrade1126C12.experimental.googleWorkspaceConnector.footnote")}
+          checked={experimentalQuery.data?.enableGoogleWorkspaceConnector === true}
+          onCheckedChange={(checked) => toggleMutation.mutate({ enableGoogleWorkspaceConnector: checked })}
           disabled={toggleMutation.isPending}
-          settingKey="enableGitHubReviewBots"
-          managed={managedKeys.enableGitHubReviewBots}
-          ariaLabel={t("upgrade1029ConflictsD.experimental.githubReviewBots.ariaLabel")}
+          settingKey="enableGoogleWorkspaceConnector"
+          managed={managedKeys.enableGoogleWorkspaceConnector}
+          ariaLabel={t("upgrade1126C12.experimental.googleWorkspaceConnector.ariaLabel")}
         />
+
 
         <ExperimentalToggleCard
           title={t("upgrade1029ConflictsD.experimental.grokBot.title")}
           description={t("upgrade1029ConflictsD.experimental.grokBot.description")}
-          footnote={t("upgrade1029ConflictsD.experimental.grokBot.footnote")}
+          footnote={t("upgrade1126C12.experimental.grokBot.footnote")}
           checked={experimentalQuery.data?.enableGrokBot === true}
           onCheckedChange={checked => toggleMutation.mutate({ enableGrokBot: checked })}
           disabled={toggleMutation.isPending}
@@ -532,7 +574,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("upgrade1029ConflictsD.experimental.openAiDot.title")}
           description={t("upgrade1029ConflictsD.experimental.openAiDot.description")}
-          footnote={t("upgrade1029ConflictsD.experimental.openAiDot.footnote")}
+          footnote={t("upgrade1126C12.experimental.openAiDot.footnote")}
           checked={experimentalQuery.data?.enableOpenAiDot === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableOpenAiDot: checked })}
           disabled={toggleMutation.isPending}

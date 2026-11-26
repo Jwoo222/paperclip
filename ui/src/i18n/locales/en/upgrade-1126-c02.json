@@ -1,0 +1,93 @@
+{
+  "upgrade1126C02": {
+    "grokBotConnection": {
+      "enableRequirements": "Enable Grok Bot and Paperclip Runner on an authenticated public HTTPS instance."
+    },
+    "contextualSidebarFrame": {
+      "backFrom": "Back from {{title}}",
+      "organization": "Organization"
+    },
+    "emailConnectionAccess": {
+      "loadAction": "load connection access",
+      "anyHuman": "Any human in the organization"
+    },
+    "companySettingsSidebar": {
+      "systemPlugins": "System plugins",
+      "secrets": "Secrets"
+    },
+    "decisionResolver": {
+      "effectCreate": "Create “{{title}}”",
+      "effectUnblock": "Unblock {{target}}",
+      "effectCancelTree": "Cancel {{target}} and its sub-tree",
+      "requiredSuffix": " · Required",
+      "targetChangedSuffix": " · Target changed",
+      "staleNote": "A target changed since this was proposed, so options that need it unchanged are off.",
+      "submitChoice": "Submit choice"
+    },
+    "emailTaskActivity": {
+      "loadAction": "load email activity",
+      "confirmOutcome": "Confirm the outcome in AgentMail before resolving. This action does not resend."
+    },
+    "executionBlockerNotice": {
+      "recoveryStep": {
+        "checkingPreviousRun": "Checking that the previous attempt stopped",
+        "savingPreviousFiles": "Saving files from the previous attempt",
+        "finishingRecovery": "Finishing recovery of saved work"
+      },
+      "budgetWait": "It is waiting for the budget to allow new work. Raise the budget in Costs.",
+      "budgetWaitAfterAttempt": "Couldn’t finish this attempt. Your message is saved. {{wait}}",
+      "budgetWaitNotStarted": "This task has not started. {{wait}}",
+      "blockerAction": {
+        "blocked": "Blocked: open it to Retry",
+        "cancelled": "Cancelled: remove or replace it",
+        "done": "Saving its files"
+      },
+      "respondToQuestion": "Respond to the pending question to continue.",
+      "reviewAiAccount": "Review AI account",
+      "willRetryAutomatically": "Paperclip will retry automatically.",
+      "providerBilling": "Check your provider account’s billing and usage allowance, then retry.",
+      "waitingForAgent": "Waiting for the agent to finish other work. Paperclip continues this task by itself.",
+      "moveForwardNow": "Move it forward now",
+      "stopConfirm": {
+        "waiting": "Paperclip can't confirm that the previous run stopped. Your message is saved.",
+        "question": "How did you confirm that no agent is still working on this task?",
+        "placeholder": "For example: no codex or claude process for this task is running on the server host.",
+        "resuming": "Starting your Retry…",
+        "confirm": "Confirm it stopped"
+      },
+      "workspaceFailure": "Couldn’t prepare the task folders.",
+      "setupFailure": "Couldn’t set up the task workspace. {{message}}. Fix the command in the project’s workspace settings, then retry."
+    },
+    "dotRunnerConnection": {
+      "enableInExperimental": "Enable OpenAI Dot in experimental settings.",
+      "expired": "expired",
+      "subscriptionExpiredHelp": "Event subscriptions last up to 24 hours. Ask the Dot to subscribe again to paperclip.dot.mailbox_updated. You do not need to pair it again.",
+      "loadAction": "load the Dot connection"
+    },
+    "executionWorkspaceCloseDialog": {
+      "readinessAction": "inspect workspace close readiness",
+      "closeRetried": "Workspace close retried",
+      "closeFailed": "Failed to close workspace",
+      "checking": "Checking whether this workspace is safe to close...",
+      "notSet": "Not set"
+    },
+    "attentionQueueRow": {
+      "decisionSaveFailed": "The decision could not be saved.",
+      "approvalAlreadySending": "This approval is already being sent.",
+      "viewConfiguration": "View configuration",
+      "approveHire": "Approve hire",
+      "joinRequestSaveFailed": "The join request could not be saved.",
+      "memberAccess": "Member access",
+      "approvalAddsAgent": "Approval adds this agent to the company.",
+      "approvalAddsMember": "Approval adds them to the company as a member.",
+      "approveAccess": "Approve access",
+      "setByTitle": "Set by"
+    },
+    "commentThread": {
+      "queuedComments": "Queued Comments ({{count}})"
+    },
+    "commandPalette": {
+      "openFile": "Open file in this issue..."
+    }
+  }
+}

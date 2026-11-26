@@ -1,142 +1,428 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { Fragment, useId, useMemo, useState, type ReactNode } from "react";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowRight,
-  ExternalLink,
-  Inbox,
-  KeyRound,
-  Link2,
-  Loader2,
-} from "lucide-react";
-import type { CompanySecretProviderConfig, SecretProposalView } from "@paperclipai/shared";
+import { Inbox, Loader2 } from "lucide-react";
+import type {
+  CompanySecretProviderConfig,
+  SecretProposalStatus,
+  SecretProposalView,
+} from "@paperclipai/shared";
+import { AgentAvatar } from "@/components/AgentAvatar";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select";
 import { secretsApi } from "../../api/secrets";
 import { queryKeys } from "../../lib/queryKeys";
-import { cn } from "../../lib/utils";
+import { deliveryModeForConfigPath } from "../../lib/secret-delivery";
+import { cn, relativeTime } from "../../lib/utils";
 import { EmptyState } from "../../components/EmptyState";
 import { useTranslation, t as translate } from "../../i18n";
-import { SecretPathName } from "./SecretPathName";
 import {
-  AgentRefChip,
-  DeliveryBadge,
   FingerprintChip,
-  ProposalActions,
   ProposalJustification,
-  ProposedBadge,
   bindingEnvKey,
   bindingSecretLabel,
-  useProposalReview,
+  useProposalDecision,
 } from "./proposal-review";
 
-/** ISO expiry → "expires in 12d" / "expires in 5h" / "expired". */
-function expiryLabel(expiresAt: string): { text: string; urgent: boolean } {
-  const ms = new Date(expiresAt).getTime() - Date.now();
-  if (Number.isNaN(ms)) return { text: translate("secretsSupport.noExpiry"), urgent: false };
-  if (ms <= 0) return { text: translate("secretsSupport.expired"), urgent: true };
-  const hours = Math.floor(ms / 3_600_000);
-  if (hours < 24) return { text: translate("secretsSupport.expiresInHours", { count: hours }), urgent: true };
-  const days = Math.floor(hours / 24);
-  return { text: translate("secretsSupport.expiresInDays", { count: days }), urgent: days <= 2 };
+const DECIDED_STATUSES = ["approved", "rejected", "expired"] as const satisfies readonly SecretProposalStatus[];
+const DECIDED_LIMIT = 10;
+
+/**
+ * Render a translated sentence whose {{slots}} are React nodes. The template is
+ * read with its placeholders left in place, so each language keeps its own
+ * word order around the embedded names and links.
+ */
+function fillSlots(template: string, slots: Record<string, ReactNode>): ReactNode {
+  return template.split(/(\{\{\w+\}\})/).map((part, index) => {
+    const match = /^\{\{(\w+)\}\}$/.exec(part);
+    if (match && Object.hasOwn(slots, match[1]!)) {
+      return <Fragment key={index}>{slots[match[1]!]}</Fragment>;
+    }
+    return part ? <Fragment key={index}>{part}</Fragment> : null;
+  });
 }
 
-function ProposalRow({
+function slotTemplate(key: string): string {
+  return translate(key, { interpolation: { skipOnVariables: true } });
+}
+
+/** ISO expiry → "Expires in 12d" / "Expires in 5h" / "Expired". */
+function expiryLabel(expiresAt: string): { text: string; urgent: boolean } | null {
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  if (Number.isNaN(ms)) return null;
+  if (ms <= 0) return { text: translate("newUi.k424a2551d356"), urgent: true };
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours < 24) return { text: translate("upgrade1126C18.proposals.expiresInHours", { hours }), urgent: true };
+  const days = Math.floor(hours / 24);
+  return { text: translate("upgrade1126C18.proposals.expiresInDays", { days }), urgent: days <= 2 };
+}
+
+/** Trim a typed secret name and drop stray leading/trailing slashes. */
+function normalizeSecretName(value: string): string {
+  return value.trim().replace(/^\/+|\/+$/g, "");
+}
+
+/** "<Agent> wants to save a new secret, <Name>" and its access equivalents. */
+function RequestSentence({ proposal }: { proposal: SecretProposalView }) {
+  const { t } = useTranslation();
+  const proposer = <span className="font-medium">{proposal.proposedBy.name}</span>;
+  if (proposal.kind === "secret") {
+    return (
+      <>
+        {fillSlots(slotTemplate("upgrade1126C18.proposals.wantsToSaveSecret"), {
+          proposer,
+          name: (
+            <span className="break-all font-medium">
+              {proposal.proposedName ?? t("upgrade1126C18.proposals.unnamed")}
+            </span>
+          ),
+        })}
+      </>
+    );
+  }
+  const secret = <span className="break-all font-medium">{bindingSecretLabel(proposal).name}</span>;
+  if (proposal.target && proposal.target.id !== proposal.proposedBy.id) {
+    return (
+      <>
+        {fillSlots(slotTemplate("upgrade1126C18.proposals.wantsTargetToUse"), {
+          proposer,
+          target: <span className="font-medium">{proposal.target.name}</span>,
+          secret,
+        })}
+      </>
+    );
+  }
+  return (
+    <>
+      {fillSlots(slotTemplate("upgrade1126C18.proposals.wantsToUse"), { proposer, secret })}
+    </>
+  );
+}
+
+/** One line saying how an approved secret would reach the agent. */
+function DeliveryLine({ proposal }: { proposal: SecretProposalView }) {
+  const { t } = useTranslation();
+  const mode = deliveryModeForConfigPath(proposal.configPath);
+  const alias = bindingEnvKey(proposal);
+  const code = <code className="font-mono text-foreground">{alias}</code>;
+  const agent = proposal.target?.name ?? t("upgrade1126C18.proposals.theAgent");
+  return (
+    <p className="text-xs text-muted-foreground">
+      {mode === "env" ? (
+        <>{fillSlots(slotTemplate("upgrade1126C18.proposals.deliveryEnv"), { agent, code })}</>
+      ) : mode === "api" ? (
+        <>{fillSlots(slotTemplate("upgrade1126C18.proposals.deliveryApi"), { agent, code })}</>
+      ) : (
+        <>{fillSlots(slotTemplate("upgrade1126C18.proposals.deliverySettings"), { agent })}</>
+      )}{" "}
+      {t("upgrade1126C18.proposals.grantedWithYourPermissions")}
+    </p>
+  );
+}
+
+function PendingProposal({
   proposal,
-  onApprove,
-  onReject,
-  disabled,
+  companyId,
+  vaults,
+  readAs,
 }: {
   proposal: SecretProposalView;
-  onApprove: (p: SecretProposalView) => void;
-  onReject: (p: SecretProposalView) => void;
-  disabled: boolean;
+  companyId: string;
+  /** Vaults a new secret can be stored in. */
+  vaults: CompanySecretProviderConfig[];
+  /** Environment variable names that pending access requests would expose this new secret as. */
+  readAs: string[];
 }) {
   const { t } = useTranslation();
+  const fieldId = useId();
   const isSecret = proposal.kind === "secret";
+  const canDecide = proposal.viewerCanApprove;
+  const defaultVaultId = vaults.find((vault) => vault.isDefault)?.id ?? "";
+
+  const [name, setName] = useState(proposal.proposedName ?? "");
+  const [description, setDescription] = useState(proposal.proposedDescription ?? "");
+  const [editingDescription, setEditingDescription] = useState(Boolean(proposal.proposedDescription));
+  // "" stores the secret in the default vault.
+  const [vaultId, setVaultId] = useState(defaultVaultId);
+  // Access to a secret that is itself still waiting can only be approved together with it.
+  const needsSecret = Boolean(proposal.secretProposalId);
+  const [alsoSaveSecret, setAlsoSaveSecret] = useState(needsSecret);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const decision = useProposalDecision(companyId);
   const expiry = expiryLabel(proposal.expiresAt);
-  const secret = bindingSecretLabel(proposal);
-  const envKey = bindingEnvKey(proposal);
+  const secretName = normalizeSecretName(name);
+  const secretLabel = bindingSecretLabel(proposal).name;
+
+  const approve = () => {
+    decision.clearError();
+    if (isSecret) {
+      decision.approve(proposal, {
+        overrides: {
+          name: secretName,
+          description: description.trim() || null,
+          providerConfigId: vaultId || null,
+        },
+      });
+      return;
+    }
+    decision.approve(proposal, { cascade: alsoSaveSecret || undefined });
+  };
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-start sm:gap-3">
-      <span
-        className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground"
-        aria-hidden="true"
-      >
-        {isSecret ? <KeyRound className="size-3.5" /> : <Link2 className="size-3.5" />}
-      </span>
-
-      <div className="min-w-0 flex-1 space-y-1.5">
-        {/* Headline */}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          {isSecret ? (
-            <SecretPathName name={proposal.proposedName ?? "—"} className="text-sm" />
-          ) : (
-            <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm">
-              {proposal.target ? (
-                <AgentRefChip agent={proposal.target} className="font-medium" />
-              ) : (
-                <span className="text-muted-foreground">{t("secretsSupport.agent")}</span>
-              )}
-              <DeliveryBadge configPath={proposal.configPath} />
-              <code className="font-mono text-xs">{envKey || proposal.configPath}</code>
-              <ArrowRight className="size-3 text-muted-foreground" />
-              <span className="inline-flex items-center gap-1">
-                <KeyRound className="size-3 text-muted-foreground" />
-                <span className="font-medium">{secret.name}</span>
-                {secret.pending ? <ProposedBadge /> : null}
-              </span>
-            </span>
-          )}
+    <li className="flex flex-col gap-3 px-3 py-4" data-testid={`proposal-${proposal.id}`}>
+      <div className="flex items-start gap-3">
+        <AgentAvatar agent={proposal.proposedBy} size={32} />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-sm">
+            <RequestSentence proposal={proposal} />
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {proposal.originIssue ? (
+              <>
+                {fillSlots(slotTemplate("upgrade1126C18.proposals.whileWorkingOn"), {
+                  task: (
+                    <Link
+                      to={`/issues/${proposal.originIssue.key}`}
+                      className="hover:text-foreground hover:underline"
+                    >
+                      “{proposal.originIssue.title}”
+                    </Link>
+                  ),
+                })}
+                {" · "}
+              </>
+            ) : null}
+            {relativeTime(proposal.createdAt)}
+            {expiry ? (
+              <>
+                {" · "}
+                <span className={cn(expiry.urgent && "font-medium text-foreground")}>{expiry.text}</span>
+              </>
+            ) : null}
+          </p>
         </div>
+      </div>
 
-        {/* Provenance meta */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            {t("secretsSupport.by")} <AgentRefChip agent={proposal.proposedBy} className="font-medium text-foreground" />
-          </span>
-          {proposal.originIssue ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <Link
-                to={`/issues/${proposal.originIssue.key}`}
-                className="inline-flex items-center gap-1 font-mono hover:text-foreground hover:underline"
-                title={proposal.originIssue.title}
-              >
-                {proposal.originIssue.key}
-                <ExternalLink className="size-3" />
-              </Link>
-            </>
-          ) : null}
-          {isSecret ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <FingerprintChip
-                fingerprint={proposal.valueFingerprintSha256}
-                length={proposal.valueLength}
+      <ProposalJustification variant="quote" justification={proposal.justification} />
+
+      {isSecret ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <label
+              htmlFor={`${fieldId}-name`}
+              className="flex min-w-48 flex-1 flex-col gap-1.5 text-sm font-medium"
+            >
+              {t("secretsMain.labels.name")}
+              <Input
+                id={`${fieldId}-name`}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                disabled={!canDecide || decision.isBusy}
+                aria-invalid={!secretName}
+                className="font-mono"
               />
-            </>
+            </label>
+            {vaults.length + (defaultVaultId ? 0 : 1) > 1 ? (
+              <label
+                htmlFor={`${fieldId}-vault`}
+                className="flex flex-col gap-1.5 text-sm font-medium"
+              >
+                {t("upgrade1126C18.proposals.storedIn")}
+                <NativeSelect
+                  id={`${fieldId}-vault`}
+                  value={vaultId}
+                  onChange={(event) => setVaultId(event.target.value)}
+                  disabled={!canDecide || decision.isBusy}
+                  className="font-normal"
+                >
+                  {defaultVaultId ? null : <option value="">Paperclip</option>}
+                  {vaults.map((vault) => (
+                    <option key={vault.id} value={vault.id}>
+                      {vault.displayName}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+            ) : null}
+          </div>
+
+          {editingDescription ? (
+            <label
+              htmlFor={`${fieldId}-description`}
+              className="flex flex-col gap-1.5 text-sm font-medium"
+            >
+              {t("secretsMain.labels.description")}
+              <Input
+                id={`${fieldId}-description`}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                disabled={!canDecide || decision.isBusy}
+                placeholder={t("newUi.k59be71333c96")}
+                className="font-normal"
+              />
+            </label>
+          ) : canDecide ? (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto self-start p-0 text-xs text-muted-foreground"
+              onClick={() => setEditingDescription(true)}
+            >
+              {t("upgrade1126C18.proposals.addDescription")}
+            </Button>
           ) : null}
-          <span aria-hidden="true">·</span>
-          <span className={cn(expiry.urgent && "text-amber-600 dark:text-amber-400")}>
-            {expiry.text}
-          </span>
+
+          <p className="text-xs text-muted-foreground">
+            {readAs.length > 0 ? (
+              <>
+                {fillSlots(slotTemplate("upgrade1126C18.proposals.readAs"), {
+                  keys: readAs.map((key, index) => (
+                    <span key={key}>
+                      {index > 0 ? ", " : null}
+                      <code className="font-mono text-foreground">{key}</code>
+                    </span>
+                  )),
+                })}
+                {" "}
+              </>
+            ) : null}
+            {fillSlots(slotTemplate("upgrade1126C18.proposals.valueHidden"), {
+              fingerprint: (
+                <FingerprintChip
+                  fingerprint={proposal.valueFingerprintSha256}
+                  length={proposal.valueLength}
+                  className="align-middle text-foreground"
+                />
+              ),
+            })}
+          </p>
         </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <DeliveryLine proposal={proposal} />
+          {needsSecret ? (
+            <label className="flex items-start gap-2 text-xs text-muted-foreground">
+              <Checkbox
+                checked={alsoSaveSecret}
+                onCheckedChange={(checked) => setAlsoSaveSecret(checked === true)}
+                disabled={!canDecide || decision.isBusy}
+                aria-label={t("upgrade1126C18.proposals.alsoSaveSecret")}
+              />
+              <span>
+                {fillSlots(slotTemplate("upgrade1126C18.proposals.newSecretNotSaved"), {
+                  secret: <span className="font-medium text-foreground">{secretLabel}</span>,
+                })}
+              </span>
+            </label>
+          ) : null}
+        </div>
+      )}
 
-        {/* Justification (agent-authored — framed as an untrusted claim). */}
-        <ProposalJustification justification={proposal.justification} />
-      </div>
+      {decision.error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {decision.error}
+        </p>
+      ) : null}
 
-      <div className="shrink-0 sm:pt-0.5">
-        <ProposalActions
-          proposal={proposal}
-          onApprove={onApprove}
-          onReject={onReject}
-          disabled={disabled}
-        />
-      </div>
-    </div>
+      {!canDecide ? (
+        <p className="text-sm text-muted-foreground">
+          {isSecret
+            ? t("upgrade1126C18.proposals.onlyAdmins")
+            : t("upgrade1126C18.proposals.onlyAgentEditors", {
+                agent: proposal.target?.name ?? t("upgrade1126C18.proposals.thisAgent"),
+              })}
+        </p>
+      ) : rejecting ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!reason.trim()) return;
+            decision.clearError();
+            decision.reject(proposal, reason);
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              aria-label={t("upgrade1126C18.proposals.rejectReason")}
+              autoFocus
+              required
+              className="min-w-48 flex-1"
+              placeholder={t("upgrade1126C18.proposals.rejectReasonPlaceholder")}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              disabled={decision.isBusy}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={decision.isBusy}
+              onClick={() => {
+                setRejecting(false);
+                setReason("");
+                decision.clearError();
+              }}
+            >
+              {t("secretsMain.actions.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="destructive"
+              size="sm"
+              disabled={decision.isBusy || !reason.trim()}
+            >
+              {decision.rejecting ? t("secretsSupport.rejecting") : t("secretsSupport.reject")}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t("upgrade1126C18.proposals.reasonRequired", { name: proposal.proposedBy.name })}
+            {isSecret ? <>{" "}{t("upgrade1126C18.proposals.alsoRejectsUses")}</> : null}
+          </p>
+        </form>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={decision.isBusy}
+            onClick={() => {
+              decision.clearError();
+              setRejecting(true);
+            }}
+          >
+            {t("secretsSupport.reject")}
+          </Button>
+          <Button size="sm" disabled={decision.isBusy || (isSecret && !secretName)} onClick={approve}>
+            {decision.approving
+              ? t("secretsSupport.approving")
+              : isSecret
+                ? t("upgrade1126C18.proposals.approveAndSaveSecret")
+                : alsoSaveSecret
+                  ? t("upgrade1126C18.proposals.approveAccessAndSaveSecret")
+                  : t("upgrade1126C18.proposals.approveAccess")}
+          </Button>
+        </div>
+      )}
+    </li>
   );
+}
+
+function decidedLabel(proposal: SecretProposalView): string {
+  const outcome =
+    proposal.status === "approved"
+      ? translate("upgrade1126C18.proposals.approved")
+      : proposal.status === "rejected"
+        ? translate("upgrade1126C18.proposals.rejected")
+        : translate("newUi.k424a2551d356");
+  const at = proposal.resolvedAt ?? proposal.createdAt;
+  return `${outcome} · ${relativeTime(at)}`;
 }
 
 export function ProposalsTab({
@@ -152,13 +438,22 @@ export function ProposalsTab({
     queryFn: () => secretsApi.listProposals(companyId, "pending"),
     enabled: Boolean(companyId),
   });
+  const decidedQueries = useQueries({
+    queries: DECIDED_STATUSES.map((status) => ({
+      queryKey: [...queryKeys.secrets.proposals(companyId, status), "recent"] as const,
+      // Ordered by decision time on the server, so the newest decisions are
+      // in the page even when the request itself is old.
+      queryFn: () => secretsApi.listProposals(companyId, status, { order: "resolved", limit: DECIDED_LIMIT }),
+      enabled: Boolean(companyId),
+    })),
+  });
 
-  const review = useProposalReview(companyId, providerConfigs);
+  const proposalsView = useQueryView(proposalsQuery);
   const proposals = proposalsQuery.data ?? EMPTY_PROPOSALS;
 
-  // Secret proposals first, then bindings — an approver usually lands the
-  // secret before (or alongside) the bindings that depend on it.
-  const sorted = useMemo(
+  // New secrets first, then access — an approver usually saves the secret
+  // before (or alongside) the access requests that depend on it.
+  const pending = useMemo(
     () =>
       [...proposals].sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === "secret" ? -1 : 1;
@@ -167,49 +462,129 @@ export function ProposalsTab({
     [proposals],
   );
 
-  if (proposalsQuery.isError) {
+  const decidedLoading = decidedQueries.some((query) => query.isPending);
+  const decidedFailed = decidedQueries.some((query) => query.isError);
+  const decided = decidedQueries
+    .flatMap((query, index) =>
+      (query.data ?? []).filter((row) => row.status === DECIDED_STATUSES[index]),
+    )
+    .sort((a, b) => (b.resolvedAt ?? b.createdAt).localeCompare(a.resolvedAt ?? a.createdAt))
+    .slice(0, DECIDED_LIMIT);
+
+  // A new secret can only be stored in an encrypted vault Paperclip manages.
+  const vaults = useMemo(
+    () =>
+      providerConfigs.filter(
+        (config) => config.provider === "local_encrypted" && config.status !== "disabled",
+      ),
+    [providerConfigs],
+  );
+
+  if (proposalsView.kind === "error") {
     return (
-      <div className="flex items-center gap-2 py-4 text-sm text-destructive">
-        <AlertCircle className="size-4" /> {t("secretsSupport.couldNotLoadProposals")}
+      <div className="py-4">
+        <QueryErrorState
+          error={proposalsQuery.error}
+          action={t("upgrade1126C18.actions.loadRequests")}
+          onRetry={proposalsView.retry}
+          retrying={proposalsView.isFetching}
+        />
       </div>
     );
   }
 
-  if (proposalsQuery.isPending) {
+  if (
+    proposalsQuery.isPending ||
+    proposalsView.kind === "reconnecting" ||
+    (pending.length === 0 && decidedLoading)
+  ) {
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> {t("secretsSupport.loadingProposals")}
+        <Loader2 className="size-4 animate-spin" /> {t("upgrade1126C18.proposals.loading")}
       </div>
     );
   }
 
-  if (sorted.length === 0) {
+  if (pending.length === 0 && decided.length === 0 && !decidedFailed) {
     return (
-      <EmptyState
+      <EmptyState placement="upper"
         icon={Inbox}
-        title={t("secretsSupport.noPendingProposals")}
-        message={t("secretsSupport.noPendingProposalsMessage")}
+        title={t("upgrade1126C18.proposals.emptyTitle")}
+        message={t("upgrade1126C18.proposals.emptyMessage")}
       />
     );
   }
 
   return (
-    <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">
-        {t("secretsSupport.proposalsIntro")}
-      </p>
-      {sorted.map((proposal) => (
-        <ProposalRow
-          key={proposal.id}
-          proposal={proposal}
-          onApprove={review.requestApprove}
-          onReject={review.requestReject}
-          disabled={review.isBusy}
-        />
-      ))}
-      {review.dialogs}
+    <div className="flex flex-col gap-6">
+      <section aria-label={t("upgrade1126C18.proposals.waitingAria")} className="flex flex-col gap-2">
+        <p className="max-w-xl text-sm text-muted-foreground">
+          {t("upgrade1126C18.proposals.intro")}
+        </p>
+        {pending.length > 0 ? (
+          <ul className="divide-y divide-border border-y border-border">
+            {pending.map((proposal) => (
+              <PendingProposal
+                key={proposal.id}
+                proposal={proposal}
+                companyId={companyId}
+                vaults={vaults}
+                readAs={
+                  proposal.kind === "secret"
+                    ? [
+                        ...new Set(
+                          pending
+                            .filter(
+                              (other) =>
+                                other.secretProposalId === proposal.id &&
+                                deliveryModeForConfigPath(other.configPath) === "env",
+                            )
+                            .map(bindingEnvKey)
+                            .filter(Boolean),
+                        ),
+                      ]
+                    : EMPTY_KEYS
+                }
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="border-y border-border px-3 py-4 text-sm text-muted-foreground">
+            {t("upgrade1126C18.proposals.caughtUp")}
+          </p>
+        )}
+      </section>
+
+      {decided.length > 0 || decidedFailed ? (
+        <section aria-label={t("upgrade1126C18.proposals.recentlyDecided")} className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium text-muted-foreground">{t("upgrade1126C18.proposals.recentlyDecided")}</h2>
+          {decided.length > 0 ? (
+            <ul className="divide-y divide-border border-y border-border">
+              {decided.map((proposal) => (
+                <li
+                  key={proposal.id}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2.5 text-sm"
+                >
+                  <span className="min-w-0 text-muted-foreground">
+                    <RequestSentence proposal={proposal} />
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {decidedLabel(proposal)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {decidedFailed ? (
+            <p className="text-xs text-muted-foreground">
+              {t("upgrade1126C18.proposals.decidedFailed")}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }
 
 const EMPTY_PROPOSALS: SecretProposalView[] = [];
+const EMPTY_KEYS: string[] = [];

@@ -1,9 +1,12 @@
 import { t } from "@/i18n";
 import { useEffect } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@/lib/router";
+import { Button } from "@/components/ui/button";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useCompany } from "@/context/CompanyContext";
 import { ReviewQueueCard } from "./ReviewQueueCard";
-import { useTranslation } from "@/i18n";
+import { useReviewQueue } from "./useReviewCount";
 
 /**
  * Review — the "decisions waiting on you" inbox (PAP-12371, Finding B).
@@ -18,29 +21,41 @@ import { useTranslation } from "@/i18n";
 export function AppsReview() {
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const queue = useReviewQueue();
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Connectors", href: "/apps" },
-      { label: "Review" },
+      { label: t("appsResidualRound3.pluginBreadcrumb"), href: "/apps" },
+      { label: t("upgrade1126C15.appsReview.title") },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to review approvals.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("upgrade1126C15.appsReview.selectOrganization")}</div>;
   }
 
   return (
-    <div className="max-w-3xl space-y-6 pb-12">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight">{t("appsBrowserGateway.review.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("appsBrowserGateway.review.description")}
-        </p>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-16">
+      <header className="flex flex-col gap-3">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground">
+          <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />{t("appsResidualRound3.pluginBreadcrumb")}</Link>
+        </Button>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl leading-8 font-semibold tracking-tight text-foreground">{t("upgrade1126C15.appsReview.title")}</h1>
+          {queue.loaded ? (
+            <p className="text-sm leading-5 text-muted-foreground">
+              {queue.count === 0
+                ? t("upgrade1126C15.appsReview.nothingWaiting")
+                : queue.count === 1
+                  ? t("upgrade1126C15.appsReview.requestsWaitingOne", { count: queue.count })
+                  : t("upgrade1126C15.appsReview.requestsWaitingMany", { count: queue.count })}
+            </p>
+          ) : null}
+        </div>
       </header>
 
-      <ReviewQueueCard emptyState="reassure" heading={t("appsBrowserGateway.review.waiting")} />
+      <ReviewQueueCard layout="decisions" />
     </div>
   );
 }
