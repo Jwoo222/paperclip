@@ -18,6 +18,20 @@
     "settings": {
       "description": "Description",
       "descriptionHint": "Optional description shown in the organization profile."
+    },
+    "settingsNav": {
+      "settings": "Settings",
+      "general": "General",
+      "profile": "Profile",
+      "members": "Members",
+      "secrets": "Secrets",
+      "environments": "Environments",
+      "connections": "Connections",
+      "access": "Access",
+      "export": "Export",
+      "import": "Import",
+      "experimental": "Experimental",
+      "adapters": "Adapters"
     }
   }
 }
