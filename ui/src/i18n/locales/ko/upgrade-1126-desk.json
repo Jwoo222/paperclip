@@ -32,6 +32,9 @@
       "import": "가져오기",
       "experimental": "실험 기능",
       "adapters": "어댑터"
+    },
+    "pageTabBar": {
+      "ariaLabel": "페이지 구역"
     }
   }
 }

@@ -176,10 +176,10 @@
       "remoteHttp": "원격 HTTP를 위험을 감수하고 허용",
       "remoteHttpHint": "개발 전용 위험 우회 옵션입니다. 원격 Hermes 게이트웨이는 HTTPS를 사용해야 하며 루프백 HTTP는 계속 허용됩니다.",
       "extraHeaders": "추가 헤더",
-      "extraHeadersHint": "추가할 비밀이 아닌 헤더의 선택적 JSON 객체입니다. 보안상 중요한 헤더는 어댑터가 생성합니다.",
+      "extraHeadersHint": "추가할 시크릿이 아닌 헤더의 선택적 JSON 객체입니다. 보안상 중요한 헤더는 어댑터가 생성합니다.",
       "instructions": "지침",
       "instructionsHint": "wake 입력과 별도로 전송할 선택적 고정 Hermes 지침입니다.",
-      "storedSecret": "저장된 비밀 값입니다. 바꾸려면 새 값을 입력하세요.",
+      "storedSecret": "저장된 시크릿 값입니다. 바꾸려면 새 값을 입력하세요.",
       "show": "{{label}} 표시",
       "hide": "{{label}} 숨기기"
     },

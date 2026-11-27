@@ -141,7 +141,7 @@
       "endpointUrl": "엔드포인트 URL",
       "commandTemplate": "명령 템플릿",
       "selectApprovedTemplate": "승인된 템플릿 선택",
-      "selectVaultSecret": "보관함 보안 값 선택",
+      "selectVaultSecret": "보관함 시크릿 선택",
       "probingConnection": "연결 확인 중…",
       "updated": "업데이트",
       "chooseAllowedTools": "허용할 도구를 선택하세요.",

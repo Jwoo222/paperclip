@@ -32,6 +32,9 @@
       "import": "Import",
       "experimental": "Experimental",
       "adapters": "Adapters"
+    },
+    "pageTabBar": {
+      "ariaLabel": "Page section"
     }
   }
 }

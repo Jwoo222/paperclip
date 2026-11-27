@@ -14,7 +14,7 @@
     "overview": "개요",
     "triggers": "트리거",
     "variables": "변수",
-    "secrets": "보안 값",
+    "secrets": "시크릿",
     "delivery": "전달",
     "operate": "운영",
     "runs": "실행",

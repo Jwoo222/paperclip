@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { TabBar, type TabSize } from "./TabBar";
 import { useSidebar } from "../context/SidebarContext";
@@ -17,6 +17,15 @@ interface PageTabBarProps {
   size?: TabSize;
 }
 
+/** Plain text of a tab label, for the mobile <select>: option elements cannot
+ * hold markup, so a label with a badge would otherwise show its raw value. */
+function labelText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(labelText).filter(Boolean).join(" ");
+  if (isValidElement<{ children?: ReactNode }>(node)) return labelText(node.props.children);
+  return "";
+}
+
 export function PageTabBar({ items, value, onValueChange, align = "center", size = "standard" }: PageTabBarProps) {
   const { isMobile } = useSidebar();
   const { t } = useTranslation();
@@ -28,11 +37,11 @@ export function PageTabBar({ items, value, onValueChange, align = "center", size
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           className="h-9 appearance-none rounded-md border border-border bg-background pl-3 pr-9 py-1 text-base focus:outline-none focus:ring-1 focus:ring-ring"
-          aria-label="Page section"
+          aria-label={t("upgrade1126Desk.pageTabBar.ariaLabel")}
         >
           {items.map((item) => (
             <option key={item.value} value={item.value}>
-              {typeof item.label === "string" ? item.label : item.value}
+              {labelText(item.label).trim() || item.value}
             </option>
           ))}
         </select>

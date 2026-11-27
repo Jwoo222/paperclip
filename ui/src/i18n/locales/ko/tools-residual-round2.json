@@ -69,7 +69,7 @@
     "approvedTemplatesOnly": "보드가 승인한 명령 템플릿만 실행할 수 있습니다. 임의 명령은 허용되지 않습니다.",
     "applicationTypeInferred": "다음 단계에서 선택하는 전송 방식으로 앱 유형이 결정됩니다.",
     "removeCredentialReference": "{{name}} 자격 증명 참조 삭제",
-    "freeTextSecrets": "자유 입력 보안 값은 허용되지 않습니다. 보관소 항목을 선택하세요. Paperclip은 vault:// 참조만 저장하고 게이트웨이 사용 시 값을 확인합니다.",
+    "freeTextSecrets": "자유 입력 시크릿은 허용되지 않습니다. 보관소 항목을 선택하세요. Paperclip은 vault:// 참조만 저장하고 게이트웨이 사용 시 값을 확인합니다.",
     "probeLatencyDescription": "연결 확인 지연 시간은 한 번의 왕복 측정값입니다. 연결이 활성화되면 트래픽 전체의 p95 지연 시간이 런타임 탭에 기록됩니다.",
     "continue": "계속",
     "back": "뒤로",

@@ -119,7 +119,7 @@
     "explicitIssues": "명시적 업무",
     "allowedAgents": "허용 에이전트",
     "allowedTools": "허용 도구",
-    "allowedSecrets": "허용 비밀",
+    "allowedSecrets": "허용 시크릿",
     "binding": "바인딩",
     "promotionTarget": "승격 대상",
     "eeFields": "EE 필드",

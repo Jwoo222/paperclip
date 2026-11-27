@@ -2,7 +2,7 @@
   "jsonSchemaFormResidual": {
     "validation": {
       "required": "필수 입력 항목입니다.",
-      "invalidSecretReference": "보안 값 참조가 올바르지 않습니다.",
+      "invalidSecretReference": "시크릿 참조가 올바르지 않습니다.",
       "minCharacters": "{{count}}자 이상 입력해야 합니다.",
       "maxCharacters": "{{count}}자 이하로 입력해야 합니다.",
       "pattern": "다음 패턴과 일치해야 합니다: {{pattern}}",
@@ -20,11 +20,11 @@
     "none": "없음",
     "secret": {
       "hiddenSummary": "민감한 값 — {{count}}자를 숨겼습니다. 눈 모양 버튼을 눌러 표시하세요.",
-      "hide": "보안 값 숨기기",
-      "show": "보안 값 표시",
-      "description": "기존 회사 보안 값을 선택하거나 원본 값을 붙여 넣으세요. 저장하면 Paperclip이 보안 값으로 보관합니다.",
-      "selectExisting": "기존 보안 값 선택",
-      "noActive": "활성 보안 값이 없습니다. 새로 만들거나 아래에 원본 값을 붙여 넣으세요.",
+      "hide": "시크릿 숨기기",
+      "show": "시크릿 표시",
+      "description": "기존 회사 시크릿을 선택하거나 원본 값을 붙여 넣으세요. 저장하면 Paperclip이 시크릿으로 보관합니다.",
+      "selectExisting": "기존 시크릿 선택",
+      "noActive": "활성 시크릿이 없습니다. 새로 만들거나 아래에 원본 값을 붙여 넣으세요.",
       "hideRawInput": "원본 값 입력란 숨기기",
       "pasteRaw": "또는 원본 값 붙여 넣기"
     },
